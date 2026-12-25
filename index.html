@@ -96,7 +96,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.w
 const TSL=THREE.TSL;
 if(self.__ver)await new Promise(()=>{});
 // every update keeps the one before it: newest first, [number, what it brought]
-const VERS=[[24,'Benchmark that finds the best settings'],[23,'Cheaper sled shadow and blowing snow'],[22,'Snow visible again in Chrome'],[20,'Steady trees and shadows, faster'],[19,'Finer snow build-up'],[18,'New trees, new rider, wind-carved snow'],[17,'Version history'],[16,'Two-player split screen, Firefox fix'],[14,'Seamless snow surface'],[13,'Performance and three profiles'],[12,'Wind off the ridges, finer ruts'],[11,'Snow blast'],[10,'Wind, cameras and debug views'],[9,'Controller setup']];
+const VERS=[[25,'Blowing snow respects shadows'],[24,'Benchmark that finds the best settings'],[23,'Cheaper sled shadow and blowing snow'],[22,'Snow visible again in Chrome'],[20,'Steady trees and shadows, faster'],[19,'Finer snow build-up'],[18,'New trees, new rider, wind-carved snow'],[17,'Version history'],[16,'Two-player split screen, Firefox fix'],[14,'Seamless snow surface'],[13,'Performance and three profiles'],[12,'Wind off the ridges, finer ruts'],[11,'Snow blast'],[10,'Wind, cameras and debug views'],[9,'Controller setup']];
 const {Fn,If,uniform,texture,attribute,varying,vec2,vec3,vec4,float,uint,uv,mix,smoothstep,clamp,min,max,abs,fract,floor,sin,cos,pow,exp,exp2,log2,
   dot,cross,normalize,length,reflect,sign,step,select,positionLocal,positionWorld,normalWorld,normalLocal,cameraPosition,instanceIndex,instancedArray,screenCoordinate,screenUV,faceDirection,hash}=TSL;
 /* Two players on one screen: the whole game below is a function, run once per player. Each player owns a sled, a camera, a canvas
@@ -414,6 +414,8 @@ const shadowFar=(P,bias,cheap,lift)=>{const r=P.sub(u.mC),q=vec2(dot(r,u.mR).div
     if(cheap)o.assign(occl(T(.1,.04),d,.5).add(occl(T(-.1,-.04),d,.5)).mul(.5));
     else if(TOUCH)for(const[x,y]of[[.09,.04],[-.09,-.04]])o.addAssign(occl(T(x,y),d,.35).mul(.5));else for(const[x,y]of[[.13,.05],[-.13,-.05],[-.05,.13],[.05,-.13]])o.addAssign(occl(T(x,y),d,.35).mul(.25))});
   return float(1).sub(o.mul(smoothstep(.495,.44,e))).mul(tr).mul(cheap?b.x.mul(.5).add(.5):b.x)};
+const sunAt=P=>{const hl=max(length(u.sun.xz),1e-3),lift=max(P.y.sub(terH0(P.xz)),0),gp=P.xz.sub(u.sun.xz.div(hl).mul(min(lift.mul(hl).div(max(u.sun.y,.05)),90))),dq=gp.sub(u.dC).div(DW),q=gp.div(TP);
+  return varying(sTex.sample(q).level(0).x.mul(mix(tTex.sample(q).level(1).x,yTex.sample(clamp(dq.add(.5),0,1)).level(0).x,smoothstep(.492,.40,chev(dq)))).mul(.96).add(.04))};
 /* Headlight shadows: trees and course furniture seen from the lamp, stored as distance to it, re-rendered every frame while the
    lamp is on. Hills and lips are found by walking the terrain from the lit point back to the lamp. */
 const HT=1.19;
@@ -637,7 +639,7 @@ const snowMat=new THREE.MeshBasicNodeMaterial();
         veil.addAssign(smoothstep(.46,.80,t.z.mul(.74).add(t.w.mul(.30))).mul(k))}
       veil.mulAssign(smoothstep(4.6,14,vl).mul(smoothstep(.8,5,dist)).mul(smoothstep(110,60,dist)).mul(.85))});
     const drift=veil;
-    col.assign(mix(col,u.amb.mul(1.15).add(u.sunC.mul(shadow.mul(.30).add(.16))),sat(drift)));
+    col.assign(mix(col,u.amb.mul(shadow.mul(.12).add(1.03)).add(u.sunC.mul(shadow.mul(.45).add(.012))),sat(drift)));
     If(u.dbg.greaterThan(.5),()=>{const lum=sat(dot(N,vec3(.35,.85,.35))).mul(.65).add(.35);
       If(u.dbg.lessThan(1.5),()=>{const h=dr0.x.add(st.x),t=sat(h.div(u.dbgM)),line=smoothstep(.10,.02,abs(fract(h.mul(10).add(.5)).sub(.5))).mul(smoothstep(60,20,dist)).mul(.35);
         col.assign(mix(ramp(t),vec3(.62,.12,.75),smoothstep(-.01,-.06,h)).mul(lum).mul(line.oneMinus()).div(u.expo).mul(1.5))}) // purple: pressed below the old surface; thin lines every 10 cm
@@ -1177,11 +1179,11 @@ const sprayStep=Fn(()=>{
   const p=pB.toAttribute(),v=vB.toAttribute(),age=p.w,q=attribute('position','vec3'),puff=smoothstep(.034,.036,v.w),alive=step(age,1);
   const s=v.w.mul(mix(float(1.5),age.mul(5.5).add(1.4),puff)).mul(alive);
   m.positionNode=p.xyz.add(u.camR.mul(q.x).add(u.camU.mul(q.y)).mul(s));
-  const va=varying(vec4(age,puff,fract(v.w.mul(971)),0)),uvv=uv();
+  const va=varying(vec4(age,puff,fract(v.w.mul(971)),0)),uvv=uv(),lv=sunAt(p.xyz);
   const r=length(uvv.sub(.5)).mul(2),nn=noiTex.sample(uvv.mul(.34).add(va.z.mul(7.3))),soft=smoothstep(1,.05,r.add(nn.z.sub(.5).mul(.9)));
   m.opacityNode=mix(smoothstep(1,.55,r).mul(.95),soft.mul(.40).mul(pow(va.x.oneMinus(),1.4)).mul(smoothstep(0,.07,va.x)),va.y);
   m.colorNode=Fn(()=>{const P=positionWorld,V=normalize(u.cam.sub(P)),f=pow(max(dot(V.negate(),u.sun),0),5),t=uvv.y.sub(.5);
-    return finish(tailGlow(P,null)).add(finish(fogged(u.amb.mul(t.mul(.5).add(.98)).add(u.sunC.mul(f.mul(.9).add(.36).add(t.mul(.22)))).add(headlight(P,null).mul(headShadow(P,.25,false,false)).mul(.7)),P)))})();
+    return finish(tailGlow(P,null)).add(finish(fogged(u.amb.mul(t.mul(.5).add(.98)).add(u.sunC.mul(lv).mul(f.mul(.9).add(.36).add(t.mul(.22)))).add(headlight(P,null).mul(headShadow(P,.25,false,false)).mul(.7)),P)))})();
   add(g,m,{renderOrder:9,count:SPN}) }
 const cloud=(q,seed,age)=>{const a=seed.mul(6.283).add(seed.sub(.5).mul(age).mul(1.6)),c=q.sub(.5),k=vec2(c.x.mul(cos(a)).sub(c.y.mul(sin(a))),c.x.mul(sin(a)).add(c.y.mul(cos(a)))),n1=noiTex.sample(k.mul(.30).add(seed.mul(7.7)).add(vec2(u.t.mul(.018),age.mul(.05)))).z,n2=noiTex.sample(k.mul(.74).add(seed.mul(3.1)).sub(vec2(age.mul(.08),u.t.mul(.031)))).z,
   l=length(c).mul(2);return smoothstep(1,.12,l.add(n1.sub(.5).mul(.95)).add(n2.sub(.5).mul(.55))).mul(smoothstep(1,.62,l))};
@@ -1195,9 +1197,9 @@ let plumeG,plumeN;
   const vt=mix(float(7.5),float(1.7),puff),fall=vt.mul(age.sub(float(1).sub(exp(age.mul(-9.8).div(vt))).mul(vt).div(9.8))),W=vec3(u.wM.x,0,u.wM.y).mul(mix(age.mul(age).mul(.16),age.mul(.62),puff)); // terminal velocity reached through drag
   const P=A.xyz.add(vec3(cos(a).mul(rad),h.mul(A.w).sub(fall),sin(a).mul(rad))).add(W),gy=terH0(P.xz),up=P.y.sub(gy),sz=mix(R.y.mul(.05).add(.03),age.mul(.85).add(.45).mul(R.x.mul(.6).add(.7)),puff);
   m.positionNode=mix(vec3(0,-99,0),vec3(P.x,max(P.y,gy.add(.04)),P.z).add(u.camR.mul(Q.x).add(u.camU.mul(Q.y)).mul(sz)),live);
-  const v=varying(vec4(k,puff,R.z,smoothstep(-1.2,.2,up).mul(smoothstep(1.2,4,length(u.cam.sub(P)))))),uvv=uv();
+  const lv=sunAt(P),v=varying(vec4(k,puff,R.z,smoothstep(-1.2,.2,up).mul(smoothstep(1.2,4,length(u.cam.sub(P)))))),uvv=uv();
   m.opacityNode=mix(smoothstep(1,.5,length(uvv.sub(.5)).mul(2)).mul(.95),cloud(uvv,v.z,v.x).mul(pow(max(v.x.oneMinus(),0),1.2)).mul(smoothstep(0,.08,v.x)).mul(.55),v.y).mul(v.w);
-  m.colorNode=Fn(()=>{const X=positionWorld,f=pow(max(dot(normalize(X.sub(u.cam)),u.sun),0),5);return finish(fogged(u.amb.mul(1.15).add(u.sunC.mul(f.mul(.9).add(.36).add(uvv.y.sub(.5).mul(.2)))).add(headlight(X,null).mul(.6)),X))})();
+  m.colorNode=Fn(()=>{const X=positionWorld,f=pow(max(dot(normalize(X.sub(u.cam)),u.sun),0),5);return finish(fogged(u.amb.mul(1.1).add(u.sunC.mul(lv).mul(f.mul(.9).add(.36).add(uvv.y.sub(.5).mul(.2)))).add(headlight(X,null).mul(.6)),X))})();
   add(g,m,{renderOrder:9}) }
 { // snow-cannon plumes: the two nearest guns, position is a closed-form function of time
   const CN=Math.round(240*PX),g=new THREE.InstancedBufferGeometry(),q=new THREE.PlaneGeometry(1,1);g.setAttribute('position',q.attributes.position);g.setAttribute('uv',q.attributes.uv);g.setIndex(q.index);
@@ -1208,9 +1210,9 @@ let plumeG,plumeN;
   const P=O.add(side.mul(cos(ang).mul(.3))).add(up.mul(sin(ang).mul(.3))).add(dir.mul(float(1).sub(exp(ta.mul(-1.15))).div(1.15).mul(R.w.mul(3).add(11)))).add(vec3(u.wM.x,0,u.wM.y).mul(ta.mul(ta).mul(.13)).add(vec3(sin(R.z.mul(40).add(u.t.mul(.9))),sin(R.x.mul(50).add(u.t.mul(.7))),cos(R.y.mul(60).add(u.t.mul(.8)))).mul(ta.mul(.16)))).sub(vec3(0,ta.mul(ta).mul(mix(float(.95),float(1.45),grain)),0));
   const s=mix(ta.mul(.72).add(.34),float(.035).add(ta.mul(.008)),grain);
   m.positionNode=P.add(u.camR.mul(Q.x).add(u.camU.mul(Q.y)).mul(s).mul(step(.65,length(u.cam.sub(P)))));
-  const v=varying(vec4(age,grain,R.z,smoothstep(.6,2.6,length(u.cam.sub(P))))),uvv=uv(),d=length(uvv.sub(.5)).mul(2);
+  const lv=sunAt(P),v=varying(vec4(age,grain,R.z,smoothstep(.6,2.6,length(u.cam.sub(P))))),uvv=uv(),d=length(uvv.sub(.5)).mul(2);
   m.opacityNode=mix(cloud(uvv,v.z,v.x).mul(softGround(P,.6)).mul(pow(v.x.oneMinus(),1.3)).mul(.62),smoothstep(1,.4,d).mul(.85),v.y).mul(smoothstep(0,.012,v.x)).mul(smoothstep(1,.85,v.x)).mul(v.w);
-  m.colorNode=Fn(()=>{const W2=positionWorld,f=pow(max(dot(normalize(W2.sub(u.cam)),u.sun),0),5);return finish(fogged(u.amb.mul(1.25).add(u.sunC.mul(f.mul(.8).add(.40).add(uvv.y.sub(.5).mul(.2)))).add(headlight(W2,null).mul(headShadow(W2,.25,false,false)).mul(.7)),W2))})();
+  m.colorNode=Fn(()=>{const W2=positionWorld,f=pow(max(dot(normalize(W2.sub(u.cam)),u.sun),0),5);return finish(fogged(u.amb.mul(1.15).add(u.sunC.mul(lv).mul(f.mul(.8).add(.42).add(uvv.y.sub(.5).mul(.2)))).add(headlight(W2,null).mul(headShadow(W2,.25,false,false)).mul(.7)),W2))})();
   add(g,m,{renderOrder:9}) }
 /* wind view: arrows on a 3 m grid around the rider, each turned, stretched and coloured by the wind at its own spot */
 const AN=21;let arrows;
@@ -1234,9 +1236,9 @@ const rStep=Fn(()=>{const U=TSL.uniformArray(ridgeA),p=rP.element(instanceIndex)
 { const m=new THREE.MeshBasicNodeMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide}),p=rP.toAttribute(),v=rV.toAttribute(),Q=attribute('position','vec3'),i=float(instanceIndex),puff=step(.55,fract(i.mul(.61803))),sd=fract(i.mul(.4142)),age=p.w;
   const V=normalize(u.cam.sub(p.xyz)),rv=v.xyz.sub(u.camV),pv=rv.sub(V.mul(dot(rv,V))),pl=length(pv),ax=pv.div(max(pl,.01)),si=cross(V,ax),sz=sd.mul(.014).add(.012);
   const live=step(.02,v.w).mul(step(1.25,length(u.cam.sub(p.xyz)))),P=mix(p.xyz.add(ax.mul(Q.x.mul(sz.add(pl.mul(.010))))).add(si.mul(Q.y.mul(sz))),p.xyz.add(vec3(0,age.mul(.25),0)).add(u.camR.mul(Q.x).add(u.camU.mul(Q.y)).mul(age.mul(2.1).add(.45).mul(sd.mul(.6).add(.7)))),puff);
-  m.positionNode=mix(p.xyz,P,live);const t=varying(vec4(age,sd,v.w.mul(smoothstep(0,.12,age)).mul(smoothstep(1,.45,age)),puff)),nr=varying(smoothstep(1.2,5,length(u.cam.sub(p.xyz)))),q=uv();
+  m.positionNode=mix(p.xyz,P,live);const lv=sunAt(p.xyz),t=varying(vec4(age,sd,v.w.mul(smoothstep(0,.12,age)).mul(smoothstep(1,.45,age)),puff)),nr=varying(smoothstep(1.2,5,length(u.cam.sub(p.xyz)))),q=uv();
   m.opacityNode=mix(smoothstep(1,.3,length(q.sub(.5)).mul(2)).mul(.8),cloud(q,t.y,t.x).mul(.34).mul(nr).mul(softGround(p.xyz,.45)),t.w).mul(t.z);
-  m.colorNode=Fn(()=>{const X=positionWorld,f=pow(max(dot(normalize(X.sub(u.cam)),u.sun),0),5);return finish(fogged(u.amb.mul(q.y.oneMinus().mul(-.25).add(1.22)).add(u.sunC.mul(f.mul(.9).add(q.y.mul(.16)).add(.32))).add(headlight(X,null).mul(.6)),X))})();
+  m.colorNode=Fn(()=>{const X=positionWorld,f=pow(max(dot(normalize(X.sub(u.cam)),u.sun),0),5);return finish(fogged(u.amb.mul(q.y.oneMinus().mul(-.25).add(1.22)).add(u.sunC.mul(lv).mul(f.mul(.9).add(q.y.mul(.16)).add(.32))).add(headlight(X,null).mul(.6)),X))})();
   ridgeMesh=add(new THREE.PlaneGeometry(1,1),m,{renderOrder:9,count:RPN}) }
 /* ------------------------------------------------------------------ */
 /* 8b. Snow blast. A buried charge digs a bowl, no deeper than the snow that is there. Three quarters of the dug-out     */
@@ -1282,10 +1284,10 @@ const blStep=Fn(()=>{const p=bP.element(instanceIndex).toVar(),v=bV.element(inst
   bP.element(instanceIndex).assign(p);bV.element(instanceIndex).assign(v)})().compute(BN);
 { const m=new THREE.MeshBasicNodeMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide}),p=bP.toAttribute(),v=bV.toAttribute(),Q=attribute('position','vec3'),powder=step(.2,v.w),age=max(p.w,0),alive=step(p.w,.999);
   const s=mix(v.w.mul(2),v.w.mul(age.mul(9).add(1.6)),powder).mul(alive);m.positionNode=p.xyz.add(u.camR.mul(Q.x).add(u.camU.mul(Q.y)).mul(s));
-  const d3=varying(vec4(age,powder,fract(v.w.mul(971)),smoothstep(.5,2.4,length(u.cam.sub(p.xyz))))),q=uv(),r=length(q.sub(.5)).mul(2),nn=noiTex.sample(q.mul(.34).add(d3.z.mul(7.3)));
+  const lv=sunAt(p.xyz),d3=varying(vec4(age,powder,fract(v.w.mul(971)),smoothstep(.5,2.4,length(u.cam.sub(p.xyz))))),q=uv(),r=length(q.sub(.5)).mul(2),nn=noiTex.sample(q.mul(.34).add(d3.z.mul(7.3)));
   m.opacityNode=mix(smoothstep(1,.72,r.add(nn.z.sub(.5).mul(.7))).mul(smoothstep(1,.75,d3.x)),smoothstep(1,.05,r.add(nn.z.sub(.5).mul(.9))).mul(.60).mul(pow(max(d3.x.oneMinus(),0),1.4)).mul(d3.w),d3.y);
   m.colorNode=Fn(()=>{const P=positionWorld,V=normalize(u.cam.sub(P)),f=pow(max(dot(V.negate(),u.sun),0),5),n2=q.sub(.5).mul(2),N=normalize(u.camR.mul(n2.x).add(u.camU.mul(n2.y)).add(V.mul(TSL.sqrt(max(float(1).sub(dot(n2,n2)),.05))))),nl=dot(N,u.sun);
-    const c=u.amb.mul(N.y.mul(.3).add(.95)).add(u.sunC.mul(mix(sat(nl.add(.2).div(1.2)).mul(.62),sat(nl.mul(.35).add(.5)).mul(.55).add(f.mul(.8)),d3.y))).add(headlight(P,null).mul(headShadow(P,.25,false,false)).mul(.7)),fv=P.sub(vec3(u.bl.x,u.blP.z,u.bl.y));
+    const c=u.amb.mul(N.y.mul(.3).add(.95)).add(u.sunC.mul(lv).mul(mix(sat(nl.add(.2).div(1.2)).mul(.62),sat(nl.mul(.35).add(.5)).mul(.55).add(f.mul(.8)),d3.y))).add(headlight(P,null).mul(headShadow(P,.25,false,false)).mul(.7)),fv=P.sub(vec3(u.bl.x,u.blP.z,u.bl.y));
     return finish(fogged(c.add(vec3(1,.62,.32).mul(u.fl).div(dot(fv,fv).mul(1.2).add(.8))),P))})();
   blMesh=add(new THREE.PlaneGeometry(1,1),m,{renderOrder:9,count:BN,visible:false}) }
 
@@ -1299,9 +1301,9 @@ const FLN=Math.round(6500*PX),FB=[24,13,24];let flakes;
   const V=u.cam.sub(P),d=length(V),Vn=V.div(d),rv=u.fallV.mul(vec3(1,low.oneMinus(),1)).sub(u.camV),pv=rv.sub(Vn.mul(dot(rv,Vn))),pl=length(pv),ax=pv.div(max(pl,1e-3)),si=cross(Vn,ax);
   const sz=R.w.mul(.017).add(.014).mul(u.flk),ln=sz.add(pl.mul(.011));
   m.positionNode=P.add(si.mul(Q.x.mul(sz).mul(low.mul(-.45).add(1)))).add(ax.mul(Q.y.mul(ln)));
-  const al=varying(mix(float(1),smoothstep(4,13,gust),low).mul(smoothstep(.35,1.4,d)).mul(float(1).sub(smoothstep(9,14,d).mul(.6))).mul(pow(sz.div(ln),.55))),uvv=uv();
+  const lv=sunAt(P),al=varying(mix(float(1),smoothstep(4,13,gust),low).mul(smoothstep(.35,1.4,d)).mul(float(1).sub(smoothstep(9,14,d).mul(.6))).mul(pow(sz.div(ln),.55))),uvv=uv();
   m.opacityNode=smoothstep(1,.25,length(uvv.sub(.5)).mul(2)).mul(al).mul(.92);
-  m.colorNode=Fn(()=>{const W=positionWorld,f=pow(max(dot(normalize(W.sub(u.cam)),u.sun),0),6);return finish(u.amb.mul(1.9).add(u.sunC.mul(f.mul(.8).add(.36))).add(headlight(W,null).mul(headShadow(W,.25,false,false)).mul(1.3)))})();
+  m.colorNode=Fn(()=>{const W=positionWorld,f=pow(max(dot(normalize(W.sub(u.cam)),u.sun),0),6);return finish(u.amb.mul(lv.mul(.6).add(1.3)).add(u.sunC.mul(lv).mul(f.mul(.8).add(.36))).add(headlight(W,null).mul(headShadow(W,.25,false,false)).mul(1.3)))})();
   flakes=add(g,m,{renderOrder:10}) }
 
 /* ------------------------------------------------------------------ */
