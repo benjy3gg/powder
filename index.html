@@ -67,6 +67,15 @@ h2{font-size:24px;font-weight:600;line-height:1.05}
 </head>
 <body>
 <script>
+// Fullscreen: browsers allow it only from a tap, click or key press, so the first one anywhere on the page switches it on. Whoever leaves
+// fullscreen stays out until the next start. Installed from the website, the game opens fullscreen by itself.
+{const F=self.__full={on:true,left:false,can:()=>!!(document.fullscreenEnabled||document.webkitFullscreenEnabled),is:()=>!!(document.fullscreenElement||document.webkitFullscreenElement)||matchMedia('(display-mode: fullscreen)').matches,
+  go(){const e=document.documentElement;if(!F.can()||F.is())return;try{const p=e.requestFullscreen?e.requestFullscreen({navigationUI:'hide'}):e.webkitRequestFullscreen();p?.catch?.(()=>{})}catch(x){}},
+  leave(){try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});else if(document.webkitFullscreenElement)document.webkitExitFullscreen()}catch(x){}}};
+try{F.on=JSON.parse(localStorage.getItem('powder-cfg')||'{}').full!==0}catch(x){}
+const go=e=>{if(F.on&&!F.left&&!(e.type==='keydown'&&(e.key==='Escape'||e.key==='F11'||e.ctrlKey||e.altKey||e.metaKey)))F.go()};for(const n of['pointerup','click','keydown'])addEventListener(n,go,true);
+let was=false;for(const n of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(n,()=>{const i=!!(document.fullscreenElement||document.webkitFullscreenElement);if(was&&!i)F.left=true;was=i})
+if(/\.github\.io$/.test(location.hostname))for(const[k,h]of[['manifest','app.webmanifest'],['apple-touch-icon','icon-192.png']]){const l=document.createElement('link');l.rel=k;l.href=h;document.head.append(l)}}
 // a chosen older version replaces this page before the game starts
 try{self.__ver=+localStorage.getItem('powder-ver')||0}catch(e){}
 if(self.__ver)fetch('versions/v'+self.__ver+'.html').then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{document.open();document.write(t);document.close()}).catch(()=>{try{localStorage.removeItem('powder-ver')}catch(e){}location.reload()});
@@ -97,7 +106,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.w
 const TSL=THREE.TSL;
 if(self.__ver)await new Promise(()=>{});
 // every update keeps the one before it: newest first, [number, what it brought]
-const VERS=[[27,'Random tracks: circuits and downhills'],[26,'Natural arms and shoulders when crouching'],[25,'Blowing snow respects shadows'],[24,'Benchmark that finds the best settings'],[23,'Cheaper sled shadow and blowing snow'],[22,'Snow visible again in Chrome'],[20,'Steady trees and shadows, faster'],[19,'Finer snow build-up'],[18,'New trees, new rider, wind-carved snow'],[17,'Version history'],[16,'Two-player split screen, Firefox fix'],[14,'Seamless snow surface'],[13,'Performance and three profiles'],[12,'Wind off the ridges, finer ruts'],[11,'Snow blast'],[10,'Wind, cameras and debug views'],[9,'Controller setup']];
+const VERS=[[28,'Starts in fullscreen'],[27,'Random tracks: circuits and downhills'],[26,'Natural arms and shoulders when crouching'],[25,'Blowing snow respects shadows'],[24,'Benchmark that finds the best settings'],[23,'Cheaper sled shadow and blowing snow'],[22,'Snow visible again in Chrome'],[20,'Steady trees and shadows, faster'],[19,'Finer snow build-up'],[18,'New trees, new rider, wind-carved snow'],[17,'Version history'],[16,'Two-player split screen, Firefox fix'],[14,'Seamless snow surface'],[13,'Performance and three profiles'],[12,'Wind off the ridges, finer ruts'],[11,'Snow blast'],[10,'Wind, cameras and debug views'],[9,'Controller setup']];
 const {Fn,If,uniform,texture,attribute,varying,vec2,vec3,vec4,float,uint,uv,mix,smoothstep,clamp,min,max,abs,fract,floor,sin,cos,pow,exp,exp2,log2,
   dot,cross,normalize,length,reflect,sign,step,select,positionLocal,positionWorld,normalWorld,normalLocal,cameraPosition,instanceIndex,instancedArray,screenCoordinate,screenUV,faceDirection,hash}=TSL;
 /* Two players on one screen: the whole game below is a function, run once per player. Each player owns a sled, a camera, a canvas
@@ -1444,7 +1453,7 @@ VW.prepend(renderer.domElement);renderer.setClearColor(0,0);
 const PRE={phone:{hs:1,dpr:1.6,shadow:1,snow:2,trees:1,parts:1,blur:1,glow:1,aa:1,flare:1,fps:60},
  mid:{hs:1,dpr:2,shadow:2,snow:2,trees:2,parts:2,blur:1,glow:1,aa:1,flare:1,fps:60},
  pc:{hs:1,dpr:3,shadow:3,snow:3,trees:3,parts:3,blur:2,glow:1,aa:1,flare:2,fps:0}},ORDER=['phone','mid','pc'],OLD={low:'phone',medium:'phone',high:'mid',ultra:'pc'};
-const DEF={q:TOUCH?'phone':'mid',...PRE[TOUCH?'phone':'mid'],auto:1,res:100,mood:0,fall:.4,sens:1,shake:1,inv:0,showfps:0,map:1,acc:1,wind:18,wdir:60,cam:0,dbg:0,two:0,prof:0};
+const DEF={q:TOUCH?'phone':'mid',...PRE[TOUCH?'phone':'mid'],auto:1,res:100,mood:0,fall:.4,sens:1,shake:1,inv:0,showfps:0,map:1,acc:1,wind:18,wdir:60,cam:0,dbg:0,two:0,prof:0,full:1};
 let cfg=HOST?{...HOST.cfg,cam:0}:{...DEF};if(!HOST)try{const s=JSON.parse(localStorage.getItem('powder-cfg')||'{}');for(const k in DEF)if(typeof s[k]===typeof DEF[k])cfg[k]=s[k];if(OLD[cfg.q]){cfg.q=OLD[cfg.q];Object.assign(cfg,PRE[cfg.q])}else if(!(cfg.q in PRE))cfg.q='custom'}catch{}
 const keep=()=>{if(HOST)return;try{localStorage.setItem('powder-cfg',JSON.stringify(cfg))}catch{}};
 const camera=new THREE.PerspectiveCamera(56,1,.12,2600),mcam=new THREE.OrthographicCamera(-MX/2,MX/2,MY/2,-MY/2,1,420),ncam=new THREE.OrthographicCamera(-NS/2,NS/2,NS/2,-NS/2,1,40);mcam.layers.set(1);ncam.layers.set(2);
@@ -2033,7 +2042,7 @@ const L3=[['Low',0],['Medium',1],['High',2],['Ultra',3]],OO=[['Off',0],['On',1]]
 const MENU=[['Players',[['two','Two players',[['Off',0],['Side by side',1],['Top and bottom',2]]]]],...(HOST?[]:[['Track',[]]]),['World',[['mood','Light',MOODS.map((m,i)=>[m.n,i])],['fall','Snowfall',{min:0,max:1,step:.01,f:v=>v<.02?'None':v<.35?'Light':v<.7?'Steady':'Blizzard'}],['acc','Snow build-up',[['Off',0],['Normal',1],['Fast',2]]],['wind','Wind',{min:0,max:70,step:1,f:v=>v?v+' km/h':'Calm'}],['wdir','Wind blows towards',{min:0,max:345,step:15,f:v=>v+'°'}]]],
  ['Quality',[['q','Profile',[['Smartphone','phone'],['Mid-range','mid'],['Gaming PC','pc']]],['fps','Frame limit',[['30',30],['60',60],['None',0]]],['showfps','Show frame rate',OO],['dpr','Pixel density',[['1',1],['1.6',1.6],['2',2],['2.5',2.5],['3',3]]],['auto','Automatic resolution',OO],['res','Max resolution',{min:50,max:100,step:5,f:v=>v+'%'}]]],
  ['Graphics',[['shadow','Shadows',L3],['hs','Headlight shadows',OO],['snow','Snow detail',L3],['trees','Trees',L3],['parts','Snowflakes and spray',L3],['blur','Motion blur',[['Off',0],['Soft',1],['Strong',2]]],['glow','Bloom and light shafts',OO],['flare','Lens flares',[['Off',0],['Soft',1],['Strong',2]]],['aa','Smooth edges',OO]]],
- ['Controls',[['cam','Camera',[['Chase',0],['Helmet',1],['Top-down',2]]],['sens','Steering sensitivity',{min:.5,max:1.6,step:.05,f:v=>Math.round(v*100)+'%'}],['inv','Invert camera up and down',OO],['shake','Camera shake',OO],['map','Course map',OO],['snd','Engine sound',OO]]],
+ ['Controls',[['cam','Camera',[['Chase',0],['Helmet',1],['Top-down',2]]],['sens','Steering sensitivity',{min:.5,max:1.6,step:.05,f:v=>Math.round(v*100)+'%'}],['inv','Invert camera up and down',OO],['shake','Camera shake',OO],['map','Course map',OO],...(self.__full.can()?[['full','Fullscreen',OO]]:[]),['snd','Engine sound',OO]]],
  ['Debug',[['dbg','Colour view',[['Off',0],['Snow depth',1],['Wind',2]]],['prof','Live numbers',OO]]]];
 const TABS=[];let navI=-1;
 function tabPane(t){const b=document.createElement('button'),p=document.createElement('div'),i=TABS.length;b.textContent=t;b.id='tab-'+i;p.id='pane-'+i;b.setAttribute('role','tab');b.setAttribute('aria-controls',p.id);p.setAttribute('role','tabpanel');p.setAttribute('aria-labelledby',b.id);
@@ -2085,10 +2094,11 @@ const sound=()=>au?.on?1:0;
 function showCfg(){for(const b of (HOST?ROOTS[1]:document).querySelectorAll('.seg button')){const v=b.dataset.k==='snd'?sound():b.dataset.k==='pfor'?setupFor:cfg[b.dataset.k];b.setAttribute('aria-checked',String(v)===b.dataset.v)}for(const w of (HOST?ROOTS[1]:document).querySelectorAll('.rng'))w.f();if(!paused){listen=null;queue=[];wizard=false}missed='';showPad();if(!HOST)whoPads()}
 async function pick(k,v){
   if(HOST&&k!=='cam')return HOST.pick(k,v);
+  if(k==='full'){const F=self.__full;F.on=!!v;F.left=!v;v?F.go():F.leave()}
   if(k==='snd'){if(sound()!==v)await toggleSound()}
   else{cfg[k]=v;if(k==='q')Object.assign(cfg,PRE[v]);else if(k in PRE.phone)cfg.q='custom';drop=null;tried=k==='q'||k in PRE.phone;if(k==='res'||k==='q')rs=Math.min(1,cfg.res/100);keep();applyCfg();if(k==='two')split();else if(k!=='cam'&&two())PEER.sync()}if(HOST)return;if(k==='snd'&&two())await PEER.sound(sound());showCfg()}
 function menu(open){if(profBusy)return;if(HOST)return HOST.menu(open);if(PEER)PEER.hold(open);paused=open;$('menu').hidden=!open;if(!open){listen=null;queue=[];wizard=false}$('hud').classList.toggle('dim',open);if(open){inp.gas=inp.brake=inp.steer=inp.crouch=0;showCfg();moreBelow();navI=-1;nav();$('shut').focus({preventScroll:true})}else last=performance.now()}
-$('gear').addEventListener('click',()=>menu(true));$('camb').addEventListener('click',nextCam);$('boom').addEventListener('click',blast);$('shut').addEventListener('click',()=>menu(false));$('again').addEventListener('click',()=>{menu(false);take();if(two())PEER.take();restart()});$('reset').addEventListener('click',()=>{cfg={...DEF,two:cfg.two};binds={};try{localStorage.removeItem('powder-pad')}catch{}rs=.85;keep();applyCfg();if(two())PEER.sync();showCfg()});
+$('gear').addEventListener('click',()=>menu(true));$('camb').addEventListener('click',nextCam);$('boom').addEventListener('click',blast);$('shut').addEventListener('click',()=>menu(false));$('again').addEventListener('click',()=>{menu(false);take();if(two())PEER.take();restart()});$('reset').addEventListener('click',()=>{cfg={...DEF,two:cfg.two};self.__full.on=true;binds={};try{localStorage.removeItem('powder-pad')}catch{}rs=.85;keep();applyCfg();if(two())PEER.sync();showCfg()});
 on('keydown',e=>{if(e.code==='Escape')menu(!paused)});
 
 let last=0,lastR=0;
