@@ -96,7 +96,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.w
 const TSL=THREE.TSL;
 if(self.__ver)await new Promise(()=>{});
 // every update keeps the one before it: newest first, [number, what it brought]
-const VERS=[[25,'Blowing snow respects shadows'],[24,'Benchmark that finds the best settings'],[23,'Cheaper sled shadow and blowing snow'],[22,'Snow visible again in Chrome'],[20,'Steady trees and shadows, faster'],[19,'Finer snow build-up'],[18,'New trees, new rider, wind-carved snow'],[17,'Version history'],[16,'Two-player split screen, Firefox fix'],[14,'Seamless snow surface'],[13,'Performance and three profiles'],[12,'Wind off the ridges, finer ruts'],[11,'Snow blast'],[10,'Wind, cameras and debug views'],[9,'Controller setup']];
+const VERS=[[26,'Natural arms and shoulders when crouching'],[25,'Blowing snow respects shadows'],[24,'Benchmark that finds the best settings'],[23,'Cheaper sled shadow and blowing snow'],[22,'Snow visible again in Chrome'],[20,'Steady trees and shadows, faster'],[19,'Finer snow build-up'],[18,'New trees, new rider, wind-carved snow'],[17,'Version history'],[16,'Two-player split screen, Firefox fix'],[14,'Seamless snow surface'],[13,'Performance and three profiles'],[12,'Wind off the ridges, finer ruts'],[11,'Snow blast'],[10,'Wind, cameras and debug views'],[9,'Controller setup']];
 const {Fn,If,uniform,texture,attribute,varying,vec2,vec3,vec4,float,uint,uv,mix,smoothstep,clamp,min,max,abs,fract,floor,sin,cos,pow,exp,exp2,log2,
   dot,cross,normalize,length,reflect,sign,step,select,positionLocal,positionWorld,normalWorld,normalLocal,cameraPosition,instanceIndex,instancedArray,screenCoordinate,screenUV,faceDirection,hash}=TSL;
 /* Two players on one screen: the whole game below is a function, run once per player. Each player owns a sled, a camera, a canvas
@@ -999,7 +999,7 @@ const boneObj=BONES.map(([n,a,b],i)=>{const o=new THREE.Bone();o.name=n;const s=
 const boneInv=boneObj.map(b=>{b.updateMatrix();return b.matrix.clone().invert()});
 function weights(P,fixed){const n=P.length/3,si=new Uint16Array(n*4),sw=new Float32Array(n*4);for(let i=0;i<n;i++){if(fixed!=null){si[i*4]=fixed(P[i*3]);sw[i*4]=1;continue}
     const x=P[i*3],y=P[i*3+1],z=P[i*3+2];let b=0,bd=9;const d=BONES.map(([,a,c],k)=>{if(k>11)return 9;const q=cone(x,y,z,J[a],J[c],0,0)-(k<3?.105:k===3?.05:k<8?.055:.08);if(q<bd){bd=q;b=k}return q});
-    const L=[b,...BONES[b][3]].map(k=>[k,Math.exp(-(d[k]-bd)/.020)]).sort((p,q)=>q[1]-p[1]).slice(0,4),t=L.reduce((a,q)=>a+q[1],0);L.forEach(([k,w],q)=>{si[i*4+q]=k;sw[i*4+q]=w/t})}return{si,sw}}
+    const L=[b,...BONES[b][3]].map(k=>[k,Math.exp(-(d[k]-bd)/(b>3?.030:.020))]).sort((p,q)=>q[1]-p[1]).slice(0,4),t=L.reduce((a,q)=>a+q[1],0);L.forEach(([k,w],q)=>{si[i*4+q]=k;sw[i*4+q]=w/t})}return{si,sw}}
 function riderGeometry(){const h=TOUCH?.0175:.0125,pieces=[],n3=(x,y,z,k)=>Math.sin(x*k+Math.sin(y*k*.7)*1.3)*Math.sin(y*k*1.1+Math.sin(z*k*.8)*1.2)*Math.sin(z*k*.9+x*k*.4);
   const fold=(x,y,z,a,b,c,amp)=>{const t=Math.sqrt((x-a.x)**2+(y-a.y)**2+(z-a.z)**2);return t<.14?amp*(1-t/.14)*Math.sin(((x-a.x)*b+(y-a.y)*c+(z-a.z)*.5)*92+Math.sin(x*37)*1.4):0};
   const arm=(x,y,z,i,s)=>{if(x*s<-.02)return 9;let d=cone(x,y,z,J['S'+i],J['E'+i],.076,.058);d=smin(d,cone(x,y,z,J['E'+i],J['w'+i],.060,.047),.035);const t=along(x,y,z,J['E'+i],J['w'+i]);if(t>.70)d-=.006*ssN(.70,.80,t);return smax(d,(t-.965)*LF,.012)-fold(x,y,z,J['E'+i],s*.5,1,.0085)-.0030*n3(x,y,z,38)};
@@ -1045,7 +1045,7 @@ const mkRider=(team,rv)=>{const M=new THREE.MeshBasicNodeMaterial({side:THREE.Do
     // jacket: team colour, black yoke and side panels, white chest band, piping, zip
     const yoke=sm(-.004,.004,q.sub(.405).sub(o.mul(.25)).add(ax.mul(.22))),side=sm(-.004,.004,ax.sub(.118).sub(q.mul(.10)).add(abs(o).mul(.25))).mul(sm(.215,.205,ax)),sleeve=sm(.20,.206,ax),elbow=sm(.004,-.004,L.y.sub(1.215).sub(L.z.mul(.2))),band=sm(.300,.304,q).mul(sm(.348,.344,q)).mul(sleeve.oneMinus());
     const jc=mix(T,B,max(yoke.mul(sleeve.oneMinus()),side.mul(sleeve.oneMinus()))).toVar();jc.assign(mix(jc,W,band.mul(side.oneMinus())));jc.assign(mix(jc,B,sleeve.mul(elbow)));jc.assign(mix(jc,W.mul(.8),max(line(q.sub(.405).sub(o.mul(.25)).add(ax.mul(.22))).mul(sleeve.oneMinus()),line(L.y.sub(1.215).sub(L.z.mul(.2))).mul(sleeve))));
-    jc.assign(mix(jc,B.mul(.8),max(line(L.x,.005).mul(step(0,o)),sm(-.060,-.064,q))));jc.assign(mix(jc,mix(vec3(.10),vec3(.45),step(.5,fract(q.mul(260)))),line(L.x,.0022).mul(step(0,o)).mul(near)));
+    jc.assign(mix(jc,B.mul(.8),max(line(L.x,.005).mul(step(0,o)),sm(-.030,-.034,q))));jc.assign(mix(jc,mix(vec3(.10),vec3(.45),step(.5,fract(q.mul(260)))),line(L.x,.0022).mul(step(0,o)).mul(near)));
     // pants: black shell, grey knees, team stripe down the outside
     const pn=mix(vec3(.026,.027,.031),T,sm(.0035,-.0035,abs(L.z.add(.42).sub(L.y.sub(.8).mul(.10))).sub(.016)).mul(sm(.02,.04,N0.y.abs().oneMinus())).mul(step(.13,ax))).toVar(),kn=sm(.100,.092,length(vec2(L.y.sub(J.k0.y),L.z.sub(J.k0.z)))).mul(sm(-.01,.01,L.z.sub(J.k0.z)));pn.assign(mix(pn,vec3(.085,.088,.096),kn));
     c.assign(mix(c,jc,jk));c.assign(mix(c,pn,pt));ro.assign(mix(ro,.74,cloth));sheen.assign(cloth.mul(.55));
@@ -1585,6 +1585,9 @@ const NF=new V3(),NR=new V3();let maskTick=0;
    landing and fold to soak it up. Pelvis and torso are sprung masses, feet stay planted and take steps, hands stay on the bars. */
 const RD={st:0,ln:0,ty:0,rough:0,ay0:0,idle:0,cheer:0,look:0,lookT:0,glance:0,hy:0,hp:0,hr:0,f:[0,1].map(i=>({x:i?-.312:.312,z:-.30,y:0,t:1,fx:0,fz:0,tx:0,tz:0,yaw:0}))};
 const Q0i=new THREE.Quaternion().setFromAxisAngle(new V3(1,0,0),-TLR),qD=[0,1,2,3].map(()=>new THREE.Quaternion()),jp=[0,1,2,3].map(()=>new V3()),restQ=boneObj.map(b=>b.quaternion.clone()),restP=boneObj.map(b=>b.position.clone()),wrT=[new V3(),new V3()],elb=new V3(),qH=new THREE.Quaternion(),vR=new V3(),qR=new THREE.Quaternion(),eR=new THREE.Euler();
+const swQ=new THREE.Quaternion(),swA=new V3(),swB=new V3(),restI=restQ.map(q=>q.clone().invert()),lq=new THREE.Quaternion();
+function swing(i,parent,a,c){const b=boneObj[i];swQ.copy(parent).multiply(restQ[i]);swA.set(0,1,0).applyQuaternion(swQ);swB.copy(c).sub(a).normalize();b.quaternion.setFromUnitVectors(swA,swB).multiply(swQ);b.position.copy(a)}
+const limb2=(i,parent,a,m,c)=>{swing(i,parent,a,m);lq.copy(boneObj[i].quaternion).multiply(restI[i]);swing(i+1,lq,m,c)};
 const turn=(q,lean,yaw,side)=>q.setFromEuler(eR.set(lean,yaw,side)).multiply(Q0i);
 function poseRider(dt){
   const av=Math.abs(S.v),air=S.ground<.5?1:0,up=Math.max(0,-S.cr),cr=Math.max(0,S.cr),R=RD,k=q=>Math.min(1,dt*q),fx=Math.sin(S.yaw),fz=Math.cos(S.yaw);
@@ -1597,11 +1600,11 @@ function poseRider(dt){
   R.idle+=((av<.6&&!cr&&S.thr<.05?1:0)-R.idle)*k(R.idle<.5&&av<.6?.5:4);R.cheer=Math.max(0,R.cheer-dt);const idle=ssN(.45,.95,R.idle),t=S.t0,br=Math.sin(t*1.75)*(.006+.012*idle);
   // --- pelvis: where he wants it, then a sprung mass that feels the opposite of the sled's motion
   const brk=S.brake||0,gasF=clampN(S.az*.012,-.10,.10),reach=air?ssN(.25,.9,S.air||0)*.05:0;
-  const px=ln*lerp(.135,.17,st)+S.roll*lerp(0,.10,st),py=lerp(.985,1.135,st)-cr*lerp(.0,.15,st)+up*.13+reach+Math.min(.03,slide*.012)*(1-st)-Math.abs(ln)*st*.03,pz=lerp(-.47,-.53,st)-brk*.05+gasF*.5+clampN(climb,-.35,.35)*.22*st-S.pitch*.18*air;
+  const px=ln*lerp(.135,.17,st)+S.roll*lerp(0,.10,st),py=lerp(.985,1.135,st)-cr*lerp(.0,.15,st)+up*.13+reach+Math.min(.03,slide*.012)*(1-st)-Math.abs(ln)*st*.03,pz=lerp(-.47,-.53,st)-cr*lerp(.20,.15,st)-brk*.05+gasF*.5+clampN(climb,-.35,.35)*.22*st-S.pitch*.18*air;
   const h=dt/3;for(let i=0;i<3;i++){const ay=clampN(S.ay,-9.8,45),az=clampN(S.az,-16,12),ax=clampN(S.ax,-14,14),seat=rp.y<.968,ky=seat?520:lerp(150,85,st);
     rv.x+=((px-rp.x)*90-rv.x*14-ax*.10)*h;rv.y+=((py-rp.y)*ky-rv.y*lerp(15,11,st)-ay*(air?0:lerp(.42,.62,st)))*h;rv.z+=((pz-rp.z)*100-rv.z*14-az*.30)*h;rp.addScaledVector(rv,h);
-    if(rp.y<.935){rp.y=.935;rv.y=Math.max(0,rv.y)}rp.y=Math.min(rp.y,1.235);rp.x=clampN(rp.x,-.21,.21);rp.z=clampN(rp.z,-.72,-.32);
-    const tl=lerp(.34+ssN(8,26,av)*.20,.74,st)+cr*lerp(.42,.24,st)-up*.25+gasF*1.1-brk*.14+clampN(climb,-.4,.4)*.45*st-idle*.12-R.cheer*.12+(rp.y-py)*-1.2;
+    if(rp.y<.935){rp.y=.935;rv.y=Math.max(0,rv.y)}rp.y=Math.min(rp.y,1.235);rp.x=clampN(rp.x,-.21,.21);rp.z=clampN(rp.z,-.78,-.32);
+    const tl=lerp(.34+ssN(8,26,av)*.20,.74,st)+cr*lerp(.40,.26,st)-up*.25+gasF*1.1-brk*.14+clampN(climb,-.4,.4)*.45*st-idle*.12-R.cheer*.12+(rp.y-py)*-1.2;
     S.tlv+=((tl-S.tl)*72-S.tlv*11.5-az*1.3+ay*.50*(air?0:1))*h;S.tl=clampN(S.tl+S.tlv*h,.05,1.25);
     S.tsv+=((-ln*lerp(.40,.30,st)-S.roll*lerp(.45,.70,st)-S.ts)*78-S.tsv*12.5+ax*.6)*h;S.ts=clampN(S.ts+S.tsv*h,-.65,.65)}
   R.ty+=((S.steer*.26+ln*.12+idle*Math.sin(t*.31)*.10)-R.ty)*k(7);pel.copy(rp);
@@ -1616,6 +1619,7 @@ function poseRider(dt){
     if(ch>0){vT.set(s*.36,1.93+Math.sin(t*13)*.035,-.20);w.lerp(vT,ch);boneObj[12+i].quaternion.slerp(qR.setFromEuler(eR.set(-1.3,0,-.15*s)),ch)}
     over=Math.max(over,shd[i].distanceTo(w)-.535)}
   if(over>0){pel.z+=over*.7;S.tl=Math.min(1.25,S.tl+over*1.1);torsoOn()} // never let go because the bars are too far away
+  for(let q=0;q<3;q++){let sh=0;for(const i of[0,1]){const w=vT.copy(GRP[i]).add(WRO).sub(barG.position).applyQuaternion(qB).add(barG.position);sh=Math.max(sh,.385-shd[i].distanceTo(w))}if(sh<=.002)break;pel.z=Math.max(-.86,pel.z-sh*1.05);pel.y+=sh*.12;torsoOn()} // and never fold up on top of them
   for(let i=0;i<3;i++){boneObj[i].position.copy(jp[i]);boneObj[i].quaternion.copy(qD[i]).multiply(restQ[i])}
   // --- head: eyes level and up the track; glances at the other rider, looks around when parked
   let hy=S.steer*.40+clampN(S.yr*.30,-.35,.35);if(two()){const o=PEER.S,dx=wrapN(o.x,S.x)-S.x,dz=wrapN(o.z,S.z)-S.z,q=Math.hypot(dx,dz);R.glance+=dt;if(q<16&&q>1&&R.glance%4.5<.8){let a=Math.atan2(dx,dz)-S.yaw;a=Math.atan2(Math.sin(a),Math.cos(a));hy=clampN(a,-1.15,1.15)}}
@@ -1623,13 +1627,13 @@ function poseRider(dt){
   eh.set(R.hp,R.hy,R.hr);head.quaternion.setFromEuler(eh);
   nek.copy(J.H).sub(J.N).applyQuaternion(qH.copy(qD[2]).slerp(qR.copy(head.quaternion).multiply(Q0i),.35)).add(jp[3]);head.position.copy(nek);aim(boneObj[3],jp[3],nek,vR.set(0,0,1).applyQuaternion(qD[2]));
   // --- arms: elbows drop when seated, come up and out when he attacks
-  for(const i of[0,1]){const s=i?-1:1;plV.set(s*lerp(.80,1,st),lerp(-.50,.16,st)+cr*.1,lerp(-.42,-.36,st));mid(shd[i],wrT[i],LU,LF,plV,elb);aim(boneObj[4+i*2],shd[i],elb,plV);aim(boneObj[5+i*2],elb,wrT[i],plV);boneObj[12+i].position.copy(wrT[i])}
+  for(const i of[0,1]){const s=i?-1:1;{const c=Math.min(1,cr*1.2);plV.set(s*lerp(lerp(.80,1,st),.62,c),lerp(lerp(-.50,.16,st),-.72,c),lerp(lerp(-.42,-.36,st),-.30,c))}mid(shd[i],wrT[i],LU,LF,plV,elb);limb2(4+i*2,qD[2],shd[i],elb,wrT[i]);boneObj[12+i].position.copy(wrT[i])}
   // --- feet: planted; when the stance changes far enough one foot steps, never both at once
   for(const i of[0,1]){const s=i?-1:1,f=R.f[i],o=R.f[1-i],ins=Math.max(0,ln*s),tx=s*(.312+ins*.018),tz=lerp(-.17,-.40,st)-ins*lerp(.05,.13,st)+Math.max(0,-ln*s)*.05*st+brk*.05;
     if(f.t>=1&&o.t>=1&&Math.abs(tz-f.z)+Math.abs(tx-f.x)>.055){f.t=0;f.fx=f.x;f.fz=f.z;f.tx=tx;f.tz=tz}
     if(f.t<1){f.t=Math.min(1,f.t+dt/.20);const q=ssN(0,1,f.t);f.x=lerp(f.fx,f.tx,q);f.z=lerp(f.fz,f.tz,q);f.y=Math.sin(f.t*Math.PI)*.045}else f.y=0;
     ank(i).set(f.x,J.a0.y+f.y+cr*st*.02,f.z);hipV.copy(i?J.h1:J.h0).sub(J.P).applyQuaternion(qD[0]).add(pel);
-    plV.set(s*(.26+ins*.55+(1-st)*.12),.45,1);mid(hipV,AK[i],LT,LS,plV,elb);aim(boneObj[8+i*2],hipV,elb,plV);aim(boneObj[9+i*2],elb,AK[i],plV);
+    plV.set(s*(.26+ins*.55+(1-st)*.12),.45,1);mid(hipV,AK[i],LT,LS,plV,elb);limb2(8+i*2,qD[0],hipV,elb,AK[i]);
     boneObj[14+i].position.copy(AK[i]);boneObj[14+i].quaternion.setFromEuler(eR.set(f.y*4,s*(.10+ins*.22),0))}
 }
 const GRP=[GRIP(1),GRIP(-1)],AK=[new V3(),new V3()],ank=i=>AK[i];
