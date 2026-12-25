@@ -96,7 +96,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.w
 const TSL=THREE.TSL;
 if(self.__ver)await new Promise(()=>{});
 // every update keeps the one before it: newest first, [number, what it brought]
-const VERS=[[21,'Moving tree shadows, profiler'],[20,'Steady trees and shadows, faster'],[19,'Finer snow build-up'],[18,'New trees, new rider, wind-carved snow'],[17,'Version history'],[16,'Two-player split screen, Firefox fix'],[14,'Seamless snow surface'],[13,'Performance and three profiles'],[12,'Wind off the ridges, finer ruts'],[11,'Snow blast'],[10,'Wind, cameras and debug views'],[9,'Controller setup']];
+const VERS=[[22,'Snow visible again in Chrome'],[20,'Steady trees and shadows, faster'],[19,'Finer snow build-up'],[18,'New trees, new rider, wind-carved snow'],[17,'Version history'],[16,'Two-player split screen, Firefox fix'],[14,'Seamless snow surface'],[13,'Performance and three profiles'],[12,'Wind off the ridges, finer ruts'],[11,'Snow blast'],[10,'Wind, cameras and debug views'],[9,'Controller setup']];
 const {Fn,If,uniform,texture,attribute,varying,vec2,vec3,vec4,float,uint,uv,mix,smoothstep,clamp,min,max,abs,fract,floor,sin,cos,pow,exp,exp2,log2,
   dot,cross,normalize,length,reflect,sign,step,select,positionLocal,positionWorld,normalWorld,normalLocal,cameraPosition,instanceIndex,instancedArray,screenCoordinate,screenUV,faceDirection,hash}=TSL;
 /* Two players on one screen: the whole game below is a function, run once per player. Each player owns a sled, a camera, a canvas
@@ -316,7 +316,7 @@ function bakeBed(){const R=256,o=[],enc=(f,L,amp)=>{const h=new Float32Array(R*R
     for(let j=0;j<R;j++)for(let i=0;i<R;i++){const k=j*R+i;d[k*4]=q(.5+.5*amp*(h[j*R+(i+1)%R]-h[j*R+(i+R-1)%R])/e);d[k*4+1]=q(.5+.5*amp*(h[((j+1)%R)*R+i]-h[((j+R-1)%R)*R+i])/e);d[k*4+2]=q(h[k]);d[k*4+3]=255}return tex(d,R,THREE.UnsignedByteType,true)};
   // u runs downwind, v across
   const sas=enc((x,y)=>{const w=pn(x*3,y*5,3,5,801)*.10,k=pn(x*4+w*4,y*15,4,15,811),n=pn(x*9,y*28,9,28,821),X=x-.055*Math.max(0,k),a=pn(X*4+w*4,y*15,4,15,811)+.42*pn(X*9,y*28,9,28,821);return clampN(Math.pow(clampN(a*1.35+.30,0,1),1.5)+n*.06,0,1)},8,.085);
-  const rip=enc((x,y)=>{const f=x*15+pn(x*4,y*4,4,4,831)*1.5+pn(x*9,y*7,9,7,841)*.42,s=f-Math.floor(f),a=.62+.75*pn(x*5,y*6,5,6,851);return clampN((s<.70?ssN(0,.70,s):1-ssN(.70,1,s))*clampN(a,.1,1),0,1)},2,.0115);return[sas,rip]}
+  const rip=enc((x,y)=>{const f=x*15+pn(x*4,y*4,4,4,831)*1.5+pn(x*9,y*7,9,7,841)*.42,s=f-Math.floor(f),a=.62+.75*pn(x*5,y*6,5,6,851);return clampN((s<.70?ssN(0,.70,s):1-ssN(.70,1,s))*clampN(a,.1,1),0,1)},2,.0115);{const a=sas.image.data,b=rip.image.data;for(let i=0;i<a.length;i+=4)a[i+3]=b[i];sas.needsUpdate=true;rip.dispose()}return sas}
 
 const gunShift=()=>.88*wind.slow; // how far the wind carries cannon snow before it lands, same drift as the plume shader
 
@@ -356,7 +356,7 @@ $('msg').textContent='Shaping the hills';
 await new Promise(r=>setTimeout(r,30));
 const terTex=texture(bakeTerrain()),crsTex=texture(tex(crsData,CG,THREE.HalfFloatType,false)),noiTex=texture(bakeNoise()),whiTex=texture(bakeWhite());
 plantTrees();const taoTex=texture(bakeTreeAO(0));
-initDrift();const drTex=texture(drTexD),dwTex=texture(dwTexD),[sasTex,ripTex]=bakeBed().map(t=>texture(t));
+initDrift();const drTex=texture(drTexD),dwTex=texture(dwTexD),sasTex=texture(bakeBed()); // the snow shader may read at most 16 textures, so maps are shared where possible
 let FR=64;const FS=24,CS=128,CR=TOUCH?1024:1536; // fine and coarse deformation windows (metres, texels)
 const mkOpt={type:THREE.HalfFloatType,format:THREE.RGBAFormat,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,wrapS:THREE.RepeatWrapping,wrapT:THREE.RepeatWrapping,depthBuffer:false,generateMipmaps:false},mkRT=r=>new THREE.RenderTarget(r,r,mkOpt);
 let rtF=[mkRT(FR),mkRT(FR)];const rtC=[mkRT(CR),mkRT(CR)];
@@ -426,7 +426,7 @@ const headShadow=(P,bias,soft,hills)=>{const o=float(0).toVar(),v=P.sub(u.headP)
   });return float(1).sub(o)};
 const bandS=(()=>{const m=new THREE.NodeMaterial();m.depthTest=m.depthWrite=false;m.fragmentNode=Fn(()=>{const p=uv().mul(TP),hl=length(u.sun.xz),sd=u.sun.xz.div(max(hl,1e-3)),tn=u.sun.y.div(max(hl,1e-3)),h0=terH0(p).add(.06),o=float(0).toVar(),f=float(0).toVar();
   let t=.8;for(let i=0;i<22;i++){const q=p.add(sd.mul(t));o.assign(max(o,terH0(q).sub(h0).sub(tn.mul(t)).div(.10+t*.035)));t*=1.24}
-  return vec4(float(1).sub(smoothstep(0,1,o)),sat(f),0,1)})();return banded(m)})();
+  return vec4(float(1).sub(smoothstep(0,1,o)),taoTex.sample(p.div(TP)).level(0).x,0,1)})();return banded(m)})();
 
 
 /* ------------------------------------------------------------------ */
@@ -587,13 +587,13 @@ const snowMat=new THREE.MeshBasicNodeMaterial();
     // ripples and sastrugi, wherever the snow has not been pressed or churned
     const bk=smoothstep(.02,.85,dwTex.sample(xz.div(TP).add(.5/DG)).level(0).x.add(n4.z.sub(.5).mul(.22))).mul(pack.oneMinus()).mul(loose.oneMinus()).mul(sat(float(1).sub(abs(st.x).mul(16)))).mul(ice.mul(-.75).add(1)).mul(groom.mul(-.45).add(1)).toVar();
     If(u.sw.x.greaterThan(.5).and(bk.greaterThan(.012)).and(dist.lessThan(130)),()=>{const gz=max(log2(dist.div(max(V.y,.10).mul(5).min(1))),0),far=smoothstep(130,45,dist),nr=smoothstep(26,7,dist),hs=float(0).toVar(),shd=float(0).toVar();
-      for(const[D,w]of[[u.bA,u.bW.oneMinus()],[u.bB,u.bW]])If(w.greaterThan(.004),()=>{const C=vec2(D.y.negate(),D.x),at=p=>vec2(dot(p,D),dot(p,C)),a=at(xz),s=sasTex.sample(a.div(8)).level(gz.sub(3.0)),r=ripTex.sample(a.sub(vec2(u.bS,0)).div(2)).level(gz.sub(1.0)),k=bk.mul(w);
-        const g=s.xy.mul(2).sub(1).mul(1.25).mul(far).mul(smoothstep(.12,.70,bk)).add(r.xy.mul(2).sub(1).mul(.80).mul(nr).mul(s.z.mul(-.55).add(1)));gr.addAssign(D.mul(g.x).add(C.mul(g.y)).mul(k));hs.addAssign(s.z.sub(.35).mul(k));
+      for(const[D,w]of[[u.bA,u.bW.oneMinus()],[u.bB,u.bW]])If(w.greaterThan(.004),()=>{const C=vec2(D.y.negate(),D.x),at=p=>vec2(dot(p,D),dot(p,C)),a=at(xz),s=sasTex.sample(a.div(8)).level(gz.sub(3.0)),r=sasTex.sample(a.sub(vec2(u.bS,0)).div(2)).level(gz.sub(1.0)).w,k=bk.mul(w);
+        const g=s.xy.mul(2).sub(1).mul(1.25).mul(far).mul(smoothstep(.12,.70,bk)).add(vec2(r.mul(2).sub(1).mul(.80).mul(nr).mul(s.z.mul(-.55).add(1)),0));gr.addAssign(D.mul(g.x).add(C.mul(g.y)).mul(k));hs.addAssign(s.z.sub(.35).mul(k));
         if(!TOUCH)If(dist.lessThan(45),()=>{const up=sasTex.sample(at(xz.add(sl.mul(.22))).div(8)).level(gz.sub(3.0)).z.sub(s.z).mul(.085).sub(tanE.mul(.22).sub(dot(ter.zw,sl).mul(.22)).max(.004).mul(.45));shd.addAssign(sat(up.mul(26)).mul(k))})});
       cav.addAssign(hs.mul(-.42).mul(far));occ.mulAssign(float(1).sub(sat(shd).mul(.55)))});
     const det=dg.mul(bk.mul(-.45).add(1)).mul(float(1).sub(pack.mul(.6))).mul(float(1).sub(max(cord.mul(.55),ice.mul(.72))));
     const N=normalize(vec3(gr.x.add(det.x).negate(),1,gr.y.add(det.y).negate())).toVar();
-    const tao=taoTex.sample(xz.div(TP)).x,shadow=occ.mul(shadowNear(P,.02,true)).mul(shadowFar(P,.05,false)).toVar();
+    const tao=sTex.sample(xz.div(TP)).y,shadow=occ.mul(shadowNear(P,.02,true)).mul(shadowFar(P,.05,false)).toVar();
     // light: wrapped sun with cool scattering at the terminator, sky light, bounce, blue glow in hollows
     const nl=dot(N,u.sun),lit=sat(nl.add(.10).div(1.10)),sss=sat(nl.add(.42).div(1.42)).sub(lit);
     const cp=sat(cav),ao=float(1).sub(cp.mul(.46)).mul(float(1).sub(tao.mul(.42)));
@@ -1074,7 +1074,7 @@ const sm=(g,p=sled,m=body)=>{const x=new THREE.Mesh(g,m);x.frustumCulled=false;x
 sm(chassis.geo());const barG=new THREE.Group();barG.position.set(0,.9,.2);sled.add(barG);{const g=bars.geo();g.translate(0,-.9,-.2);sm(g,barG,limbM)}
 sm(beltG);const skid=new THREE.Group();sled.add(skid);sm(skidP.geo(),skid);
 const boneRoot=new THREE.Group();sled.add(boneRoot);for(const b of boneObj)boneRoot.add(b);
-const riderM=mkRider(TEAM[ID]),riderG=HOST?HOST.riderG.clone():joinPieces(riderGeometry(),true),head=new THREE.Group();sled.add(head);
+const riderM=mkRider(TEAM[ID]),riderRaw=HOST?HOST.riderRaw:riderGeometry(),riderG=joinPieces(riderRaw,true),head=new THREE.Group();sled.add(head);
 const skinned=(g,m,bones)=>{const x=new THREE.SkinnedMesh(g,m);x.bind(new THREE.Skeleton(bones,boneInv.map(q=>q.clone())),new THREE.Matrix4());x.frustumCulled=false;x.renderOrder=1;x.layers.enable(2);x.userData.mat=m;return x};
 const rider=skinned(riderG,riderM,boneObj);sled.add(rider);sledMeshes.push(rider);sm(joinPieces(helmetGeometry(),false),head,riderM);sledMeshes.push(head.children[0]);
 const skiG=ski.geo(),skis=[1,-1].map(s=>{const g=new THREE.Group();g.position.set(s*.5,0,.95);sled.add(g);sm(skiG,g);return g});
@@ -1797,7 +1797,7 @@ let rival=null;
 function makeRival(){const T=TEAM[1-ID],rb=mkPaint(0,0,T,true),rl=mkPaint(1,0,T,true),rr=mkRider(T,true),pairs=[],bmap=new Map(),walk=(a,b)=>{let n;const m=a.material,M=m===body?rb:m===limbM?rl:m===riderM?rr:m;
     if(a.isBone){n=new THREE.Bone();bmap.set(a,n)}else if(a.isSkinnedMesh)n=skinned(a.geometry,M,boneObj.map(x=>bmap.get(x)));else if(a.isInstancedMesh){n=new THREE.InstancedMesh(a.geometry,M,a.count);n.instanceMatrix.setUsage(THREE.DynamicDrawUsage)}else if(a.isMesh){let g=a.geometry;if(g===beltG){g=beltG.clone();g.attributes.position.setUsage(THREE.DynamicDrawUsage);g.attributes.normal.setUsage(THREE.DynamicDrawUsage)}n=new THREE.Mesh(g,M)}else n=new THREE.Group();
     n.layers.mask=a.layers.mask;n.renderOrder=a.renderOrder;n.frustumCulled=false;n.userData.mat=M;if(n.isMesh&&n.layers.isEnabled(2))casters.push(n);pairs.push([n,b]);a.children.forEach((c,i)=>n.add(walk(c,b.children[i])));return n};
-  const g=walk(sled,PEER.sled);scene.add(g);rival={g,pairs}}
+  const g=walk(sled,PEER.sled);scene.add(g);rival={g,pairs,sk:pairs.find(q=>q[0].isSkinnedMesh)[0]}}
 function showRival(){const on=two();if(!on){if(rival)rival.g.visible=false;u.rv.value.w=0;u.spM.value=1e6;return}if(!rival)makeRival();
   const o=PEER.S,ox=wrapN(o.x,S.x)-o.x,oz=wrapN(o.z,S.z)-o.z,d=Math.hypot(o.x+ox-S.x,o.z+oz-S.z);rival.g.visible=d<240;
   for(const[n,b]of rival.pairs){n.position.copy(b.position);n.quaternion.copy(b.quaternion);n.scale.copy(b.scale);if(n!==rival.g)n.visible=b.visible;if(n.isInstancedMesh){n.instanceMatrix.array.set(b.instanceMatrix.array);n.instanceMatrix.needsUpdate=true}else if(b.geometry===PEER.beltG)for(const k of['position','normal']){n.geometry.attributes[k].array.set(b.geometry.attributes[k].array);n.geometry.attributes[k].needsUpdate=true}}
@@ -1821,6 +1821,7 @@ function draw(simOnly){
   if(sunStale){sunStale=false;bandS.want()}bandS.run(rtS,first);first=false;drawTreeShadows();PF.at('draw: tree and hill shadows');
   if(farStale){farStale=false;placeProps(cp);for(const m of propMeshes)m.material=maskFar;renderer.setRenderTarget(rtM);renderer.render(scene,mcam);for(const m of propMeshes)m.material=paint;placeProps(cp,fDir,fCos);PF.at('draw: flag and gate shadows')}
   if(lampOn()){for(const m of propMeshes)m.material=maskLamp;renderer.setRenderTarget(rtH);renderer.render(scene,hcam);for(const m of propMeshes)m.material=paint}
+  sled.updateMatrixWorld();rider.skeleton.update();if(rival?.g.visible){rival.g.updateMatrixWorld();rival.sk.skeleton.update()}
   for(const m of casters)m.material=maskMat;renderer.setRenderTarget(rtN);renderer.render(scene,ncam);for(const m of casters)m.material=m.userData.mat;PF.at('draw: sled and headlight shadows');
   head.visible=cfg.cam!==1;renderer.setRenderTarget(rtV);renderer.render(scene,camera);head.visible=true;PF.at('draw: main picture');
   drawPost();PF.at('draw: bloom and final image');
@@ -1878,7 +1879,7 @@ function loop(t){
   const raw=(t-last)/1000;last=t;if(profBusy)return;const j0=performance.now();step2(clampN(raw,.004,.045));draw2();PF.end(raw*1000,performance.now()-j0);if(cfg.prof&&!paused&&frame%12===0)gpuProbe(j0);
   if(raw<.25){acc+=raw;if(++cnt===45){const ms=acc/45*1000;acc=cnt=0;pace(ms)}}
 }
-const API={PF,measure,report,rtY,rtT,tTex,lodTest(t,[X,Z]){u.lodT.value=1;const o=(q)=>({...t,wx:t.x+Z*q,wz:t.z-X*q});for(const m of[...treeFull,...treeNear])upTree(m,0);putTree(treeFull[t.k],0,o(-5.2),1);upTree(treeFull[t.k],1);putTree(treeNear[t.k],0,o(0),1);upTree(treeNear[t.k],1);putTree(treeImp,0,o(5.2),1);upTree(treeImp,1)},RD,boneObj,riderG,treeInfo:()=>JSON.stringify([treeSrc.map(l=>l.map(s=>s.I.length/3|0)),treeFull.map(m=>m.geometry.instanceCount),treeNear.map(m=>m.geometry.instanceCount),treeImp.geometry.instanceCount]),shedTree,dropFrom,ID,CM,tlog,rq,sled,beltG,bed,dW,world:{dFree,dW,dWf,dBase,dOb,dE,dQ,dLo,dHf},get two(){return two()},get peer(){return PEER},split,get gl(){return !renderer.backend.isWebGPUBackend},get device(){return renderer.backend.device},get dMax(){return dMax},get dTick(){return dTick},get dU(){return dU},get cand(){return candLast},get snowfall(){return snowfall},get binds(){return binds},get fell(){return fell},get nOwn(){return nOwn},get auto(){return auto},rumble,onBlast,take,place,nav,PADS,tab:d=>HOST?HOST.tab(d):showTab(curTab+d),blow:b=>{blastPow=b},fresh:()=>{sunStale=driftFull=true},hold:v=>{paused=v;$('hud').classList.toggle('dim',v);if(v)inp.gas=inp.brake=inp.steer=inp.crouch=0},sync:()=>{const c=cfg.cam;Object.assign(cfg,HOST.cfg);cfg.cam=c;applyCfg()},sound:async v=>{if(sound()!==v)await toggleSound()},get rcN(){return u.rcN.value},rcV,rtD,P:{bandS,bandD,get simF(){return simF},simC,sprayStep,rStep,get rtF(){return rtF},rtC,rtN,rtM,get rtV(){return rtV},drawPost,ncam,mcam},ridgeMesh:()=>ridgeMesh,treeN:()=>treeN,rP,RPN,ridge,dLo,blast,craters,craterAt,snowRaw,cRT:()=>rtC[cc],acc:v=>{if(v==null)return dMax;D.fill(v)},D,dE,wind,freshAt,arrows,getHead:()=>({hYaw}),nextCam,S,WH,rp,sinkage,rtH,hcam,treeLamp,get cfg(){return cfg},pick,menu,applyCfg,scene,sledMeshes,getSec:()=>snowSec,flakes,sprayStep,rtM,trees,cullTrees,treeImp,treeNear,setRs:v=>{rs=v;sizeTargets()},rs:()=>rs,pace,getF:()=>rtF,PATH,lips,cannons,restart,drive,gp,snowDepth,terrainH,fi:()=>cf,u,step:HOST?step1:step2,draw:HOST?draw:draw2,renderer,camera,inp,keys,setAuto:v=>auto=v,setMood:i=>{mood=cfg.mood=i;moodT=1;moodMix(MOODS[i],MOODS[i],0);applyMood()},setSnow:v=>{cfg.fall=snowfall=v;applyMood()},orbit:(a,b)=>{orbit=a;orbP=b;orbHold=1e9},resize};
+const API={PF,measure,report,rtY,rtT,tTex,lodTest(t,[X,Z]){u.lodT.value=1;const o=(q)=>({...t,wx:t.x+Z*q,wz:t.z-X*q});for(const m of[...treeFull,...treeNear])upTree(m,0);putTree(treeFull[t.k],0,o(-5.2),1);upTree(treeFull[t.k],1);putTree(treeNear[t.k],0,o(0),1);upTree(treeNear[t.k],1);putTree(treeImp,0,o(5.2),1);upTree(treeImp,1)},RD,boneObj,riderG,riderRaw,treeInfo:()=>JSON.stringify([treeSrc.map(l=>l.map(s=>s.I.length/3|0)),treeFull.map(m=>m.geometry.instanceCount),treeNear.map(m=>m.geometry.instanceCount),treeImp.geometry.instanceCount]),shedTree,dropFrom,ID,CM,tlog,rq,sled,beltG,bed,dW,world:{dFree,dW,dWf,dBase,dOb,dE,dQ,dLo,dHf},get two(){return two()},get peer(){return PEER},split,get gl(){return !renderer.backend.isWebGPUBackend},get device(){return renderer.backend.device},get dMax(){return dMax},get dTick(){return dTick},get dU(){return dU},get cand(){return candLast},get snowfall(){return snowfall},get binds(){return binds},get fell(){return fell},get nOwn(){return nOwn},get auto(){return auto},rumble,onBlast,take,place,nav,PADS,tab:d=>HOST?HOST.tab(d):showTab(curTab+d),blow:b=>{blastPow=b},fresh:()=>{sunStale=driftFull=true},hold:v=>{paused=v;$('hud').classList.toggle('dim',v);if(v)inp.gas=inp.brake=inp.steer=inp.crouch=0},sync:()=>{const c=cfg.cam;Object.assign(cfg,HOST.cfg);cfg.cam=c;applyCfg()},sound:async v=>{if(sound()!==v)await toggleSound()},get rcN(){return u.rcN.value},rcV,rtD,P:{bandS,bandD,get simF(){return simF},simC,sprayStep,rStep,get rtF(){return rtF},rtC,rtN,rtM,get rtV(){return rtV},drawPost,ncam,mcam},ridgeMesh:()=>ridgeMesh,treeN:()=>treeN,rP,RPN,ridge,dLo,blast,craters,craterAt,snowRaw,cRT:()=>rtC[cc],acc:v=>{if(v==null)return dMax;D.fill(v)},D,dE,wind,freshAt,arrows,getHead:()=>({hYaw}),nextCam,S,WH,rp,sinkage,rtH,hcam,treeLamp,get cfg(){return cfg},pick,menu,applyCfg,scene,sledMeshes,getSec:()=>snowSec,flakes,sprayStep,rtM,trees,cullTrees,treeImp,treeNear,setRs:v=>{rs=v;sizeTargets()},rs:()=>rs,pace,getF:()=>rtF,PATH,lips,cannons,restart,drive,gp,snowDepth,terrainH,fi:()=>cf,u,step:HOST?step1:step2,draw:HOST?draw:draw2,renderer,camera,inp,keys,setAuto:v=>auto=v,setMood:i=>{mood=cfg.mood=i;moodT=1;moodMix(MOODS[i],MOODS[i],0);applyMood()},setSnow:v=>{cfg.fall=snowfall=v;applyMood()},orbit:(a,b)=>{orbit=a;orbP=b;orbHold=1e9},resize};
 if(HOST){API.nav=d=>HOST.nav(d)}else self.__snow=API;
 let busy=false;
 async function split(){const v=cfg.two;if(busy)return;PADS.two=!!v;const V1=document.getElementById('v1'),B=document.body.classList;V1.hidden=!v;B.toggle('two',!!v);B.toggle('side',v===1);B.toggle('stack',v===2);$('who').hidden=!v;$('who').textContent='Player 1';resize();
