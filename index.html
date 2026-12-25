@@ -96,7 +96,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.w
 const TSL=THREE.TSL;
 if(self.__ver)await new Promise(()=>{});
 // every update keeps the one before it: newest first, [number, what it brought]
-const VERS=[[22,'Snow visible again in Chrome'],[20,'Steady trees and shadows, faster'],[19,'Finer snow build-up'],[18,'New trees, new rider, wind-carved snow'],[17,'Version history'],[16,'Two-player split screen, Firefox fix'],[14,'Seamless snow surface'],[13,'Performance and three profiles'],[12,'Wind off the ridges, finer ruts'],[11,'Snow blast'],[10,'Wind, cameras and debug views'],[9,'Controller setup']];
+const VERS=[[23,'Cheaper sled shadow and blowing snow'],[22,'Snow visible again in Chrome'],[20,'Steady trees and shadows, faster'],[19,'Finer snow build-up'],[18,'New trees, new rider, wind-carved snow'],[17,'Version history'],[16,'Two-player split screen, Firefox fix'],[14,'Seamless snow surface'],[13,'Performance and three profiles'],[12,'Wind off the ridges, finer ruts'],[11,'Snow blast'],[10,'Wind, cameras and debug views'],[9,'Controller setup']];
 const {Fn,If,uniform,texture,attribute,varying,vec2,vec3,vec4,float,uint,uv,mix,smoothstep,clamp,min,max,abs,fract,floor,sin,cos,pow,exp,exp2,log2,
   dot,cross,normalize,length,reflect,sign,step,select,positionLocal,positionWorld,normalWorld,normalLocal,cameraPosition,instanceIndex,instancedArray,screenCoordinate,screenUV,faceDirection,hash}=TSL;
 /* Two players on one screen: the whole game below is a function, run once per player. Each player owns a sled, a camera, a canvas
@@ -325,7 +325,7 @@ const gunShift=()=>.88*wind.slow; // how far the wind carries cannon snow before
 /* ------------------------------------------------------------------ */
 let farStale=true,sunStale=true,driftFull=true;
 const uc=(...a)=>uniform(new V3(...a)), u2=()=>uniform(new THREE.Vector2()), u4=()=>uniform(new THREE.Vector4());
-const u={lodT:uniform(0),dC:u2(),sw:uniform(new THREE.Vector4(1,1,1,1)),bA:u2(),bB:u2(),bW:uniform(0),bS:uniform(0),spM:uniform(0),rcN:uniform(0,'int'),rv:u4(),rvF:uc(0,0,1),rvL:uc(0,-99,0),rBrk:uniform(0),rCake:uniform(0),cnP:uc(0,-99,0),cnD:uc(0,1,0),cnL:u2(),cnQ:uc(0,-99,0),cnE:uc(0,1,0),cnM:u2(),pvp:uniform(new THREE.Matrix4()),lens:u2(),near:u2(),hq:uniform(0),wM:u2(),vOn:uniform(1),bl:u4(),blP:u4(),blT0:uniform(0),blA:uniform(0),fl:uniform(0),hole:uc(0,0,0),wD:u2(),wS:uniform(4),wP:uniform(0),dbg:uniform(0),dbgM:uniform(.3),cake:uniform(0),tail:uniform(5),brk:uniform(0),tP:uc(0,-99,0),tD:uc(0,0,-1),fT:u4(),fH:u4(),flare:uniform(1),hR:uc(1,0,0),hU:uc(0,1,0),hsOn:uniform(1),nC:uc(0,0,0),lod:uniform(22),sunS:u4(),glowK:uniform(1),px:u2(),shrp:uniform(.1),band:uniform(0),fe:uniform(1/1024),ft:uniform(24/1024),gb:uniform(.062),gh:uniform(56),gndY:uniform(0),shut:uniform(0),t:uniform(0),dt:uniform(.016),cam:uc(0,3,0),mesh:u2(),
+const u={nB:u4(),nF:uniform(9),lodT:uniform(0),dC:u2(),sw:uniform(new THREE.Vector4(1,1,1,1)),bA:u2(),bB:u2(),bW:uniform(0),bS:uniform(0),spM:uniform(0),rcN:uniform(0,'int'),rv:u4(),rvF:uc(0,0,1),rvL:uc(0,-99,0),rBrk:uniform(0),rCake:uniform(0),cnP:uc(0,-99,0),cnD:uc(0,1,0),cnL:u2(),cnQ:uc(0,-99,0),cnE:uc(0,1,0),cnM:u2(),pvp:uniform(new THREE.Matrix4()),lens:u2(),near:u2(),hq:uniform(0),wM:u2(),vOn:uniform(1),bl:u4(),blP:u4(),blT0:uniform(0),blA:uniform(0),fl:uniform(0),hole:uc(0,0,0),wD:u2(),wS:uniform(4),wP:uniform(0),dbg:uniform(0),dbgM:uniform(.3),cake:uniform(0),tail:uniform(5),brk:uniform(0),tP:uc(0,-99,0),tD:uc(0,0,-1),fT:u4(),fH:u4(),flare:uniform(1),hR:uc(1,0,0),hU:uc(0,1,0),hsOn:uniform(1),nC:uc(0,0,0),lod:uniform(22),sunS:u4(),glowK:uniform(1),px:u2(),shrp:uniform(.1),band:uniform(0),fe:uniform(1/1024),ft:uniform(24/1024),gb:uniform(.062),gh:uniform(56),gndY:uniform(0),shut:uniform(0),t:uniform(0),dt:uniform(.016),cam:uc(0,3,0),mesh:u2(),
   sun:uc(0,1,0),sunC:uc(1,1,1),zen:uc(0,0,0),hor:uc(0,0,0),amb:uc(0,0,0),glow:uniform(1),fogD:uniform(.004),expo:uniform(1),star:uniform(0),
   headP:uc(0,0,0),headD:uc(0,0,1),headC:uc(0,0,0),
   cF:u2(),pF:u2(),cC:u2(),pC:u2(),rnd:u2(),refill:uniform(0),
@@ -402,7 +402,8 @@ const rtM=new THREE.RenderTarget(1280,640,{...mkOpt,...shOpt}),rtN=new THREE.Ren
 const rtH=new THREE.RenderTarget(1024,512,{...mkOpt,...shOpt}),hTex=texture(rtH.texture),mTex=texture(rtM.texture),nTex=texture(rtN.texture),sTex=texture(rtS.texture),TSR=TOUCH?2048:4096,rtT=new THREE.RenderTarget(TSR,TSR,{type:THREE.UnsignedByteType,format:THREE.RedFormat,wrapS:THREE.RepeatWrapping,wrapT:THREE.RepeatWrapping,minFilter:THREE.LinearMipmapLinearFilter,magFilter:THREE.LinearFilter,generateMipmaps:true,depthBuffer:false}),tTex=texture(rtT.texture),DW=88,rtY=new THREE.RenderTarget(1024,1024,{type:THREE.UnsignedByteType,format:THREE.RedFormat,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,generateMipmaps:false,depthBuffer:false}),yTex=texture(rtY.texture);rtT.texture.anisotropy=2;
 const occl=(s,d,soft)=>s.x.mul(smoothstep(0,soft,s.y.div(max(s.x,.02)).sub(d)));
 const shadowNear=(P,bias,full)=>{const r=P.sub(u.nC),q=vec2(dot(r,u.mR).div(NS).add(.5),float(.5).sub(dot(r,u.mU).div(NS))).toVar(),d=dot(r,u.sun).add(bias),o=float(0).toVar();
-  If(u.sw.w.greaterThan(.5).and(chev(q.sub(.5)).lessThan(.49)),()=>{const T=(x,y,k)=>nTex.sample(q.add(vec2(x,y).mul(k))).level(0);
+  const lx=dot(r,u.mR),ly=dot(r,u.mU);
+  If(u.sw.w.greaterThan(.5).and(chev(q.sub(.5)).lessThan(.49)).and(lx.greaterThan(u.nB.x)).and(lx.lessThan(u.nB.y)).and(ly.greaterThan(u.nB.z)).and(ly.lessThan(u.nB.w)).and(d.lessThan(u.nF)),()=>{const T=(x,y,k)=>nTex.sample(q.add(vec2(x,y).mul(k))).level(0);
     if(!full){for(const[x,y]of[[.6,.2],[-.6,-.2],[-.2,.6],[.2,-.6]])o.addAssign(occl(T(x,y,.016/NS),d,.05).mul(.25))}
     else{const gap=float(0).toVar(),k=.055/NS;for(const[x,y]of[[0,0],[1,.3],[-1,-.3],[-.3,1],[.3,-1]]){const s=T(x,y,k);gap.assign(max(gap,s.x.mul(s.y.div(max(s.x,.02)).sub(d))))}
       If(gap.greaterThan(.004),()=>{const w=clamp(gap.mul(.042),.007,.11).div(NS);for(let i=0;i<12;i++){const a=i*2.39996,l=Math.sqrt((i+.5)/12);o.addAssign(occl(T(Math.cos(a)*l,Math.sin(a)*l,w),d,.03).mul(1/12))}If(u.hq.greaterThan(.5),()=>{const o2=float(0).toVar();for(let i=0;i<16;i++){const a=i*2.39996+1.1,l=Math.sqrt((i+.5)/16);o2.addAssign(occl(T(Math.cos(a)*l,Math.sin(a)*l,w),d,.03).mul(1/16))}o.assign(mix(o,o2,.57))})})}
@@ -632,7 +633,7 @@ const snowMat=new THREE.MeshBasicNodeMaterial();
     const wd=u.wD,vl=u.wS.mul(dr0.w),veil=float(0).toVar();
     If(u.vOn.greaterThan(.5).and(vl.greaterThan(4.6)).and(dist.lessThan(110)),()=>{const slant=V.xz.div(max(V.y,.16)),lodv=max(log2(dist.mul(.10)),0);
       const x0=xz.sub(u.flow.xz.mul(.8)),w=noiTex.sample(vec2(dot(x0,wd).mul(.011),x0.x.mul(wd.y).sub(x0.y.mul(wd.x)).mul(.017))).level(lodv).z.sub(.5).mul(.40);
-      for(const[h,spd,k,f]of[[.06,.66,.44,1.35],[.24,.86,.34,1],[.55,1.05,.18,.72]]){const x=xz.add(slant.mul(h)).sub(u.flow.xz.mul(spd)),t=noiTex.sample(vec2(dot(x,wd).mul(.038*f),x.x.mul(wd.y).sub(x.y.mul(wd.x)).mul(.125*f).add(w)).add(h*3.7)).level(lodv);
+      for(const[h,spd,k,f]of TOUCH?[[.09,.70,.54,1.25],[.38,.95,.42,.86]]:[[.06,.66,.44,1.35],[.24,.86,.34,1],[.55,1.05,.18,.72]]){const x=xz.add(slant.mul(h)).sub(u.flow.xz.mul(spd)),t=noiTex.sample(vec2(dot(x,wd).mul(.038*f),x.x.mul(wd.y).sub(x.y.mul(wd.x)).mul(.125*f).add(w)).add(h*3.7)).level(lodv);
         veil.addAssign(smoothstep(.46,.80,t.z.mul(.74).add(t.w.mul(.30))).mul(k))}
       veil.mulAssign(smoothstep(4.6,14,vl).mul(smoothstep(.8,5,dist)).mul(smoothstep(110,60,dist)).mul(.85))});
     const drift=veil;
@@ -1382,13 +1383,14 @@ function applyCfg(){
   setWind();accMul=[0,1,4][cfg.acc];if(cfg.cam!==camNow){camNow=cfg.cam;cInit=false;orbit=orbP=0}$('lg').hidden=!cfg.dbg;if(cfg.dbg)legend();$('fps').hidden=!cfg.showfps||!!HOST;$('prof').hidden=!cfg.prof||!!HOST;if(cfg.prof&&!HOST)live();$('map').hidden=!cfg.map;
 }
 /* pacing: keep to the frame limit, trade resolution for speed, learn what the phone can hold */
-let hz=60,capR=1,acc=0,cnt=0,good=0,fail=0,pre=0,lock=false,tick=0,paused=false,drop=null,tried=false;const seen=[];
+let calm=0,hz=60,capR=1,acc=0,cnt=0,good=0,fail=0,pre=0,lock=false,tick=0,paused=false,drop=null,tried=false;const seen=[];
 function resetPace(){acc=cnt=good=fail=pre=0;lock=false}
 function pace(ms){const T=Math.max(1000/(cfg.fps||hz),1000/hz)*1.10;$('fps').textContent=`${Math.round(1000/ms)} fps, ${Math.round(rs*100)}% resolution`;if(!cfg.auto||lock)return;
   if(drop){const d=drop;drop=null;if(ms>d.ms*.93){Object.assign(cfg,d.c);applyCfg();if(two())PEER.sync();lock=true;return}} // even a lower preset did not help: the display itself is capped (battery saver), so restore it
   const stuck=()=>{const o=ORDER.indexOf(cfg.q);if(o>=0&&!tried){tried=true;drop={ms,c:{...cfg}};if(o){cfg.q=ORDER[o-1];Object.assign(cfg,PRE[cfg.q])}else{cfg.q='custom';Object.assign(cfg,{parts:0,glow:0,blur:0,hs:0})}applyCfg();if(two())PEER.sync();say(o?'Switched to a lighter profile to hold the frame rate. Change it in Settings.':'Some effects are off to hold the frame rate. Change it in Settings.',5)}else{lock=true;rs=Math.min(capR,.8);sizeTargets()}};
   if(pre){fail=ms>pre*.95?fail+1:0;pre=0;if(fail>2)return stuck()} // fewer pixels did not help, so resolution is not the bottleneck
   if(rs<=.5&&ms>T*1.15)return stuck();
+  if(ms>T)calm=0;else if(rs>=capR-.02&&capR<cfg.res/100&&++calm>16){calm=0;capR=Math.min(cfg.res/100,capR+.05);good=0}
   if(ms>T&&rs>.5){pre=ms;if(good<0)capR=Math.max(.5,rs*.95);rs=Math.max(.5,rs*(ms>T*1.45?.78:.9));good=0;sizeTargets()}
   else if(ms<=T*.97&&rs<Math.min(capR,cfg.res/100)-.02){if(++good>4){rs=Math.min(capR,cfg.res/100,rs*1.1);good=-1;sizeTargets()}}else if(good<0)good=0}
 
@@ -1729,12 +1731,13 @@ async function measure(){
     await add('rare','Flag and gate shadows',()=>{for(const m of propMeshes)m.material=maskFar;renderer.setRenderTarget(rtM);renderer.render(scene,mcam);for(const m of propMeshes)m.material=paint},'every 7 m');
     // what is inside the main picture: leave one thing out and see how much faster it gets
     const kids=scene.children,ro=q=>kids.filter(m=>m.renderOrder===q),puffs=ro(9),G=[['Snow surface',snowSec],['Trees, 3D',[...treeFull,...treeNear]],['Trees, distant pictures',[treeImp]],['Sled and rider',[sled,...(rival?[rival.g]:[])]],['Flags, gates, cannons',kids.filter(m=>propMeshes.includes(m)||m.geometry===flagG)],['Sky and mountains',[...ro(4),...ro(5)]],['Falling snow',[flakes]],['Spray and snow clouds',puffs]];
-    const hide=async(name,l)=>{const w=[];for(const o of l)o.traverse(c=>{w.push([c,c.layers.mask]);c.layers.mask=0});say2(++k,name);const ms=await T(main);w.forEach(([c,m])=>c.layers.mask=m);return ms};
-    let ref=await T(main);for(const[i,[name,l]]of G.entries()){const ms=await hide(name,l);if(i%3===2)ref=(ref+await T(main))/2;rows.push({group:'main',name,ms:ref-ms})}
-    const sw=async(name,set,un)=>{say2(++k,name);ref=(ref+await T(main))/2;set();const ms=await T(main);un();rows.push({group:'fx',name,ms:ref-ms})},W=u.sw.value;
+    let ref=await T(main);const N=clampN(Math.round(32/Math.max(ref,.3)),2,16),one=async()=>{const t=performance.now();for(let i=0;i<(self.__quick?1:N);i++)main();await gpuDone();return(performance.now()-t-base)/(self.__quick?1:N)};
+    const AB=async(set,un)=>{const d=[];await one();for(let q=0;q<(self.__quick?1:5);q++){let a,b;if(q&1){set();b=await one();un();a=await one()}else{a=await one();set();b=await one();un()}d.push(a-b)}d.sort((x,y)=>x-y);await new Promise(r=>setTimeout(r,6));return d[d.length>>1]};
+    for(const[name,l]of G){const w=[];for(const o of l)o.traverse(c=>w.push([c,c.layers.mask]));say2(++k,name);rows.push({group:'main',name,ms:await AB(()=>w.forEach(([c])=>c.layers.mask=0),()=>w.forEach(([c,m])=>c.layers.mask=m))})}
+    const sw=async(name,set,un)=>{say2(++k,name);rows.push({group:'fx',name,ms:await AB(set,un)})},W=u.sw.value;
     await sw('Wind marks in the snow',()=>W.x=0,()=>W.x=1);await sw('Snow sparkle',()=>W.y=0,()=>W.y=1);await sw('Track relief',()=>W.z=0,()=>W.z=1);await sw('Soft sled shadow',()=>W.w=0,()=>W.w=1);await sw('Blowing snow veils',()=>u.vOn.value=0,()=>u.vOn.value=cfg.parts);
     const all=()=>{main();drawPost()},r0=rs;say2(++k,'half the pixels');const full=await T(all);rs=r0*.7071;sizeTargets();const half=await T(all);rs=r0;sizeTargets();rows.push({group:'px',name:'Main and final picture at half the pixels',ms:half,full});
-    if(cfg.aa){say2(++k,'smooth edges');cfg.aa=0;makeTarget();sizeTargets();const na=await T(main);cfg.aa=1;makeTarget();sizeTargets();await T(main);rows.push({group:'fx',name:'Smooth edges (MSAA)',ms:ref-na})}
+    if(cfg.aa){say2(++k,'smooth edges');ref=await T(main);cfg.aa=0;makeTarget();sizeTargets();const na=await T(main);cfg.aa=1;makeTarget();sizeTargets();await T(main);ref=(ref+await T(main))/2;rows.push({group:'fx',name:'Smooth edges (MSAA)',ms:ref-na})}
     PF.rows=rows}catch(e){PF.rows=rows;PF.err=String(e?.message||e)}
   u.dt.value=keepU.dt;u.shut.value=keepU.shut;u.sw.value.set(1,1,1,1);renderer.setRenderTarget(null);busyEl.hidden=true;V1.hidden=false;profBusy=false;last=performance.now();$('rep').value=report();$('rep').hidden=$('repcopy').hidden=false;moreBelow()}
 function report(){const p=PF.snap,R=PF.rows||[],g=renderer.backend.gl,L=[],pad=(v,n=7)=>v.toFixed(2).padStart(n),sum=R.filter(q=>q.group==='steps').reduce((a,q)=>a+q.ms,0);let gpu='';try{if(g){const e=g.getExtension('WEBGL_debug_renderer_info');gpu=g.getParameter(e?e.UNMASKED_RENDERER_WEBGL:g.RENDERER)}else{const i=renderer.backend.device.adapterInfo||{};gpu=[i.vendor,i.architecture,i.description].filter(Boolean).join(' ')}}catch{}
@@ -1770,6 +1773,8 @@ function step1(dt){
   const L=u.sun.value,r=u.mR.value,up=u.mU.value,mc=u.mC.value;vb.set(S.x+cdir.x*26,S.y,S.z+cdir.z*26);if(vb.distanceToSquared(mc)>49)farStale=true;
   if(farStale){r.set(L.z,0,-L.x).normalize();up.crossVectors(L,r).normalize();mc.copy(vb);mt.makeBasis(r,up,L);mcam.quaternion.setFromRotationMatrix(mt);ncam.quaternion.copy(mcam.quaternion);mcam.position.copy(mc).addScaledVector(L,200);mcam.updateMatrixWorld()}
   u.nC.value.set(S.x,S.y+.6,S.z);ncam.position.copy(u.nC.value).addScaledVector(L,15);ncam.updateMatrixWorld();
+  {const b=[9,-9,9,-9];let f=-9;for(let i=0;i<8;i++){loc(i&1?.85:-.85,i&2?1.95:-.05,i&4?1.85:-1.75,vc).sub(u.nC.value);const a=vc.dot(r),c=vc.dot(up);b[0]=Math.min(b[0],a);b[1]=Math.max(b[1],a);b[2]=Math.min(b[2],c);b[3]=Math.max(b[3],c);f=Math.max(f,vc.dot(L))}
+   if(two()&&Math.hypot(wrapN(PEER.S.x,S.x)-S.x,wrapN(PEER.S.z,S.z)-S.z)<6){u.nB.value.set(-9,9,-9,9);u.nF.value=9}else{u.nB.value.set(b[0]-.13,b[1]+.13,b[2]-.13,b[3]+.13);u.nF.value=f+.1}}
   if(lampOn()){const h=u.headP.value;hcam.position.copy(h);hcam.up.set(0,1,0);hcam.lookAt(va.copy(h).add(u.headD.value));hcam.updateMatrixWorld();u.hR.value.setFromMatrixColumn(hcam.matrixWorld,0);u.hU.value.setFromMatrixColumn(hcam.matrixWorld,1);if(frame%6===4||farStale)cullLampTrees()}
   const above=cfg.cam===2,cf2=above?-2:Math.cos(Math.min(1.5,Math.atan(Math.tan(camera.fov*.00873)*camera.aspect)+.20));vb.set(cdir.x,0,cdir.z).normalize();
   u.lod.value=above?60:LOD[cfg.trees];
