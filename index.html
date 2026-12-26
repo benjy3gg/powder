@@ -35,7 +35,10 @@ h2{font-size:24px;font-weight:600;line-height:1.05}
 #tabs{display:flex;flex:none;padding:0 8px;overflow-x:auto;scrollbar-width:none;touch-action:pan-x;border-bottom:1px solid #ffffff1f}#menu #tabs button{flex:1 0 auto;padding:0 5px;height:46px;border-radius:0;background:none;font-size:14.5px;color:#ffffffb8;border-bottom:3px solid #0000}#menu #tabs button[aria-selected=true]{color:#fff;font-weight:600;border-bottom-color:#d92a1c}
 #opt{flex:1;min-height:0;overflow-y:auto;padding-top:8px!important;padding:0 18px 18px;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}
 .set{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 14px;padding:8px 0;font-size:16px}
-.two2{display:flex;gap:10px;margin:10px 0}.two2>*{flex:1;min-width:0}#menu .big,#menu .wide{width:100%;margin:8px 0 6px}#menu .big{height:52px;background:#fff;color:#101b29;font-weight:600}#menu .big.alt{margin-top:14px}#menu .two2 .big{margin:0;height:44px}#menu h3{font-size:20px;font-weight:600;margin:10px 0 4px}#opt canvas{width:100%;height:auto;display:block;margin:10px 0 4px;background:#0c1622;border-radius:12px}#menu a.btn{display:block;text-align:center;line-height:48px;height:48px;border-radius:12px;background:#0f8a4b;color:#fff;font-weight:600;text-decoration:none;margin:8px 0}#menu a.btn[hidden]{display:none}#menu .code{height:44px;border:0;border-radius:12px;background:#ffffff1c;color:#fff;font:inherit;padding:0 14px}#menu .code::placeholder{color:#ffffffa8}.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;padding-bottom:6px}.key i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px}
+.two2{display:flex;gap:10px;margin:10px 0}.two2>*{flex:1;min-width:0}#menu .big,#menu .wide{width:100%;margin:8px 0 6px}#menu .big{height:52px;background:#fff;color:#101b29;font-weight:600}#menu .big.alt{margin-top:14px}#menu .two2 .big{margin:0;height:44px}#menu h3{font-size:20px;font-weight:600;margin:10px 0 4px}#opt canvas{width:100%;height:auto;display:block;margin:10px 0 4px;background:#0c1622;border-radius:12px}#menu a.btn{display:block;text-align:center;line-height:48px;height:48px;border-radius:12px;background:#0f8a4b;color:#fff;font-weight:600;text-decoration:none;margin:8px 0}#menu a.btn[hidden]{display:none}#labline{position:fixed;z-index:2;top:0;bottom:0;left:50%;width:2px;margin-left:-1px;background:#ffffffc0;pointer-events:none}#labline b{position:absolute;top:calc(64px + env(safe-area-inset-top));padding:4px 10px;border-radius:9px;background:#101b29d9;color:#fff;font-size:14px;font-weight:600}#labline b:first-child{right:10px}#labline b:last-child{left:10px}
+#menu.lab{background:#101b29e8;height:min(48%,400px)}#menu.lab footer{display:none}#menu.lab::after{bottom:0;height:30px}.labg{display:flex;flex-wrap:wrap;gap:8px}.labp{color:#ffffffb8;font-size:14px;padding:4px 0 8px}output.chg{color:#8fd0ff;font-weight:600}#menu.lab .set{padding:4px 0}#menu.lab .set>span{flex:1 1 130px}
+@media(min-width:760px),(max-height:460px){#menu.lab{height:auto;width:min(360px,44%)}}
+#menu .code{height:44px;border:0;border-radius:12px;background:#ffffff1c;color:#fff;font:inherit;padding:0 14px}#menu .code::placeholder{color:#ffffffa8}.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;padding-bottom:6px}.key i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px}
 .seg{display:flex;background:#ffffff14;border-radius:12px}#menu .seg button{background:none;padding:0 12px;min-width:46px}#menu .seg button[aria-checked=true]{background:#fff;color:#101b29;font-weight:600}
 .rng{display:flex;align-items:center;gap:12px}.rng output{min-width:58px;text-align:right;font-variant-numeric:tabular-nums}
 .rng input{appearance:none;-webkit-appearance:none;width:136px;height:44px;background:none;touch-action:none}
@@ -93,7 +96,7 @@ if(self.__ver)fetch('versions/v'+self.__ver+'.html').then(r=>{if(!r.ok)throw 0;r
 </div></div>
 <div id="probusy" hidden></div>
 <div class="view" id="v1" hidden><div id="join">Player 2 is joining</div></div>
-<section id="menu" hidden aria-label="Settings"><header><h2>Settings</h2><button id="shut">Ride on</button></header><div id="tabs" role="tablist" aria-label="Settings groups"></div><div id="opt"></div><footer><button id="again">Restart course</button><button id="reset">Reset settings</button></footer></section>
+<div id="labline" hidden><b>Ours</b><b>Lab</b></div><section id="menu" hidden aria-label="Settings"><header><h2>Settings</h2><button id="shut">Ride on</button></header><div id="tabs" role="tablist" aria-label="Settings groups"></div><div id="opt"></div><footer><button id="again">Restart course</button><button id="reset">Reset settings</button></footer></section>
 <div id="load"><b>Powder</b><span id="msg">Laying down fresh snow</span></div>
 
 <script>
@@ -106,7 +109,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.w
 const TSL=THREE.TSL;
 if(self.__ver)await new Promise(()=>{});
 // every update keeps the one before it: newest first, [number, what it brought]
-const VERS=[[31,'Choose the blowing snow: sweeping or following the slopes'],[30,'Blowing snow over the ground as before, slower uphill'],[29,'New snowmobile, real snow on it, wind that feels the slopes'],[28,'Starts in fullscreen'],[27,'Random tracks: circuits and downhills'],[26,'Natural arms and shoulders when crouching'],[25,'Blowing snow respects shadows'],[24,'Benchmark that finds the best settings'],[23,'Cheaper sled shadow and blowing snow'],[22,'Snow visible again in Chrome'],[20,'Steady trees and shadows, faster'],[19,'Finer snow build-up'],[18,'New trees, new rider, wind-carved snow'],[17,'Version history'],[16,'Two-player split screen, Firefox fix'],[14,'Seamless snow surface'],[13,'Performance and three profiles'],[12,'Wind off the ridges, finer ruts'],[11,'Snow blast'],[10,'Wind, cameras and debug views'],[9,'Controller setup']];
+const VERS=[[32,'Snow lab: try other snow looks next to ours'],[31,'Choose the blowing snow: sweeping or following the slopes'],[30,'Blowing snow over the ground as before, slower uphill'],[29,'New snowmobile, real snow on it, wind that feels the slopes'],[28,'Starts in fullscreen'],[27,'Random tracks: circuits and downhills'],[26,'Natural arms and shoulders when crouching'],[25,'Blowing snow respects shadows'],[24,'Benchmark that finds the best settings'],[23,'Cheaper sled shadow and blowing snow'],[22,'Snow visible again in Chrome'],[20,'Steady trees and shadows, faster'],[19,'Finer snow build-up'],[18,'New trees, new rider, wind-carved snow'],[17,'Version history'],[16,'Two-player split screen, Firefox fix'],[14,'Seamless snow surface'],[13,'Performance and three profiles'],[12,'Wind off the ridges, finer ruts'],[11,'Snow blast'],[10,'Wind, cameras and debug views'],[9,'Controller setup']];
 const {Fn,If,uniform,texture,attribute,varying,vec2,vec3,vec4,float,uint,uv,mix,smoothstep,clamp,min,max,abs,fract,floor,sin,cos,pow,exp,exp2,log2,
   dot,cross,normalize,length,reflect,sign,step,select,positionLocal,positionWorld,normalWorld,normalLocal,cameraPosition,instanceIndex,instancedArray,screenCoordinate,screenUV,faceDirection,hash}=TSL;
 /* Two players on one screen: the whole game below is a function, run once per player. Each player owns a sled, a camera, a canvas
@@ -659,7 +662,22 @@ function clipmap(N,L){
   const pos=new THREE.BufferAttribute(new Float32Array(P),3);return I.map(ix=>{const g=new THREE.BufferGeometry();g.setAttribute('position',pos);g.setIndex(new THREE.BufferAttribute(new Uint32Array(ix),1));g.userData.lv=ix.lv;return g});
 }
 const GL=9;
-const snowMat=new THREE.MeshBasicNodeMaterial();
+/* Snow lab. A second copy of the snow shader with every knob exposed. The game's own shader is not touched: the lab material is only
+   built when the lab is opened, and on the "Ours" side of the split every knob sits at the value where it changes nothing. */
+const LABP=[ // key, label, value that changes nothing, min, max, step, group
+ ['sunK','Sunlight',1,0,2.5,.05,'Light'],['cream','Sun colour, own to cream white',0,0,1,.05],['skyK','Light in the shade',1,.1,1.6,.05],['deep','Shade colour, own to deep blue',0,0,1,.05],['wrap','Softness of the light edge',.10,0,.6,.02],['con','Contrast',1,.6,1.8,.02],['sat','Colour strength',1,0,2,.05],
+ ['glow','Light inside the snow',1,0,4,.1,'Depth'],['teal','Its colour, blue to teal',0,0,1,.05],['thin','Glow through thin edges',0,0,2,.05],['hollow','Darkness in hollows',1,0,2,.05],
+ ['lump','Lumps',0,0,2.5,.05,'Shape'],['lumpS','Size of lumps',.6,.2,2.5,.05,,'m'],['relief','Shadows of the lumps',0,0,1,.05],['clod','Loose chunks',0,0,1,.05],['clodS','Size of chunks',.12,.05,.35,.01,,'m'],['grain','Coarse grain',1,0,4,.1],['fine','Fine grain',0,0,2,.05],
+ ['bright','Whiteness',1,.6,1.1,.01,'Surface'],['icy','Icy patches',0,0,1,.05],['patch','Uneven colour',0,0,1,.05],['sheen','Sheen',1,0,5,.1],['spark','Sparkle',1,0,4,.1],['sparkS','Size of sparkles',1,.4,3,.1]];
+const LAB0=Object.fromEntries(LABP.map(p=>[p[0],p[2]])),LOOKS={
+ 'Ours':{},
+ 'Video':{sunK:1.25,cream:.75,skyK:.62,deep:.65,wrap:.08,con:1.08,glow:1,teal:.4,thin:.7,hollow:1.35,lump:.75,lumpS:1.0,relief:.65,clod:.25,clodS:.09,grain:1.4,fine:.60,bright:.98,icy:.40,patch:.50,sheen:1.4,spark:.8,sparkS:.8},
+ 'Video, soft':{sunK:1.05,cream:.45,skyK:.80,deep:.45,wrap:.10,con:1.04,glow:1.5,teal:.5,thin:.5,hollow:1.2,lump:.55,lumpS:.9,relief:.45,clod:.2,grain:1.3,fine:.4,icy:.15,patch:.25,sheen:1.2,spark:1},
+ 'Blue ice':{sunK:1.1,cream:.5,skyK:.75,deep:.6,glow:2.6,teal:1,thin:1.4,hollow:1.2,lump:.6,lumpS:1.1,relief:.4,icy:1,patch:.4,sheen:3.5,fine:.2,spark:1.4}};
+const LABV=HOST?HOST.LABV:{...LAB0,...LOOKS['Video']};if(!HOST)try{const s=JSON.parse(localStorage.getItem('powder-lab')||'{}');for(const k in LAB0)if(typeof s[k]==='number')LABV[k]=s[k]}catch{}
+const LBU=Object.fromEntries(LABP.map(p=>[p[0],uniform(p[2])])),labS=uniform(0),labX=uniform(.5);let labMat=null,labOn=false,labNear=false;
+const labSide=()=>select(labS.greaterThan(1.5),1,step(labX,TSL.screenUV.x)),labGet=on=>k=>mix(float(LAB0[k]),LBU[k],on);
+const snowMat=new THREE.MeshBasicNodeMaterial();let snowColor;
 {
   const g=attribute('position','vec3'),s=exp2(g.y).mul(u.gb),sn=s.mul(2),gx=g.xz;
   const p0=floor(u.mesh.div(sn).add(.5)).mul(sn).add(gx.mul(s));
@@ -668,7 +686,7 @@ const snowMat=new THREE.MeshBasicNodeMaterial();
   const disp=Fn(()=>{const f=fW(p).toVar(),c=cW(p).toVar(),h=float(0).toVar();If(c.greaterThan(0),()=>{h.assign(cTex.sample(p.div(CS)).level(0).x.mul(c))});
     If(f.greaterThan(0),()=>{h.assign(mix(h,[[.5,.5],[-.5,.5],[.5,-.5],[-.5,-.5]].map(o=>fTex.sample(p.div(FS).add(vec2(...o).mul(u.fe))).level(0).x).reduce((a,b)=>a.add(b)).mul(.25),f))});return h})();
   snowMat.positionNode=vec3(p.x,terH0(p).add(disp),p.y);
-  snowMat.colorNode=Fn(()=>{
+  snowColor=lab=>Fn(()=>{const L=lab?labGet(labSide().toVar()):null,SC=lab?mix(u.sunC,vec3(1.13,1.0,.80).mul(dot(u.sunC,vec3(.3,.55,.15))),L('cream')).mul(L('sunK')).toVar():u.sunC;
     const P=positionWorld,xz=P.xz,V=u.cam.sub(P).toVar(),dist=length(V).toVar();V.divAssign(dist);
     const ter=terTex.sample(terUV(xz)),dr0=drf(xz),fresh=smoothstep(.004,.05,dr0.x),gr=ter.zw.add(dr0.yz).toVar(),st=vec3(0).toVar(),occ=float(1).toVar(),cav=float(0).toVar();
     const wf=fW(xz).toVar(),wc=cW(xz).toVar(),near=float(1).sub(smoothstep(14,40,dist)).toVar();
@@ -701,7 +719,7 @@ const snowMat=new THREE.MeshBasicNodeMaterial();
     const keep=fine.oneMinus().mul(sat(float(1).sub(abs(st.x).mul(28)))).mul(loose.oneMinus()).mul(pack.oneMinus()),groom=onC.mul(smoothstep(.16,.10,cr.w)).toVar(),ice=smoothstep(.055,.028,cr.w).mul(onC).mul(fine.oneMinus()).mul(float(1).sub(loose.mul(.8))).toVar();
     const cord=groom.mul(ice.oneMinus()).mul(keep),ph=lat.mul(6.2832/.115);
     gr.addAssign(cr.yz.mul(cos(ph)).mul(cord).mul(float(1).sub(smoothstep(3.5,12,dist))).mul(.21)); // groomer corduroy
-    const dg=n1.xy.sub(.5).mul(powd.mul(.17).add(.14)).add(n2.xy.sub(.5).mul(float(.09).add(loose.mul(.95).mul(pack.mul(-.75).add(1)))).mul(near)).add(n3.xy.sub(.5).mul(vec2(.30,.10)));
+    const dg=n1.xy.sub(.5).mul(powd.mul(.17).add(.14)).add(n2.xy.sub(.5).mul(float(.09).add(loose.mul(.95).mul(pack.mul(-.75).add(1)))).mul(near)).add(n3.xy.sub(.5).mul(vec2(.30,.10)))[lab?'toVar':'mul'](...(lab?[]:[1]));
     // ripples and sastrugi, wherever the snow has not been pressed or churned
     const dwS=dwTex.sample(xz.div(TP).add(.5/DG)).level(0).toVar(),bk=smoothstep(.02,.85,dwS.x.add(n4.z.sub(.5).mul(.22))).mul(pack.oneMinus()).mul(loose.oneMinus()).mul(sat(float(1).sub(abs(st.x).mul(16)))).mul(ice.mul(-.75).add(1)).mul(groom.mul(-.45).add(1)).toVar();
     If(u.sw.x.greaterThan(.5).and(bk.greaterThan(.012)).and(dist.lessThan(130)),()=>{const gz=max(log2(dist.div(max(V.y,.10).mul(5).min(1))),0),far=smoothstep(130,45,dist),nr=smoothstep(26,7,dist),hs=float(0).toVar(),shd=float(0).toVar();
@@ -709,19 +727,31 @@ const snowMat=new THREE.MeshBasicNodeMaterial();
         const g=s.xy.mul(2).sub(1).mul(1.25).mul(far).mul(smoothstep(.12,.70,bk)).add(vec2(r.mul(2).sub(1).mul(.80).mul(nr).mul(s.z.mul(-.55).add(1)),0));gr.addAssign(D.mul(g.x).add(C.mul(g.y)).mul(k));hs.addAssign(s.z.sub(.35).mul(k));
         if(!TOUCH)If(dist.lessThan(45),()=>{const up=sasTex.sample(at(xz.add(sl.mul(.22))).div(8)).level(gz.sub(3.0)).z.sub(s.z).mul(.085).sub(tanE.mul(.22).sub(dot(ter.zw,sl).mul(.22)).max(.004).mul(.45));shd.addAssign(sat(up.mul(26)).mul(k))})});
       cav.addAssign(hs.mul(-.42).mul(far));occ.mulAssign(float(1).sub(sat(shd).mul(.55)))});
+    const icyP=float(0).toVar(),thin=float(0).toVar(),stone=float(0).toVar();
+    if(lab){ // lumps the size of a hand to a metre, with their own shadows; then loose chunks lying on top
+      const am=L('lump').mul(smoothstep(60,18,dist)).mul(pack.mul(-.75).add(1)).mul(groom.mul(-.55).add(1)).mul(smoothstep(.0,.35,n4.z.add(n1.z.sub(.5).mul(.3)))).toVar(),sz=L('lumpS').toVar(),k1=float(1).div(sz.mul(5)),lv=max(log2(dist.mul(k1).mul(.42)),0),H0=noiTex.sample(xz.mul(k1)).level(lv).toVar();
+      If(am.greaterThan(.004),()=>{const g2=noiTex.sample(xz.mul(k1.mul(2.7)).add(.31)).level(lv.add(1.43)),A=am.mul(sz).mul(.16),sh=float(0).toVar();const bil=(q,k)=>q.xy.sub(.5).mul(clamp(q.z.sub(.5).mul(14),-1,1).mul(k).add(1)),g3=noiTex.sample(xz.mul(k1.mul(7.1)).add(.67)).level(lv.add(2.83));gr.addAssign(bil(H0,.85).mul(.95).add(bil(g2,.70).mul(.75)).add(g3.xy.sub(.5).mul(.50)).mul(am)); // rounded tops with sharp creases between them, like snow shaped by wind and sun
+        If(L('relief').greaterThan(.01).and(dist.lessThan(45)),()=>{for(const t of[.10,.24,.50,.95])sh.assign(max(sh,noiTex.sample(xz.add(sl.mul(sz.mul(t))).mul(k1)).level(lv).z.sub(H0.z).mul(A).mul(1.7).sub(tanE.sub(dot(ter.zw,sl)).max(.03).mul(sz).mul(t)).div(sz.mul(.012+t*.05))));occ.mulAssign(float(1).sub(sat(sh).mul(L('relief'))))});
+        cav.addAssign(float(.5).sub(H0.z).mul(am).mul(.9));thin.addAssign(sat(H0.z.sub(.56).mul(3.2)).mul(am.min(1)))});
+      If(L('clod').greaterThan(.01).and(dist.lessThan(20)),()=>{const cs=L('clodS'),near2=smoothstep(20,8,dist),spots=smoothstep(.54,.78,n1.z.mul(.7).add(n4.z.mul(.35)).add(loose.mul(.5)));for(const[o,m]of[[0,1],[.37,.55]]){const c=xz.div(cs.mul(m)).add(o),id=floor(c),w=whiTex.sample(id.add(.5).div(256)).level(0),on=step(w.w,L('clod').mul(spots).mul(.60)),ra=w.z.mul(.13).add(.09),d=fract(c).sub(w.xy.mul(.42).add(.29)),a=w.x.mul(6.3),dr=vec2(d.x.mul(cos(a)).sub(d.y.mul(sin(a))),d.x.mul(sin(a)).add(d.y.mul(cos(a)))),len=v=>mix(length(v),max(abs(v.x),abs(v.y).mul(1.25)).mul(1.12),.55).mul(n2.z.sub(.5).mul(.5).add(1)),l=len(dr).div(ra),ins=smoothstep(1.06,.92,l).mul(on).mul(near2);
+          const ds=d.add(sl.mul(ra).mul(.80)),sd=smoothstep(1.08,.55,length(ds).div(ra)).mul(on).mul(near2).mul(ins.oneMinus());gr.addAssign(d.div(ra).mul(smoothstep(.62,1.0,l)).mul(.85).add(w.yz.sub(.5).mul(1.1)).mul(ins));occ.mulAssign(sd.mul(-.55).add(1));cav.addAssign(sd.mul(.35));stone.assign(max(stone,ins))}});
+      dg.addAssign(n2.xy.sub(.5).mul(L('grain').sub(1)).mul(.16).mul(near));If(L('fine').greaterThan(.01).and(dist.lessThan(12)),()=>{const f=noiTex.sample(xz.mul(8.7)).level(max(log2(dist.mul(3.6)),0));dg.addAssign(f.xy.sub(.5).mul(L('fine')).mul(.34).mul(smoothstep(12,4,dist)))});
+      icyP.assign(L('icy').mul(smoothstep(.57,.72,n1.z.mul(.45).add(n4.z.mul(.35)).add(n3.z.mul(.2)).add(sat(cav).mul(.35)).add(sat(st.x.mul(-2.5)).mul(.25)).add(L('icy').mul(.06)))).mul(stone.oneMinus()).mul(groom.mul(-.5).add(1)));thin.assign(max(thin,sat(cav.mul(-2.4))))}
     const det=dg.mul(bk.mul(-.45).add(1)).mul(float(1).sub(pack.mul(.6))).mul(float(1).sub(max(cord.mul(.55),ice.mul(.72))));
     const N=normalize(vec3(gr.x.add(det.x).negate(),1,gr.y.add(det.y).negate())).toVar();
     const tS=sTex.sample(xz.div(TP)),tao=tS.y,dkS=RFM?float(1).sub(tS.z.mul(.90)):float(1),shadow=occ.mul(shadowNear(P,.02,true)).mul(shadowFar(P,.05,false)).toVar();
     // light: wrapped sun with cool scattering at the terminator, sky light, bounce, blue glow in hollows
-    const nl=dot(N,u.sun),lit=sat(nl.add(.10).div(1.10)),sss=sat(nl.add(.42).div(1.42)).sub(lit);
-    const cp=sat(cav),ao=float(1).sub(cp.mul(.46)).mul(float(1).sub(tao.mul(.42)));
+    const nl=dot(N,u.sun),WR=lab?L('wrap'):float(.10),lit=sat(nl.add(WR).div(WR.add(1))),sss=lab?max(sat(nl.add(.42).div(1.42)).sub(lit),0):sat(nl.add(.42).div(1.42)).sub(lit);
+    const cp=sat(cav),ao=float(1).sub(lab?sat(cp.mul(.46).mul(L('hollow'))):cp.mul(.46)).mul(float(1).sub(tao.mul(.42)));
     const alb=mix(vec3(.93,.95,.985),vec3(.83,.89,.97),pack.mul(.75)).mul(float(1).sub(loose.mul(n2.w).mul(.09))).mul(n4.z.sub(.5).mul(.08).add(1)).toVar();
     alb.assign(mix(alb,mix(vec3(.50,.68,.80),vec3(.74,.85,.92),n1.z),ice.mul(.85)));
+    if(lab){alb.assign(mix(alb,mix(vec3(.48,.68,.77),vec3(.70,.85,.92),n1.z),icyP.mul(.72)));alb.mulAssign(L('bright'));alb.mulAssign(mix(vec3(1),mix(vec3(.80,.83,.87),vec3(1.06,1.04,1.0),smoothstep(.30,.68,n1.z.mul(.5).add(n3.z.mul(.5)))),L('patch')))}
     const dye=smoothstep(.15,.07,abs(abs(lat).sub(4.75))).mul(keep).mul(n2.z.mul(.5).add(.5));alb.assign(mix(alb,vec3(.10,.24,.62),dye.mul(.8)));
-    const skyL=u.amb.mul(N.y.mul(.5).add(.5)).mul(dot(N.xz,sl).mul(.5).add(1)) // brighter sky on the sun side keeps shaded ruts readable
+    const skyL=(lab?mix(u.amb,vec3(.66,.94,1.42).mul(dot(u.amb,vec3(.25,.6,.15))),L('deep')).mul(L('skyK')):u.amb).mul(N.y.mul(.5).add(.5)).mul(dot(N.xz,sl).mul(.5).add(1)) // brighter sky on the sun side keeps shaded ruts readable
       .mul(ao).mul(dkS).mul(mix(vec3(1),vec3(.74,.93,1.13),cp.mul(.8)));
     const fwdL=pow(max(dot(V.negate(),u.sun),0),4);
-    const col=alb.mul(u.sunC.mul(lit).mul(shadow).mul(.62).add(u.sunC.mul(vec3(.32,.5,.85)).mul(sss).mul(shadow.mul(.6).add(.4)).mul(.36)).add(skyL)).toVar();
+    const col=alb.mul(SC.mul(lit).mul(shadow).mul(.62).add(SC.mul((lab?mix(vec3(.32,.5,.85),vec3(.24,.60,.68),L('teal')).mul(L('glow')):vec3(.32,.5,.85))).mul(sss).mul(shadow.mul(.6).add(.4)).mul(.36)).add(skyL)).toVar();
+    if(lab){const back=pow(sat(dot(V.negate(),u.sun).mul(.5).add(.5)),2).mul(.9).add(.30);col.addAssign(SC.mul(mix(vec3(.30,.52,.80),vec3(.22,.74,.76),L('teal'))).mul(sat(thin.add(icyP.mul(.45)))).mul(L('thin')).mul(shadow.mul(.75).add(.25)).mul(back).mul(.17).mul(float(1).sub(lit.mul(.35))))}
     // the other rider: soft contact shade, sun shadow beyond the reach of the sharp shadow map, and headlight
     If(u.rv.w.greaterThan(.5),()=>{const a=u.rv.xyz.sub(P),far=smoothstep(2.0,2.7,length(P.sub(u.nC)));
       If(dot(a,a).lessThan(90),()=>{const seg=(v,f)=>{const k=clamp(dot(v,f).div(max(dot(f,f),.05)),-.95,.95);return length(v.sub(f.mul(k)))},t=dot(a,u.sun),q=a.sub(u.sun.mul(t)),f=u.rvF.sub(u.sun.mul(dot(u.rvF,u.sun)));
@@ -737,15 +767,16 @@ const snowMat=new THREE.MeshBasicNodeMaterial();
     col.addAssign(u.sunC.mul(fwdL).mul(shadow).mul(sat(st.x.mul(7)).mul(.22).add(.03)));
     // sheen of packed snow, then individual crystal glints with a distance-stable cell size
     const Hh=normalize(V.add(u.sun)),nh=max(dot(N,Hh),0);
-    col.addAssign(u.sunC.mul(shadow).mul(pow(nh,42)).mul(pack.mul(.16).add(.045)));
+    col.addAssign(SC.mul(shadow).mul(pow(nh,42)).mul(lab?pack.mul(.16).add(.045).add(icyP.mul(.30)).mul(L('sheen')):pack.mul(.16).add(.045)));if(lab)col.addAssign(skyCol(normalize(vec3(reflect(V.negate(),N).x,abs(reflect(V.negate(),N).y).add(.05),reflect(V.negate(),N).z))).mul(icyP).mul(L('sheen')).mul(pow(float(1).sub(sat(dot(N,V))),4).mul(.28).add(.018)));
     If(ice.greaterThan(.01),()=>{const rI=reflect(V.negate(),N),fI=pow(float(1).sub(sat(dot(N,V))),4);col.addAssign(skyCol(normalize(vec3(rI.x,max(rI.y,.03),rI.z))).mul(ice).mul(dkS).mul(fI.mul(.55).add(.05)).add(u.sunC.mul(shadow).mul(pow(nh,240)).mul(ice).mul(1.6)));});
     If(u.sw.y.greaterThan(.5).and(dist.lessThan(46)),()=>{
-      const cs=exp2(floor(log2(max(dist.mul(.0031),.006)))),cc=xz.div(cs),ci=floor(cc),rr=whiTex.sample(ci.add(.5).div(256).add(floor(ci.div(256)).mul(.3711))).level(0);
+      const cs=lab?exp2(floor(log2(max(dist.mul(.0031),.006)))).mul(L('sparkS')):exp2(floor(log2(max(dist.mul(.0031),.006)))),cc=xz.div(cs),ci=floor(cc),rr=whiTex.sample(ci.add(.5).div(256).add(floor(ci.div(256)).mul(.3711))).level(0);
       const gN=normalize(N.add(vec3(rr.x.sub(.5),0,rr.y.sub(.5)).mul(1.5))),dotp=float(1).sub(smoothstep(.12,.42,length(fract(cc).sub(rr.zw.mul(.4).add(.3))))),gl=dotp.mul(float(1).sub(smoothstep(12,46,dist)));
-      col.addAssign(u.sunC.mul(shadow).mul(pow(max(dot(gN,Hh),0),220)).mul(gl).mul(3));
+      col.addAssign(SC.mul(shadow).mul(pow(max(dot(gN,Hh),0),220)).mul(gl).mul(lab?L('spark').mul(3):3));
       If(u.headC.x.greaterThan(.5),()=>{const hH=normalize(V.add(normalize(u.headP.sub(P))));col.addAssign(headlight(P,null).mul(hsh).mul(pow(max(dot(gN,hH),0),160)).mul(gl).mul(3))});
     });
     If(u.fl.greaterThan(.01),()=>{const fv=vec3(u.bl.x,u.blP.z.add(.4),u.bl.y).sub(P),d2=dot(fv,fv);col.addAssign(alb.mul(vec3(1,.62,.32)).mul(u.fl).mul(sat(dot(N,fv.div(TSL.sqrt(d2))).add(.2))).div(d2.mul(.9).add(1)))});
+    if(lab){const m=max(dot(col,vec3(.25,.65,.10)),1e-4);col.assign(max(mix(vec3(m),col,L('sat')),0).mul(pow(m.div(.75),L('con').sub(1))))}
     // spindrift: thin veils of snow blown low over the surface. Two copies half a cycle apart take turns, each moving with the wind of its own
     // spot: the lowest layer creeps uphill and runs downhill, the upper one hardly notices the ground.
     const wd=u.wD,vl=length(dwS.yz).mul(u.wS),veil=float(0).toVar();
@@ -768,6 +799,7 @@ const snowMat=new THREE.MeshBasicNodeMaterial();
       .Else(()=>{col.assign(ramp(sat(vl.div(20))).mul(lum).mul(.55).add(.04).div(u.expo).mul(1.3))})});
     return finish(fogged(col,P));
   })();
+  snowMat.colorNode=snowColor(false);
 }
 
 /* ------------------------------------------------------------------ */
@@ -777,7 +809,7 @@ const scene=new THREE.Scene(),add=(g,m,o={})=>{const x=new THREE.Mesh(g,m);x.fru
 let snowSec=[],freshF=true;
 function setSnowDetail([R,N,b]){
   for(const t of rtF)t.dispose();FR=R;rtF=[mkRT(R),mkRT(R)];fTex.value=rtF[0].texture;simF?.dispose();simF=tiler(simMaterial(fTex,FS,R,u.cF,u.pF,cTex),FS,32,u.cF,u.pF);cf=0;u.fe.value=1/R;u.ft.value=FS/R;freshF=true;
-  for(const m of snowSec){scene.remove(m);m.geometry.dispose()}u.gb.value=b;u.gh.value=N/2;snowSec=clipmap(N,GL).map((g,i)=>{const m=add(g,snowMat,{renderOrder:3});m.userData.a=(i+.5)/4*Math.PI-Math.PI;return m});
+  for(const m of snowSec){scene.remove(m);m.geometry.dispose()}u.gb.value=b;u.gh.value=N/2;snowSec=clipmap(N,GL).map((g,i)=>{const m=add(g,labOn?labMat:snowMat,{renderOrder:3});m.userData.a=(i+.5)/4*Math.PI-Math.PI;return m});
 }
 function cullSnow(cam,dir,cosF){for(const m of snowSec){let v=false;for(const o of[-.39,0,.39]){const a=m.userData.a+o,x=Math.sin(a),z=Math.cos(a);for(const r of[.5,2,4,8,20,80,400]){const dx=u.mesh.value.x+x*r-cam.x,dz=u.mesh.value.y+z*r-cam.z,d=Math.hypot(dx,dz);if(d<3||(dx*dir.x+dz*dir.z)/d>cosF){v=true;break}}if(v)break}m.visible=v;m.geometry.setDrawRange(0,cfg.cam===2?m.geometry.userData.lv[Math.min(GL-1,Math.max(0,Math.ceil(Math.log2(70/(u.gb.value*u.gh.value)))))]:Infinity)}}
 { const m=new THREE.MeshBasicNodeMaterial({side:THREE.BackSide,depthWrite:false});
@@ -1553,7 +1585,7 @@ VW.prepend(renderer.domElement);renderer.setClearColor(0,0);
 const PRE={phone:{hs:1,dpr:1.6,shadow:1,snow:2,trees:1,parts:1,blur:1,glow:1,aa:1,flare:1,fps:60},
  mid:{hs:1,dpr:2,shadow:2,snow:2,trees:2,parts:2,blur:1,glow:1,aa:1,flare:1,fps:60},
  pc:{hs:1,dpr:3,shadow:3,snow:3,trees:3,parts:3,blur:2,glow:1,aa:1,flare:2,fps:0}},ORDER=['phone','mid','pc'],OLD={low:'phone',medium:'phone',high:'mid',ultra:'pc'};
-const DEF={q:TOUCH?'phone':'mid',...PRE[TOUCH?'phone':'mid'],auto:1,res:100,mood:0,fall:.4,sens:1,shake:1,inv:0,showfps:0,map:1,acc:1,wind:18,blow:0,wdir:60,cam:0,dbg:0,two:0,prof:0,full:1};
+const DEF={q:TOUCH?'phone':'mid',...PRE[TOUCH?'phone':'mid'],auto:1,res:100,mood:0,fall:.4,sens:1,shake:1,inv:0,showfps:0,map:1,acc:1,wind:18,blow:0,wdir:60,cam:0,dbg:0,two:0,prof:0,full:1,look:0,cmp:1,near:1};
 let cfg=HOST?{...HOST.cfg,cam:0}:{...DEF};if(!HOST)try{const s=JSON.parse(localStorage.getItem('powder-cfg')||'{}');for(const k in DEF)if(typeof s[k]===typeof DEF[k])cfg[k]=s[k];if(OLD[cfg.q]){cfg.q=OLD[cfg.q];Object.assign(cfg,PRE[cfg.q])}else if(!(cfg.q in PRE))cfg.q='custom'}catch{}
 const keep=()=>{if(HOST)return;try{localStorage.setItem('powder-cfg',JSON.stringify(cfg))}catch{}};
 const camera=new THREE.PerspectiveCamera(56,1,.12,2600),mcam=new THREE.OrthographicCamera(-MX/2,MX/2,MY/2,-MY/2,1,420),ncam=new THREE.OrthographicCamera(-NS/2,NS/2,NS/2,-NS/2,1,40);mcam.layers.set(1);ncam.layers.set(2);
@@ -1607,7 +1639,13 @@ function drawFinal(){renderer.setRenderTarget(null);quadV.render(renderer)}
 function sizeTargets(){const w=Math.max(64,Math.round(dbs.x*rs)),h=Math.max(64,Math.round(dbs.y*rs));if(rtV.width===w&&rtV.height===h)return;rtV.setSize(w,h);rtG.setSize(w>>2,h>>2);rtB.forEach((t,i)=>{const a=Math.max(2,w>>(i+2)),b=Math.max(2,h>>(i+2));t.setSize(a,b);bPx[i].value.set(1/a,1/b)});u.px.value.set(1/w,1/h);u.shrp.value=.09+.16*(1-rs)}
 function resize(){const w=Math.max(2,VW.clientWidth||innerWidth),h=Math.max(2,VW.clientHeight||innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio||1,cfg.dpr));renderer.setSize(w,h,false);camera.aspect=w/h;camera.userData.k=Math.min(1,2.4/(w/h));camera.userData.fov=(w<h?63:50)*camera.userData.k;camera.fov=camera.userData.fov;camera.updateProjectionMatrix();renderer.getDrawingBufferSize(dbs);sizeTargets()}
 const LOD=[14,22,34,60];let camNow=0,atlas=0,snowLv=-1;
+const labOpen=()=>!HOST&&!$('menu').hidden&&TABS[curTab]?.b.textContent==='Snow lab';
+function labApply(){const open=HOST?false:labOpen(),mode=open?cfg.cmp:cfg.look?2:0;for(const k in LBU)LBU[k].value=LABV[k];labS.value=mode;
+  if(mode&&!labMat){labMat=new THREE.MeshBasicNodeMaterial();labMat.positionNode=snowMat.positionNode;labMat.colorNode=snowColor(true)}
+  if(labOn!==!!mode){labOn=!!mode;for(const m of snowSec)m.material=labOn?labMat:snowMat}
+  if(!HOST){$('menu').classList.toggle('lab',open);$('labline').hidden=!(open&&cfg.cmp===1);{const l=$('menu').getBoundingClientRect().left,x=open&&l>40?l/innerWidth/2:.5;labX.value=x;$('labline').style.left=x*100+'%'}labNear=open&&!!cfg.near;if(two())PEER.labApply()}}
 function applyCfg(){
+  labApply();
   u.vMode.value=cfg.blow;T3={trees:1,parts:Math.min(1,[.45,.75,1,2.2][cfg.parts]/PX)};u.lod.value=LOD[cfg.trees];{const n=Math.floor(trees.length*T3.trees);if(n!==treeN){treeN=n;setObstacles(n);taoTex.value.dispose();taoTex.value=bakeTreeAO(n);sunStale=true;S.hx=null}}u.hq.value=cfg.shadow>2?1:0;
   const[a,b]=[[512,768],[768,1280],[1280,2048],[2048,4096]][cfg.shadow];if(rtN.width!==a){rtN.setSize(a,a);{const c=TOUCH?Math.min(b,2048):b;rtM.setSize(c,c/2)}rtH.setSize([512,1024,1536,2048][cfg.shadow],[256,512,768,1024][cfg.shadow])}u.hsOn.value=cfg.hs;{const q=[768,1024,2048,3072][cfg.shadow];if(rtY.width!==q)rtY.setSize(q,q)}tsU=-9;u.vOn.value=cfg.parts;farStale=true;
   if(cfg.snow!==snowLv){snowLv=cfg.snow;setSnowDetail([[768,80,.044],[1280,112,.031],[1536,112,.027],[2048,200,.017]][snowLv])}
@@ -1920,10 +1958,11 @@ function moveCam(dt){
   const R=(tall?5.1:4.5)+cK*2.7+cA*.75,a=cyaw+orbit+(auto?.35*Math.sin(S.t0*.16+.9):0),el=(tall?.34:.28)-cK*.07+orbP;
   const fov=cfg.cam===1?((tall?82:68)+cK*7)*camera.userData.k:cfg.cam===2?46:camera.userData.fov+cK*(tall?13:17)+cA*2.5;if(Math.abs(fov-camera.fov)>.02){camera.fov=fov;camera.updateProjectionMatrix()}
   vb.set(S.x-Math.sin(a)*Math.cos(el)*R,S.y+.75+Math.sin(el)*R,S.z-Math.cos(a)*Math.cos(el)*R);
+  if(labNear&&cfg.cam===0){const e=.46+orbP,q=2.7,cx0=S.x-Math.sin(cyaw)*2.1+Math.cos(cyaw)*.9,cz0=S.z-Math.cos(cyaw)*2.1-Math.sin(cyaw)*.9;vb.set(cx0-Math.sin(a+.35)*Math.cos(e)*q,terrainH(cx0,cz0)+Math.sin(e)*q,cz0-Math.cos(a+.35)*Math.cos(e)*q)}
   if(TRK&&cfg.cam===0){ // stays inside caves, under the ceiling, and off the wall of an overhang
     const{X,Z,TX,TZ,W}=PATH;let j=S.ci,q=1e9;for(let k=-6;k<34;k++){const i=W(S.ci-k),dx=wrapN(X[i],vb.x)-vb.x,dz=wrapN(Z[i],vb.z)-vb.z,d=dx*dx+dz*dz;if(d<q){q=d;j=i}}const c=TRK.CV[j],h=TRK.HG[j];
     if((c>.02||h)&&q<150){const nx=TZ[j],nz=-TX[j],l=(vb.x-wrapN(X[j],vb.x))*nx+(vb.z-wrapN(Z[j],vb.z))*nz,m=lerp(9,4.1,Math.min(1,c*3)),to=c>.02?clampN(l,-m,m):l*h>5?5*Math.sign(h):l;vb.x+=nx*(to-l);vb.z+=nz*(to-l);vb.y=Math.min(vb.y,terrainH(vb.x,vb.z)+(c>.02?3.15:3.9))}}
-  const gB=terrainH(vb.x,vb.z),fall=GZ||TRK?clampN((gB-terrainH(S.x,S.z))/R,-.1,.6):0;vb.y=Math.max(vb.y,gB+(TRK?1.35:.55));const ah=.9+cK*1.6;vc.set(S.x+Math.sin(cyaw)*ah,S.y+(tall?.62:.85)-Math.max(0,fall)*ah*.7,S.z+Math.cos(cyaw)*ah);
+  const gB=terrainH(vb.x,vb.z),fall=GZ||TRK?clampN((gB-terrainH(S.x,S.z))/R,-.1,.6):0;vb.y=Math.max(vb.y,gB+(TRK?1.35:.55));const ah=.9+cK*1.6;vc.set(S.x+Math.sin(cyaw)*ah,S.y+(tall?.62:.85)-Math.max(0,fall)*ah*.7,S.z+Math.cos(cyaw)*ah);if(labNear&&cfg.cam===0){vc.set(S.x-Math.sin(cyaw)*2.1+Math.cos(cyaw)*.9,0,S.z-Math.cos(cyaw)*2.1-Math.sin(cyaw)*.9);vc.y=terrainH(vc.x,vc.z)-(tall?.75:-.05)}
   const cut=!cInit;cOld.copy(cp);if(cut){cp.copy(vb);cl.copy(vc);cInit=true;cOld.copy(cp)}
   let mode=cfg.cam;const ahead=clampN(10+v*1.5,12,42);
   if(mode===1){ // helmet: sits in the rider's head, looks through the bend to its apex, then to the exit
@@ -2153,14 +2192,14 @@ renderer.compute(sprayInit);renderer.compute(blInit);renderer.compute(rInit);
 /* settings sheet, built from data */
 const L3=[['Low',0],['Medium',1],['High',2],['Ultra',3]],OO=[['Off',0],['On',1]];
 const MENU=[['Players',[['two','Two players',[['Off',0],['Side by side',1],['Top and bottom',2]]]]],...(HOST?[]:[['Track',[]]]),['World',[['mood','Light',MOODS.map((m,i)=>[m.n,i])],['fall','Snowfall',{min:0,max:1,step:.01,f:v=>v<.02?'None':v<.35?'Light':v<.7?'Steady':'Blizzard'}],['acc','Snow build-up',[['Off',0],['Normal',1],['Fast',2]]],['wind','Wind',{min:0,max:70,step:1,f:v=>v?v+' km/h':'Calm'}],['blow','Blowing snow',[['Sweeping',0],['Follows slopes',1]]],['wdir','Wind blows towards',{min:0,max:345,step:15,f:v=>v+'°'}]]],
- ['Quality',[['q','Profile',[['Smartphone','phone'],['Mid-range','mid'],['Gaming PC','pc']]],['fps','Frame limit',[['30',30],['60',60],['None',0]]],['showfps','Show frame rate',OO],['dpr','Pixel density',[['1',1],['1.6',1.6],['2',2],['2.5',2.5],['3',3]]],['auto','Automatic resolution',OO],['res','Max resolution',{min:50,max:100,step:5,f:v=>v+'%'}]]],
+ ...(HOST?[]:[['Snow lab',[['cmp','Compare',[['Ours',0],['Side by side',1],['Lab',2]]],['near','Look close at the snow',OO],['look','Ride with the lab look',OO]]]]),['Quality',[['q','Profile',[['Smartphone','phone'],['Mid-range','mid'],['Gaming PC','pc']]],['fps','Frame limit',[['30',30],['60',60],['None',0]]],['showfps','Show frame rate',OO],['dpr','Pixel density',[['1',1],['1.6',1.6],['2',2],['2.5',2.5],['3',3]]],['auto','Automatic resolution',OO],['res','Max resolution',{min:50,max:100,step:5,f:v=>v+'%'}]]],
  ['Graphics',[['shadow','Shadows',L3],['hs','Headlight shadows',OO],['snow','Snow detail',L3],['trees','Trees',L3],['parts','Snowflakes and spray',L3],['blur','Motion blur',[['Off',0],['Soft',1],['Strong',2]]],['glow','Bloom and light shafts',OO],['flare','Lens flares',[['Off',0],['Soft',1],['Strong',2]]],['aa','Smooth edges',OO]]],
  ['Controls',[['cam','Camera',[['Chase',0],['Helmet',1],['Top-down',2]]],['sens','Steering sensitivity',{min:.5,max:1.6,step:.05,f:v=>Math.round(v*100)+'%'}],['inv','Invert camera up and down',OO],['shake','Camera shake',OO],['map','Course map',OO],...(self.__full.can()?[['full','Fullscreen',OO]]:[]),['snd','Engine sound',OO]]],
  ['Debug',[['dbg','Colour view',[['Off',0],['Snow depth',1],['Wind',2]]],['prof','Live numbers',OO]]]];
 const TABS=[];let navI=-1;
 function tabPane(t){const b=document.createElement('button'),p=document.createElement('div'),i=TABS.length;b.textContent=t;b.id='tab-'+i;p.id='pane-'+i;b.setAttribute('role','tab');b.setAttribute('aria-controls',p.id);p.setAttribute('role','tabpanel');p.setAttribute('aria-labelledby',b.id);
   b.addEventListener('click',()=>showTab(i));b.addEventListener('keydown',e=>{const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(d){e.stopPropagation();showTab(curTab+d);TABS[curTab].b.focus()}});$('tabs').append(b);$('opt').append(p);TABS.push({b,p});return p}
-let curTab=0;function showTab(i){navI=-1;curTab=(i+TABS.length)%TABS.length;TABS.forEach(({b,p},k)=>{const on=k===curTab;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;p.hidden=!on});{const t=$('tabs'),b=TABS[curTab].b;t.scrollLeft=b.offsetLeft-t.offsetLeft-(t.clientWidth-b.offsetWidth)/2}$('opt').scrollTop=0;moreBelow()}
+let curTab=0;function showTab(i){navI=-1;curTab=(i+TABS.length)%TABS.length;TABS.forEach(({b,p},k)=>{const on=k===curTab;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;p.hidden=!on});{const t=$('tabs'),b=TABS[curTab].b;t.scrollLeft=b.offsetLeft-t.offsetLeft-(t.clientWidth-b.offsetWidth)/2}$('opt').scrollTop=0;if(!HOST&&self.__snow)labApply();moreBelow()}
 const moreBelow=()=>{const o=$('opt');$('menu').classList.toggle('end',o.scrollTop+o.clientHeight>o.scrollHeight-12)};
 {for(const[t,rows]of MENU){const B=tabPane(t);for(const[k,label,o]of rows){const r=document.createElement('div');r.className='set';const l=document.createElement('span');l.textContent=label;l.id='l-'+k;r.append(l);
   if(Array.isArray(o)){const g=document.createElement('div');g.className='seg';g.setAttribute('role','radiogroup');g.setAttribute('aria-labelledby',l.id);for(const[n,v]of o){const b=document.createElement('button');b.textContent=n;b.dataset.k=k;b.dataset.v=v;b.setAttribute('role','radio');b.addEventListener('click',()=>pick(k,v));g.append(b)}r.append(g)}
@@ -2183,6 +2222,19 @@ function nav(d){const L=[...TABS[curTab].p.querySelectorAll('.seg,.rng input,but
   else if(cur()){const e=cur();if(e.matches('.seg')){const b=[...e.children],i=b.findIndex(x=>x.getAttribute('aria-checked')==='true'),j=clampN(i+(d==='r'||d==='a'?1:-1),0,b.length-1);b[d==='a'&&i===b.length-1?0:j].click()}
     else if(e.matches('input')){if(d!=='a'){e.value=+e.value+(d==='r'?1:-1)*Math.max(+e.step,(e.max-e.min)/25);e.dispatchEvent(new Event('input'));e.dispatchEvent(new Event('change'))}}else if(d==='a'){e.click();return}else{navI=clampN(navI+(d==='r'?1:-1),0,L.length-1)}}
   for(const e of document.querySelectorAll('#menu .sel'))e.classList.remove('sel');const e=cur();if(e){e.classList.add('sel');e.scrollIntoView({block:'nearest'})}}
+if(!HOST){ // Snow lab tab: the menu shrinks so the snow stays in view, every slider works at once
+ const B=TABS.find(t=>t.b.textContent==='Snow lab').p,el=(t,x,c,on)=>{const e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;if(on)e.addEventListener('click',on);return e},row=(...k)=>{const r=el('div','','two2');r.append(...k);return r};
+ const save=()=>{try{localStorage.setItem('powder-lab',JSON.stringify(LABV))}catch{}},refresh=()=>{for(const w of B.querySelectorAll('.rng'))w.f()},use=o=>{Object.assign(LABV,LAB0,o);save();labApply();refresh()};
+ let mine=null;try{mine=JSON.parse(localStorage.getItem('powder-lab-mine'))}catch{}
+ let spot=0;const spots=[.03,.215,.62,.36,.80,.48],move=()=>{spot=(spot+1)%spots.length;place(Math.round(spots[spot]*PATH.N));for(const k of['F','C'])u['p'+k].value.set(1e5,1e5);freshF=true};
+ const names=Object.keys(LOOKS),myB=el('button','My look','',()=>mine?use(mine):say('Nothing saved yet. Set the sliders, then tap Save as my look',4)),looks=[...names.map(n=>el('button',n,'',()=>use(LOOKS[n]))),myB];
+ B.append(el('p','Start from a look, then move the sliders. Drag the picture to look around.','labp'));const g=el('div','','labg');g.append(...looks);B.append(g,row(el('button','Another place','',move),el('button','Save as my look','',()=>{mine={...LABV};try{localStorage.setItem('powder-lab-mine',JSON.stringify(mine))}catch{}say('Saved as My look',2)})));
+ for(const[k,label,n,min,max,step,group,unit]of LABP){if(group)B.append(el('h3',group));const r=el('div','','set'),l=el('span',label),w=el('div','','rng'),i=el('input'),v=el('output');l.id='l-lab-'+k;i.type='range';i.min=min;i.max=max;i.step=step;i.setAttribute('aria-labelledby',l.id);
+  const txt=()=>{v.textContent=unit?(+LABV[k]).toFixed(2)+' '+unit:Math.round((LABV[k]-(n===.1?0:0))*100)+'%';v.classList.toggle('chg',Math.abs(LABV[k]-n)>1e-6)};
+  i.addEventListener('input',()=>{LABV[k]=+i.value;txt();LBU[k].value=LABV[k];if(two())PEER.labApply()});i.addEventListener('change',save);l.addEventListener('dblclick',()=>{LABV[k]=n;save();labApply();w.f()});w.f=()=>{i.value=LABV[k];txt()};w.append(i,v);r.append(l,w);B.append(r)}
+ const code=()=>LABP.filter(p=>Math.abs(LABV[p[0]]-p[2])>1e-6).map(p=>p[0]+' '+(+LABV[p[0]].toFixed(3))).join(', ')||'same as ours',inp2=el('input');inp2.className='code';inp2.placeholder='Paste settings here';inp2.setAttribute('aria-label','Settings text');inp2.autocomplete='off';inp2.spellcheck=false;inp2.addEventListener('keydown',e=>e.stopPropagation());
+ inp2.addEventListener('input',()=>{const o={};for(const m of inp2.value.matchAll(/([a-zA-Z]+)\s+(-?[\d.]+)/g)){const p=LABP.find(q=>q[0]===m[1]);if(p)o[p[0]]=clampN(+m[2],p[3],p[4])}if(Object.keys(o).length)use(o)});
+ const cp1=el('button','Copy settings','',async()=>{const t=code();try{await navigator.clipboard.writeText(t);cp1.textContent='Copied'}catch{inp2.value=t;inp2.select();cp1.textContent='Text is ready to copy'}setTimeout(()=>cp1.textContent='Copy settings',2500)});B.append(el('h3','Pass it on'),row(cp1,inp2));refresh()}
 $('opt').addEventListener('scroll',moreBelow,{passive:true});showTab(0);
 if(!HOST){ // Track tab: what is being ridden, and the generator with a preview of every new track
  const B=TABS.find(t=>t.b.textContent==='Track').p,el=(t,x,c,on)=>{const e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;if(on)e.addEventListener('click',on);return e},row=(...k)=>{const r=el('div','','two2');r.append(...k);return r};
@@ -2210,7 +2262,7 @@ async function pick(k,v){
   if(k==='full'){const F=self.__full;F.on=!!v;F.left=!v;v?F.go():F.leave()}
   if(k==='snd'){if(sound()!==v)await toggleSound()}
   else{cfg[k]=v;if(k==='q')Object.assign(cfg,PRE[v]);else if(k in PRE.phone)cfg.q='custom';drop=null;tried=k==='q'||k in PRE.phone;if(k==='res'||k==='q')rs=Math.min(1,cfg.res/100);keep();applyCfg();if(k==='two')split();else if(k!=='cam'&&two())PEER.sync()}if(HOST)return;if(k==='snd'&&two())await PEER.sound(sound());showCfg()}
-function menu(open){if(profBusy)return;if(HOST)return HOST.menu(open);if(PEER)PEER.hold(open);paused=open;$('menu').hidden=!open;if(!open){listen=null;queue=[];wizard=false}$('hud').classList.toggle('dim',open);if(open){inp.gas=inp.brake=inp.steer=inp.crouch=0;showCfg();moreBelow();navI=-1;nav();$('shut').focus({preventScroll:true})}else last=performance.now()}
+function menu(open){if(profBusy)return;if(HOST)return HOST.menu(open);if(PEER)PEER.hold(open);paused=open;$('menu').hidden=!open;if(!open){listen=null;queue=[];wizard=false}$('hud').classList.toggle('dim',open);labApply();if(open){inp.gas=inp.brake=inp.steer=inp.crouch=0;showCfg();moreBelow();navI=-1;nav();$('shut').focus({preventScroll:true})}else last=performance.now()}
 $('gear').addEventListener('click',()=>menu(true));$('camb').addEventListener('click',nextCam);$('boom').addEventListener('click',blast);$('shut').addEventListener('click',()=>menu(false));$('again').addEventListener('click',()=>{menu(false);take();if(two())PEER.take();restart()});$('reset').addEventListener('click',()=>{cfg={...DEF,two:cfg.two};self.__full.on=true;binds={};try{localStorage.removeItem('powder-pad')}catch{}rs=.85;keep();applyCfg();if(two())PEER.sync();showCfg()});
 on('keydown',e=>{if(e.code==='Escape')menu(!paused)});
 
@@ -2221,7 +2273,7 @@ function loop(t){
   const raw=(t-last)/1000;last=t;if(profBusy)return;const j0=performance.now();step2(clampN(raw,.004,.045));draw2();PF.end(raw*1000,performance.now()-j0);if(cfg.prof&&!paused&&frame%12===0)gpuProbe(j0);
   if(raw<.25){acc+=raw;if(++cnt===45){const ms=acc/45*1000;acc=cnt=0;pace(ms)}}
 }
-const API={wk,capG,chassisG,zipOf,phoneTest,TRK,PATH,RFM,roofs,terrainH,darkAt,PF,gpuDone,benchmark,measure,report,rtY,rtT,tTex,lodTest(t,[X,Z]){u.lodT.value=1;const o=(q)=>({...t,wx:t.x+Z*q,wz:t.z-X*q});for(const m of[...treeFull,...treeNear])upTree(m,0);putTree(treeFull[t.k],0,o(-5.2),1);upTree(treeFull[t.k],1);putTree(treeNear[t.k],0,o(0),1);upTree(treeNear[t.k],1);putTree(treeImp,0,o(5.2),1);upTree(treeImp,1)},RD,boneObj,riderG,riderRaw,treeInfo:()=>JSON.stringify([treeSrc.map(l=>l.map(s=>s.I.length/3|0)),treeFull.map(m=>m.geometry.instanceCount),treeNear.map(m=>m.geometry.instanceCount),treeImp.geometry.instanceCount]),shedTree,dropFrom,ID,CM,tlog,rq,sled,beltG,bed,dW,world:{gx0,gz0,dFree,dW,dWf,dBase,dOb,dE,dQ,dLo,dHf},get two(){return two()},get peer(){return PEER},split,get gl(){return !renderer.backend.isWebGPUBackend},get device(){return renderer.backend.device},get dMax(){return dMax},get dTick(){return dTick},get dU(){return dU},get cand(){return candLast},get snowfall(){return snowfall},get binds(){return binds},get fell(){return fell},get nOwn(){return nOwn},get auto(){return auto},rumble,onBlast,take,place,nav,PADS,tab:d=>HOST?HOST.tab(d):showTab(curTab+d),blow:b=>{blastPow=b},fresh:()=>{sunStale=driftFull=true},hold:v=>{paused=v;$('hud').classList.toggle('dim',v);if(v)inp.gas=inp.brake=inp.steer=inp.crouch=0},sync:()=>{const c=cfg.cam;Object.assign(cfg,HOST.cfg);cfg.cam=c;applyCfg()},sound:async v=>{if(sound()!==v)await toggleSound()},get rcN(){return u.rcN.value},rcV,rtD,P:{bandS,bandD,get simF(){return simF},simC,sprayStep,rStep,get rtF(){return rtF},rtC,rtN,rtM,get rtV(){return rtV},drawPost,ncam,mcam},ridgeMesh:()=>ridgeMesh,treeN:()=>treeN,rP,RPN,ridge,dLo,blast,craters,craterAt,snowRaw,cRT:()=>rtC[cc],acc:v=>{if(v==null)return dMax;D.fill(v)},D,dE,wind,freshAt,arrows,getHead:()=>({hYaw}),nextCam,S,WH,rp,sinkage,rtH,hcam,treeLamp,get cfg(){return cfg},pick,menu,applyCfg,scene,sledMeshes,getSec:()=>snowSec,flakes,sprayStep,rtM,trees,cullTrees,treeImp,treeNear,setRs:v=>{rs=v;sizeTargets()},rs:()=>rs,pace,getF:()=>rtF,PATH,lips,cannons,restart,drive,gp,snowDepth,terrainH,fi:()=>cf,u,step:HOST?step1:step2,draw:HOST?draw:draw2,renderer,camera,inp,keys,setAuto:v=>auto=v,setMood:i=>{mood=cfg.mood=i;moodT=1;moodMix(MOODS[i],MOODS[i],0);applyMood()},setSnow:v=>{cfg.fall=snowfall=v;applyMood()},orbit:(a,b)=>{orbit=a;orbP=b;orbHold=1e9},resize};
+const API={labApply,LABV,LBU,LOOKS,LAB0,get labOn(){return labOn},wk,capG,chassisG,zipOf,phoneTest,TRK,PATH,RFM,roofs,terrainH,darkAt,PF,gpuDone,benchmark,measure,report,rtY,rtT,tTex,lodTest(t,[X,Z]){u.lodT.value=1;const o=(q)=>({...t,wx:t.x+Z*q,wz:t.z-X*q});for(const m of[...treeFull,...treeNear])upTree(m,0);putTree(treeFull[t.k],0,o(-5.2),1);upTree(treeFull[t.k],1);putTree(treeNear[t.k],0,o(0),1);upTree(treeNear[t.k],1);putTree(treeImp,0,o(5.2),1);upTree(treeImp,1)},RD,boneObj,riderG,riderRaw,treeInfo:()=>JSON.stringify([treeSrc.map(l=>l.map(s=>s.I.length/3|0)),treeFull.map(m=>m.geometry.instanceCount),treeNear.map(m=>m.geometry.instanceCount),treeImp.geometry.instanceCount]),shedTree,dropFrom,ID,CM,tlog,rq,sled,beltG,bed,dW,world:{gx0,gz0,dFree,dW,dWf,dBase,dOb,dE,dQ,dLo,dHf},get two(){return two()},get peer(){return PEER},split,get gl(){return !renderer.backend.isWebGPUBackend},get device(){return renderer.backend.device},get dMax(){return dMax},get dTick(){return dTick},get dU(){return dU},get cand(){return candLast},get snowfall(){return snowfall},get binds(){return binds},get fell(){return fell},get nOwn(){return nOwn},get auto(){return auto},rumble,onBlast,take,place,nav,PADS,tab:d=>HOST?HOST.tab(d):showTab(curTab+d),blow:b=>{blastPow=b},fresh:()=>{sunStale=driftFull=true},hold:v=>{paused=v;$('hud').classList.toggle('dim',v);if(v)inp.gas=inp.brake=inp.steer=inp.crouch=0},sync:()=>{const c=cfg.cam;Object.assign(cfg,HOST.cfg);cfg.cam=c;applyCfg()},sound:async v=>{if(sound()!==v)await toggleSound()},get rcN(){return u.rcN.value},rcV,rtD,P:{bandS,bandD,get simF(){return simF},simC,sprayStep,rStep,get rtF(){return rtF},rtC,rtN,rtM,get rtV(){return rtV},drawPost,ncam,mcam},ridgeMesh:()=>ridgeMesh,treeN:()=>treeN,rP,RPN,ridge,dLo,blast,craters,craterAt,snowRaw,cRT:()=>rtC[cc],acc:v=>{if(v==null)return dMax;D.fill(v)},D,dE,wind,freshAt,arrows,getHead:()=>({hYaw}),nextCam,S,WH,rp,sinkage,rtH,hcam,treeLamp,get cfg(){return cfg},pick,menu,applyCfg,scene,sledMeshes,getSec:()=>snowSec,flakes,sprayStep,rtM,trees,cullTrees,treeImp,treeNear,setRs:v=>{rs=v;sizeTargets()},rs:()=>rs,pace,getF:()=>rtF,PATH,lips,cannons,restart,drive,gp,snowDepth,terrainH,fi:()=>cf,u,step:HOST?step1:step2,draw:HOST?draw:draw2,renderer,camera,inp,keys,setAuto:v=>auto=v,setMood:i=>{mood=cfg.mood=i;moodT=1;moodMix(MOODS[i],MOODS[i],0);applyMood()},setSnow:v=>{cfg.fall=snowfall=v;applyMood()},orbit:(a,b)=>{orbit=a;orbP=b;orbHold=1e9},resize};
 if(HOST){API.nav=d=>HOST.nav(d)}else self.__snow=API;
 let busy=false;
 async function split(){const v=cfg.two;if(busy)return;PADS.two=!!v;const V1=document.getElementById('v1'),B=document.body.classList;V1.hidden=!v;B.toggle('two',!!v);B.toggle('side',v===1);B.toggle('stack',v===2);$('who').hidden=!v;$('who').textContent='Player 1';resize();
