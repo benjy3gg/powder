@@ -106,7 +106,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.w
 const TSL=THREE.TSL;
 if(self.__ver)await new Promise(()=>{});
 // every update keeps the one before it: newest first, [number, what it brought]
-const VERS=[[29,'New snowmobile, real snow on it, wind that feels the slopes'],[28,'Starts in fullscreen'],[27,'Random tracks: circuits and downhills'],[26,'Natural arms and shoulders when crouching'],[25,'Blowing snow respects shadows'],[24,'Benchmark that finds the best settings'],[23,'Cheaper sled shadow and blowing snow'],[22,'Snow visible again in Chrome'],[20,'Steady trees and shadows, faster'],[19,'Finer snow build-up'],[18,'New trees, new rider, wind-carved snow'],[17,'Version history'],[16,'Two-player split screen, Firefox fix'],[14,'Seamless snow surface'],[13,'Performance and three profiles'],[12,'Wind off the ridges, finer ruts'],[11,'Snow blast'],[10,'Wind, cameras and debug views'],[9,'Controller setup']];
+const VERS=[[30,'Blowing snow over the ground as before, slower uphill'],[29,'New snowmobile, real snow on it, wind that feels the slopes'],[28,'Starts in fullscreen'],[27,'Random tracks: circuits and downhills'],[26,'Natural arms and shoulders when crouching'],[25,'Blowing snow respects shadows'],[24,'Benchmark that finds the best settings'],[23,'Cheaper sled shadow and blowing snow'],[22,'Snow visible again in Chrome'],[20,'Steady trees and shadows, faster'],[19,'Finer snow build-up'],[18,'New trees, new rider, wind-carved snow'],[17,'Version history'],[16,'Two-player split screen, Firefox fix'],[14,'Seamless snow surface'],[13,'Performance and three profiles'],[12,'Wind off the ridges, finer ruts'],[11,'Snow blast'],[10,'Wind, cameras and debug views'],[9,'Controller setup']];
 const {Fn,If,uniform,texture,attribute,varying,vec2,vec3,vec4,float,uint,uv,mix,smoothstep,clamp,min,max,abs,fract,floor,sin,cos,pow,exp,exp2,log2,
   dot,cross,normalize,length,reflect,sign,step,select,positionLocal,positionWorld,normalWorld,normalLocal,cameraPosition,instanceIndex,instancedArray,screenCoordinate,screenUV,faceDirection,hash}=TSL;
 /* Two players on one screen: the whole game below is a function, run once per player. Each player owns a sled, a camera, a canvas
@@ -746,13 +746,12 @@ const snowMat=new THREE.MeshBasicNodeMaterial();
       If(u.headC.x.greaterThan(.5),()=>{const hH=normalize(V.add(normalize(u.headP.sub(P))));col.addAssign(headlight(P,null).mul(hsh).mul(pow(max(dot(gN,hH),0),160)).mul(gl).mul(3))});
     });
     If(u.fl.greaterThan(.01),()=>{const fv=vec3(u.bl.x,u.blP.z.add(.4),u.bl.y).sub(P),d2=dot(fv,fv);col.addAssign(alb.mul(vec3(1,.62,.32)).mul(u.fl).mul(sat(dot(N,fv.div(TSL.sqrt(d2))).add(.2))).div(d2.mul(.9).add(1)))});
-    // spindrift: thin veils of snow blown low over the surface. Each spot moves with its own wind: it bends round hills, creeps uphill and
-    // runs down the far side. Two copies half a cycle apart take turns, so the pattern can flow at different speeds without tearing.
-    const wd=u.wD,vl=u.wS.mul(length(dwS.yz)),veil=float(0).toVar();
-    If(u.vOn.greaterThan(.5).and(vl.greaterThan(4.6)).and(dist.lessThan(110)),()=>{const slant=V.xz.div(max(V.y,.16)),lodv=max(log2(dist.mul(.10)),0),CY=2.2,tc=u.t.div(CY).add(n4.z.mul(1.7)),wob=n4.x.sub(.5).mul(.16),vv=dwS.yz.mul(length(u.wM)).mul(CY);
-      for(const o of[0,.5]){const c=tc.add(o),ph=fract(c),jump=floor(c).mul(.3719).add(o),wt=float(1).sub(abs(ph.mul(2).sub(1)));
-        for(const[h,spd,k,f,drag]of TOUCH?[[.08,.50,.56,1.25,1],[.36,.80,.44,.86,.45]]:[[.05,.44,.44,1.35,1],[.22,.66,.36,1,.75],[.55,.95,.20,.72,.25]]){const x=xz.add(slant.mul(h)).sub(vv.mul(mix(float(1),dwS.w,drag)).mul(ph.sub(.5)).mul(spd)),t=noiTex.sample(vec2(dot(x,wd).mul(.038*f),x.x.mul(wd.y).sub(x.y.mul(wd.x)).mul(.125*f).add(wob)).add(jump.add(h*3.7))).level(lodv);
-          veil.addAssign(smoothstep(.46,.80,t.z.mul(.74).add(t.w.mul(.30))).mul(k).mul(wt))}}
+    // spindrift: thin veils of snow blown low over the surface. Two copies half a cycle apart take turns, each moving with the wind of its own
+    // spot: the lowest layer creeps uphill and runs downhill, the upper one hardly notices the ground.
+    const wd=u.wD,vl=length(dwS.yz).mul(u.wS),veil=float(0).toVar();
+    If(u.vOn.greaterThan(.5).and(vl.greaterThan(4.6)).and(dist.lessThan(110)),()=>{const slant=V.xz.div(max(V.y,.16)),lodv=max(log2(dist.mul(.10)),0),phase=fract(u.t.mul(.42)),other=fract(phase.add(.5)),blend=abs(phase.mul(2).sub(1));
+      const one=(ph,h,spd,f,drag)=>{const x=xz.add(slant.mul(h)).sub(dwS.yz.mul(u.wS).mul(mix(float(1),dwS.w,drag)).mul(ph.sub(.5)).mul(spd/.42)),t=noiTex.sample(vec2(dot(x,wd).mul(.038*f),x.x.mul(wd.y).sub(x.y.mul(wd.x)).mul(.125*f)).add(h*3.7)).level(lodv);return smoothstep(.46,.80,t.z.mul(.74).add(t.w.mul(.30)))};
+      for(const[h,spd,k,f,drag]of TOUCH?[[.07,.27,.54,1.25,1],[.5,.76,.42,.86,.25]]:[[.02,.16,.37,1.35,1],[.19,.47,.40,1,.65],[.85,.86,.19,.72,.12]])veil.addAssign(mix(one(phase,h,spd,f,drag),one(other,h,spd,f,drag),blend).mul(k));
       veil.mulAssign(smoothstep(4.6,14,vl).mul(smoothstep(.8,5,dist)).mul(smoothstep(110,60,dist)).mul(.85))});
     const drift=veil;
     col.assign(mix(col,u.amb.mul(shadow.mul(.12).add(1.03)).add(u.sunC.mul(shadow.mul(.45).add(.012))),sat(drift)));
@@ -1449,25 +1448,21 @@ const AN=21;let arrows;
    the surface, lifts off at the edge, swirls in the lee and settles. */
 const RPN=Math.round(1100*PX),rP=instancedArray(RPN,'vec4'),rV=instancedArray(RPN,'vec4');let ridgeMesh;ridgeA=ridge.map(()=>new THREE.Vector4(0,-99,0,0));
 const rInit=Fn(()=>{const i=float(instanceIndex);rP.element(instanceIndex).assign(vec4(0,-99,0,hash(i.mul(3)).add(.0)));rV.element(instanceIndex).assign(vec4(0))})().compute(RPN);
-const rStep=Fn(()=>{const U=TSL.uniformArray(ridgeA),p=rP.element(instanceIndex).toVar(),v=rV.element(instanceIndex).toVar(),i=float(instanceIndex),fr=fract(i.mul(.61803)),puff=step(.80,fr),ambi=step(.22,fr).mul(step(fr,.90)),h=k=>hash(i.mul(7).add(k).add(u.spS.mul(5)));
-  p.w.addAssign(u.dt.div(fract(i.mul(.7548)).mul(1.9).add(1.9).mul(mix(float(1),float(.62),ambi))));
-  If(p.w.greaterThanEqual(1),()=>{const E=U.element(TSL.int(i.mod(RN).add(.1))),W=windAt(E.xz),d=W.div(max(length(W),.1)),l=h(1).sub(.5).mul(9),b=h(2).mul(-5),x0=vec2(E.x.add(d.y.negate().mul(l)).add(d.x.mul(b)),E.z.add(d.x.mul(l)).add(d.y.mul(b)));
-    // most grains hop over the open snow around the camera, wherever the local wind is strong enough; the rest leaves the crests
-    const vf=cross(u.camU,u.camR),an=h(1).mul(6.2832),ra=TSL.sqrt(h(2)).mul(21).add(1.5),x=mix(x0,u.cam.xz.add(vf.xz.mul(12)).add(vec2(sin(an),cos(an)).mul(ra)).sub(u.wM.xz.mul(.5)),ambi),Wx=windAt(x),wx=length(Wx),st=mix(step(h(5).mul(.8),E.w).mul(E.w),smoothstep(4.8,11,wx).mul(step(h(5),smoothstep(4.4,13,wx))),ambi);
-    p.assign(vec4(x.x,terH0(x).add(h(3).mul(h(3)).mul(.16)).add(.03),x.y,0));v.assign(vec4(Wx.x.mul(.45),h(4).mul(.5),Wx.y.mul(.45),st))})
+const rStep=Fn(()=>{const U=TSL.uniformArray(ridgeA),p=rP.element(instanceIndex).toVar(),v=rV.element(instanceIndex).toVar(),i=float(instanceIndex),puff=float(0),h=k=>hash(i.mul(7).add(k).add(u.spS.mul(5)));
+  p.w.addAssign(u.dt.div(fract(i.mul(.7548)).mul(1.9).add(1.9)));
+  If(p.w.greaterThanEqual(1),()=>{const E=U.element(TSL.int(i.mod(RN).add(.1))),W=windAt(E.xz),d=W.div(max(length(W),.1)),l=h(1).sub(.5).mul(9),b=h(2).mul(-5),x=vec2(E.x.add(d.y.negate().mul(l)).add(d.x.mul(b)),E.z.add(d.x.mul(l)).add(d.y.mul(b)));
+    p.assign(vec4(x.x,terH0(x).add(h(3).mul(.12)).add(.03),x.y,0));v.assign(vec4(W.x.mul(.45),h(4).mul(.5),W.y.mul(.45),step(h(5).mul(.8),E.w).mul(E.w)))})
   .Else(()=>{const gy=terH0(p.xz),up=p.y.sub(gy),W=windAt(p.xz),sp=length(W);
     // wind is slower close to the snow; eddies come from a moving noise field, so neighbours swirl together
     const prof=smoothstep(-.3,1.6,up).mul(.55).add(.45),n=noiTex.sample(p.xz.sub(u.flow.xz.mul(.55)).mul(.045).add(p.y.mul(.031))).level(0),m=noiTex.sample(p.xz.sub(u.flow.xz.mul(.7)).mul(.13).add(p.y.mul(.09))).level(0),e=vec3(n.y.sub(.5).add(m.y.sub(.5).mul(.6)),n.z.sub(.47).mul(.75).add(m.x.sub(.5).mul(.35)),n.x.sub(.5).negate().sub(m.x.sub(.5).mul(.6))).mul(sp.mul(.55));
-    const goal=vec3(W.x.mul(prof),mix(mix(float(-1.3),float(-2.0),ambi),float(-.55),puff),W.y.mul(prof)).add(e.mul(ambi.mul(-.45).add(1)));v.xyz.assign(mix(v.xyz,goal,float(1).sub(exp(u.dt.mul(mix(float(3.2),float(2.2),puff)).negate()))));p.xyz.addAssign(v.xyz.mul(u.dt));
+    const goal=vec3(W.x.mul(prof),mix(float(-1.3),float(-.32),puff),W.y.mul(prof)).add(e);v.xyz.assign(mix(v.xyz,goal,float(1).sub(exp(u.dt.mul(mix(float(3.2),float(2.2),puff)).negate()))));p.xyz.addAssign(v.xyz.mul(u.dt));
     const g2=terH0(p.xz);If(p.y.lessThan(g2.add(.03)),()=>{p.y.assign(g2.add(.03));v.y.assign(h(6).mul(sp).mul(.11).add(.08))})});
   rP.element(instanceIndex).assign(p);rV.element(instanceIndex).assign(v)})().compute(RPN);
-{ const m=new THREE.MeshBasicNodeMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide}),p=rP.toAttribute(),v=rV.toAttribute(),Q=attribute('position','vec3'),i=float(instanceIndex),puff=step(.80,fract(i.mul(.61803))),sd=fract(i.mul(.4142)),age=p.w;
-  // grains are short streaks along their motion as seen; one in five is a streamer, a long thin wisp stretched along the wind and torn by noise
-  const V=normalize(u.cam.sub(p.xyz)),rv=mix(v.xyz.sub(u.camV),v.xyz,puff),pv=rv.sub(V.mul(dot(rv,V))),pl=length(pv),ax=pv.div(max(pl,.01)),si=cross(V,ax),sz=sd.mul(.012).add(.010);
-  const live=step(.02,v.w).mul(step(1.25,length(u.cam.sub(p.xyz)))),ln=mix(sz.add(pl.mul(.010)),pl.mul(.17).add(.5).mul(sd.mul(.7).add(.65)),puff),wi=mix(sz,age.mul(.34).add(.11).mul(sd.mul(.6).add(.7)),puff);
-  m.positionNode=mix(p.xyz,p.xyz.add(vec3(0,age.mul(.10).mul(puff),0)).add(ax.mul(Q.x.mul(ln))).add(si.mul(Q.y.mul(wi))),live);const lv=sunAt(p.xyz),t=varying(vec4(age,sd,v.w.mul(smoothstep(0,.12,age)).mul(smoothstep(1,.45,age)),puff)),nr=varying(smoothstep(1.2,4,length(u.cam.sub(p.xyz)))),q=uv();
-  const nw=noiTex.sample(vec2(q.x.mul(.55).add(t.y.mul(7.3)).sub(t.x.mul(.5)),q.y.mul(.16).add(t.y.mul(3.1)).add(sin(q.x.mul(4).add(t.y.mul(20))).mul(.03)))),tp=sin(q.x.mul(Math.PI)).mul(float(1).sub(pow(q.y.mul(2).sub(1),2)));
-  m.opacityNode=mix(smoothstep(1,.3,length(q.sub(.5)).mul(2)).mul(.8),smoothstep(.34,.80,nw.z.mul(.7).add(nw.w.mul(.35)).mul(TSL.sqrt(max(tp,0)))).mul(.42).mul(nr).mul(softGround(p.xyz,.12)),t.w).mul(t.z);
+{ const m=new THREE.MeshBasicNodeMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide}),p=rP.toAttribute(),v=rV.toAttribute(),Q=attribute('position','vec3'),i=float(instanceIndex),puff=float(0),sd=fract(i.mul(.4142)),age=p.w;
+  const V=normalize(u.cam.sub(p.xyz)),rv=v.xyz.sub(u.camV),pv=rv.sub(V.mul(dot(rv,V))),pl=length(pv),ax=pv.div(max(pl,.01)),si=cross(V,ax),sz=sd.mul(.014).add(.012);
+  const live=step(.02,v.w).mul(step(1.25,length(u.cam.sub(p.xyz)))),P=mix(p.xyz.add(ax.mul(Q.x.mul(sz.add(pl.mul(.010))))).add(si.mul(Q.y.mul(sz))),p.xyz.add(vec3(0,age.mul(.25),0)).add(u.camR.mul(Q.x).add(u.camU.mul(Q.y)).mul(age.mul(2.1).add(.45).mul(sd.mul(.6).add(.7)))),puff);
+  m.positionNode=mix(p.xyz,P,live);const lv=sunAt(p.xyz),t=varying(vec4(age,sd,v.w.mul(smoothstep(0,.12,age)).mul(smoothstep(1,.45,age)),puff)),nr=varying(smoothstep(1.2,5,length(u.cam.sub(p.xyz)))),q=uv();
+  m.opacityNode=mix(smoothstep(1,.3,length(q.sub(.5)).mul(2)).mul(.8),cloud(q,t.y,t.x).mul(.34).mul(nr).mul(softGround(p.xyz,.45)),t.w).mul(t.z);
   m.colorNode=Fn(()=>{const X=positionWorld,f=pow(max(dot(normalize(X.sub(u.cam)),u.sun),0),5);return finish(fogged(u.amb.mul(q.y.oneMinus().mul(-.25).add(1.22)).add(u.sunC.mul(lv).mul(f.mul(.9).add(q.y.mul(.16)).add(.32))).add(headlight(X,null).mul(.6)),X))})();
   ridgeMesh=add(new THREE.PlaneGeometry(1,1),m,{renderOrder:9,count:RPN}) }
 /* ------------------------------------------------------------------ */
@@ -1527,7 +1522,7 @@ const FLN=Math.round(6500*PX),FB=[24,13,24];let flakes;
   const m=new THREE.MeshBasicNodeMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide}),R=attribute('iR','vec4'),B=vec3(...FB),Q=attribute('position','vec3');
   const wob=vec3(sin(u.t.mul(R.w.mul(1.5).add(.8)).add(R.x.mul(40))),sin(u.t.mul(1.7).add(R.z.mul(30))).mul(.4),cos(u.t.mul(R.y.add(.7)).add(R.z.mul(50)))).mul(.22);
   const w=R.xyz.mul(B).add(u.flow.mul(R.w.mul(.5).add(.75))).add(wob),c0=u.cam.sub(cross(u.camR,u.camU).mul(7)),P0=c0.add(fract(w.sub(c0).div(B).add(.5)).sub(.5).mul(B)).toVar();
-  const low=step(.94,fract(R.w.mul(13.7))),gust=u.wS.mul(drf(P0.xz).w),bq=P0.sub(vec3(u.bl.x,u.blP.z,u.bl.y)),bd=length(bq),shove=bq.div(max(bd,.4)).mul(u.blA).mul(float(1).sub(exp(u.bl.z.mul(-5)))).mul(exp(u.bl.z.mul(-.7)).mul(4.2)).mul(exp(bd.div(-6))),P=vec3(P0.x,mix(P0.y,terH0(P0.xz).add(R.y.mul(R.y).mul(.55)).add(.02),low),P0.z).add(shove);
+  const low=step(.70,fract(R.w.mul(13.7))),gust=u.wS.mul(drf(P0.xz).w),bq=P0.sub(vec3(u.bl.x,u.blP.z,u.bl.y)),bd=length(bq),shove=bq.div(max(bd,.4)).mul(u.blA).mul(float(1).sub(exp(u.bl.z.mul(-5)))).mul(exp(u.bl.z.mul(-.7)).mul(4.2)).mul(exp(bd.div(-6))),P=vec3(P0.x,mix(P0.y,terH0(P0.xz).add(R.y.mul(R.y).mul(.55)).add(.02),low),P0.z).add(shove);
   const V=u.cam.sub(P),d=length(V),Vn=V.div(d),rv=u.fallV.mul(vec3(1,low.oneMinus(),1)).sub(u.camV),pv=rv.sub(Vn.mul(dot(rv,Vn))),pl=length(pv),ax=pv.div(max(pl,1e-3)),si=cross(Vn,ax);
   const sz=R.w.mul(.017).add(.014).mul(u.flk).mul(RFM?step(sTex.sample(P0.xz.div(TP)).level(0).z,.22):1),ln=sz.add(pl.mul(.011));
   m.positionNode=P.add(si.mul(Q.x.mul(sz).mul(low.mul(-.45).add(1)))).add(ax.mul(Q.y.mul(ln)));
@@ -2073,7 +2068,7 @@ function step1(dt){
   moveCam(dt);PF.at('camera');if(RFM){const a=darkAt(cp.x,cp.z),b=darkAt(S.x+Math.sin(S.yaw)*4,S.z+Math.cos(S.yaw)*4),k=Math.min(1,dt*2.6);eye+=(a-eye)*k;lamp+=((b>.55?1:0)-lamp)*Math.min(1,dt*7);u.expo.value=now.expo*(1+1.15*eye);const h=Math.max(now.head,lamp*2.4);u.headC.value.set(9,8.2,6.6).multiplyScalar(h>.06?h:0)} // eyes adapt in a cave, and the lights come on
 
   stepWind(dt);stepBed(dt);
-  flakes.geometry.instanceCount=Math.floor(FLN*Math.min(1,Math.max(snowfall*1.25,ssN(4,12,wind.now)*.15))*T3.parts);plumeG.instanceCount=Math.floor(plumeN*T3.parts);flakes.visible=snowfall>.005||wind.now>5;
+  flakes.geometry.instanceCount=Math.floor(FLN*Math.min(1,Math.max(snowfall*1.25,ssN(4,12,wind.now)*.5))*T3.parts);plumeG.instanceCount=Math.floor(plumeN*T3.parts);flakes.visible=snowfall>.005||wind.now>5;
   if(!paused){stepDrift(dt);const g=[0,1,4][cfg.acc];if(!HOST&&frame%4===0&&g)for(const k of cannons)dropSnow(k.lx+wind.x*gunShift(),k.lz+wind.z*gunShift(),g*dt*4*.011,4.4);dSince+=dt;if(dSince>12){dSince=0;if(dMax>.05)sunStale=true}
     let gun=0;for(const l of[u.cnL.value,u.cnM.value])gun=Math.max(gun,1-ssN(3,8,Math.hypot(l.x-S.x,l.y-S.z)));const v=Math.abs(S.v);S.cake=clampN((S.cake||0)+dt*((snowfall*snowfall*.10+gun*.5)*(1-ssN(4,14,v))-ssN(5,20,v)*.10-S.hit*.5),0,1)}
   PF.at('snow drift grid');u.cake.value=S.cake||0;
