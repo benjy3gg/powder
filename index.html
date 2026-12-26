@@ -109,7 +109,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.w
 const TSL=THREE.TSL;
 if(self.__ver)await new Promise(()=>{});
 // every update keeps the one before it: newest first, [number, what it brought]
-const VERS=[[33,'Falling snow no longer lifts the sled'],[32,'Snow lab: try other snow looks next to ours'],[31,'Choose the blowing snow: sweeping or following the slopes'],[30,'Blowing snow over the ground as before, slower uphill'],[29,'New snowmobile, real snow on it, wind that feels the slopes'],[28,'Starts in fullscreen'],[27,'Random tracks: circuits and downhills'],[26,'Natural arms and shoulders when crouching'],[25,'Blowing snow respects shadows'],[24,'Benchmark that finds the best settings'],[23,'Cheaper sled shadow and blowing snow'],[22,'Snow visible again in Chrome'],[20,'Steady trees and shadows, faster'],[19,'Finer snow build-up'],[18,'New trees, new rider, wind-carved snow'],[17,'Version history'],[16,'Two-player split screen, Firefox fix'],[14,'Seamless snow surface'],[13,'Performance and three profiles'],[12,'Wind off the ridges, finer ruts'],[11,'Snow blast'],[10,'Wind, cameras and debug views'],[9,'Controller setup']];
+const VERS=[[34,'Deep-snow tracks shaped by the whole sled, spray behind the flap'],[33,'Falling snow no longer lifts the sled'],[32,'Snow lab: try other snow looks next to ours'],[31,'Choose the blowing snow: sweeping or following the slopes'],[30,'Blowing snow over the ground as before, slower uphill'],[29,'New snowmobile, real snow on it, wind that feels the slopes'],[28,'Starts in fullscreen'],[27,'Random tracks: circuits and downhills'],[26,'Natural arms and shoulders when crouching'],[25,'Blowing snow respects shadows'],[24,'Benchmark that finds the best settings'],[23,'Cheaper sled shadow and blowing snow'],[22,'Snow visible again in Chrome'],[20,'Steady trees and shadows, faster'],[19,'Finer snow build-up'],[18,'New trees, new rider, wind-carved snow'],[17,'Version history'],[16,'Two-player split screen, Firefox fix'],[14,'Seamless snow surface'],[13,'Performance and three profiles'],[12,'Wind off the ridges, finer ruts'],[11,'Snow blast'],[10,'Wind, cameras and debug views'],[9,'Controller setup']];
 const {Fn,If,uniform,texture,attribute,varying,vec2,vec3,vec4,float,uint,uv,mix,smoothstep,clamp,min,max,abs,fract,floor,sin,cos,pow,exp,exp2,log2,
   dot,cross,normalize,length,reflect,sign,step,select,positionLocal,positionWorld,normalWorld,normalLocal,cameraPosition,instanceIndex,instancedArray,screenCoordinate,screenUV,faceDirection,hash}=TSL;
 /* Two players on one screen: the whole game below is a function, run once per player. Each player owns a sled, a camera, a canvas
@@ -576,7 +576,7 @@ function simMaterial(self,S,R,cen,prev,parent){
     // slumping: snow steeper than its angle of repose slides downhill; packed snow holds a wall
     const flux=float(0).toVar(),lap=float(0).toVar();
     for(const o of[[e,0],[-e,0],[0,e],[0,-e]]){
-      const n=self.sample(q.add(vec2(...o))).level(0),d=n.x.sub(s.x),lim=max(n.y,s.y).mul(1.7).add(.82).mul(TX);
+      const n=self.sample(q.add(vec2(...o))).level(0),d=n.x.sub(s.x),lim=max(n.y,s.y).mul(1.35).add(.80).mul(TX);
       flux.addAssign(sign(d).mul(max(abs(d).sub(lim),0)).mul(.11));lap.addAssign(d);
     }
     const ok=step(inside,.5-2.5/R);
@@ -599,28 +599,38 @@ function simMaterial(self,S,R,cen,prev,parent){
     // --- contacts --- (one record of nine vectors per rider, or per remembered piece of track)
     const c6=rk(6).toVar(),c7=rk(7).toVar(),CT={skL:rk(0).toVar(),skR:rk(1).toVar(),pan:rk(2).toVar(),panP:rk(3).toVar(),belt:rk(4).toVar(),beltP:rk(5).toVar(),hole:c6.xyz,roost:c6.w,skD:c7.xy,panD:c7.z,beltD:c7.w,odoP:c8.x,odo:c8.y};
     const base=min(crs(w).w.add(drf(w).x),.85).toVar(),bz=sat(base.mul(6));
-    const nz=noiTex.sample(w.mul(1.37)).level(0),nz2=noiTex.sample(w.mul(.43)).level(0);
+    const nz=noiTex.sample(w.mul(1.37)).level(0),nz2=noiTex.sample(w.mul(.43)).level(0),edge=nz.z.sub(.5).mul(.10).add(nz2.z.sub(.5).mul(.12)).toVar(); // snow breaks off unevenly, no edge runs dead straight
     const cut=(d,r0,dep0,comp,hole)=>{const dep=min(dep0,max(base.add(hole),0)).mul(step(.004,dep0));  // press down to a depth; walls lean outward
-      const on=step(.004,dep),run=max(d.sub(r0),0).div(dep.mul(.46).add(soft)),k=smoothstep(0,1,run),tgt=dep.negate().add(hole).add(pow(run,1.25).mul(dep.add(.05))).add(nz.w.mul(.010).mul(k.oneMinus()));
+      const on=step(.004,dep),run=max(d.add(edge.mul(sat(dep.mul(5))).mul(.6)).sub(r0),0).div(dep.mul(.74).add(soft)),k=smoothstep(0,1,run),tgt=dep.negate().add(hole).add(pow(run,1.25).mul(dep.add(.05))).add(pow(min(d.div(r0),1),2).mul(.016)).add(nz.w.mul(.010).mul(k.oneMinus()));
       const c=on.mul(step(tgt,s.x));s.x.assign(mix(s.x,tgt,c));
       s.y.assign(max(s.y,on.mul(float(1).sub(k)).mul(comp)));s.z.assign(max(s.z,on.mul(k).mul(float(1).sub(smoothstep(r0+soft,r0+Math.max(.2,soft+.12),d)))))};
 const berm=(d,r0,dep,width,fade)=>{ // cross-section pushed out = width x depth x share that is not simply compacted; a pile of loose snow has slopes near 38 degrees, so its height grows with the root of that
       const dp=min(dep,base),area=dp.mul(width*.42),h=TSL.sqrt(area.mul(.62)).mul(fade).mul(bz),sg=h.mul(.95).add(.035),mid=dp.mul(.40).add(r0+.035).add(sg.mul(.8)),x=d.sub(mid).div(sg);
       const b=exp(x.mul(x).negate()).mul(h).mul(nz2.z.mul(.5).add(.75)).add(exp(x.mul(x).mul(-.7)).mul(nz.z.sub(.5)).mul(.022).mul(fade).mul(bz)).mul(smoothstep(-.12,-.02,s.x));
       const c=step(s.x,b).mul(step(.004,b));s.x.assign(mix(s.x,b,c));s.z.assign(max(s.z,sat(b.mul(18)).mul(.75)))};
-      const K=fine?4:2;for(let i=1;i<=K;i++){const pn=mix(CT.panP,CT.pan,i/K),t=lead(w,pn),n=smoothstep(-.25,.75,t);cut(segD(w,pn).add(n.oneMinus().mul(.16)),.34,CT.panD.mul(n),.25,CT.hole.z)} // swept between frames, so turns cut a smooth edge
+      const K=fine?4:2;
       const tl=smoothstep(-.04,.42,lead(w,CT.skL)),tr=smoothstep(-.04,.42,lead(w,CT.skR)),dl=segD(w,CT.skL).add(tl.oneMinus().mul(.05)),dr=segD(w,CT.skR).add(tr.oneMinus().mul(.05));
       const bl=sideD(w,CT.skL),br=sideD(w,CT.skR);berm(bl.x,.075,CT.skD.x,.17,bl.y);berm(br.x,.075,CT.skD.y,.17,br.y);
       cut(dl,.075,CT.skD.x.mul(tl),.8,CT.hole.x);cut(dr,.075,CT.skD.y.mul(tr),.8,CT.hole.y);
       if(fine){const kd=min(dl,dr);s.x.subAssign(smoothstep(.028,.0,kd).mul(step(.01,max(CT.skD.x,CT.skD.y))).mul(.02).mul(step(s.x.negate(),max(CT.skD.x,CT.skD.y).add(.012))))}
       // rubber track: rear 1.45 m patch, with lug imprint locked to belt travel
       for(let i=1;i<=K;i++){const pose=mix(CT.beltP,CT.belt,i/K),odo=mix(CT.odoP,CT.odo,i/K),rel=w.sub(pose.xy),f=pose.zw,z=dot(rel,f),x=rel.x.mul(f.y).sub(rel.y.mul(f.x)),ax=abs(x);
+      // The whole underside shapes the trough. In the middle the belt packs a lane with its lug pattern; from a certain depth on the running
+      // boards and the belly press a wide, softer shelf on both sides; outside of that the snow slumps in. In shallow snow only the lane is left.
       const len=step(-.02,z).mul(step(z,1.55)).mul(step(.004,CT.beltD)),nose=max(z.sub(.75),0),ramp=float(1).sub(smoothstep(.55,1.5,z));
-      berm(ax,.20,CT.beltD,.40*.5,len.mul(smoothstep(-.02,.5,z)).mul(float(1).sub(smoothstep(.9,1.45,z))));
+      const d=min(CT.beltD,max(base.add(CT.hole.z),0)),shR=max(d.sub(.10),0).mul(.68),wide=sat(shR.mul(16)),sh=shR.mul(ramp),dr2=d.mul(ramp),ew=edge.mul(sat(d.mul(4)));
+      if(i===K){berm(ax,.20,CT.beltD,.20,len.mul(smoothstep(-.02,.5,z)).mul(float(1).sub(smoothstep(.9,1.45,z))).mul(wide.oneMinus()));
+        berm(ax.add(ew),.56,shR.mul(1.15),.34,len.mul(smoothstep(-.02,.5,z)).mul(float(1).sub(smoothstep(.8,1.35,z))).mul(wide))}
       const lug=fine?(()=>{const ph=fract(z.add(odo).div(.15));
         return smoothstep(.12,.34,ph).mul(float(1).sub(smoothstep(.62,.84,ph))).mul(.06).mul(float(1).sub(smoothstep(.15,.19,ax)))})():float(.02);
-      const bdp=min(CT.beltD,base),wr=max(ax.add(nose.mul(nose).mul(.32)).sub(.195),0).div(bdp.mul(.46).add(soft)),wall=smoothstep(0,1,wr),tgt=min(CT.beltD,max(base.add(CT.hole.z),0)).negate().mul(ramp).add(CT.hole.z).add(lug.mul(sat(base.mul(11))).mul(smoothstep(.75,1,ramp))).add(pow(wr,1.25).mul(bdp.add(.05))).add(nz.w.mul(.010).mul(wall.oneMinus()));
-      const c=len.mul(step(tgt,s.x));s.x.assign(mix(s.x,tgt,c));s.y.assign(max(s.y,c.mul(float(1).sub(wall))))}
+      const a1=max(ax.add(nose.mul(nose).mul(.32)).add(ew.mul(.35)).sub(.195),0),steep=pow(a1.div(d.mul(.60).add(soft)),1.25).mul(d.add(.05)),t1=smoothstep(0,1,a1.div(dr2.sub(sh).mul(.95).add(soft).add(.02))),
+        a2=max(ax.add(ew).add(nose.mul(nose).mul(.5)).sub(.50),0),rim=pow(a2.div(sh.mul(1.05).add(soft).add(.03)),1.3).mul(sh.add(.06)),
+        shelf=mix(dr2.negate(),sh.negate().add(a1.mul(.06)).add(nz.z.sub(.5).mul(.085).mul(wide)),t1).add(rim),
+        crumb=smoothstep(.56,.80,nz.z).mul(.045).mul(sat(d.sub(.14).mul(5)));
+      const lane=float(1).sub(t1),tgt=mix(dr2.negate().add(steep),shelf,wide).add(CT.hole.z).add(lug.mul(sat(base.mul(11))).mul(smoothstep(.75,1,ramp)).mul(lane)).add(crumb.mul(lane)).add(nz.w.mul(.010).mul(lane));
+      const c=len.mul(step(tgt,s.x)).mul(float(1).sub(wide.mul(step(.72,ax.add(ew).sub(sh)))));s.x.assign(mix(s.x,tgt,c));s.y.assign(max(s.y,c.mul(mix(wide.mul(.30),1,lane))));s.z.assign(max(s.z,c.mul(wide).mul(t1).mul(.6)));
+      // loose snow falls back into the ski grooves as the boards pass over them
+      if(i===K){const g=smoothstep(.27,.40,ax).mul(float(1).sub(smoothstep(.60,.74,ax))).mul(len).mul(wide).mul(float(1).sub(smoothstep(.7,1.2,z))),lim=sh.negate().sub(d.mul(.16)).sub(.025).add(nz.z.sub(.5).mul(.09));s.x.assign(mix(s.x,max(s.x,lim),g.mul(.30)));s.z.assign(max(s.z,g.mul(.6)))}}
       const rel=w.sub(CT.belt.xy),f=CT.belt.zw,z=dot(rel,f),ax=abs(rel.x.mul(f.y).sub(rel.y.mul(f.x)));
       // roost: clumps thrown behind the track settle again
       const back=z.negate(),cone=smoothstep(.1,.7,back).mul(float(1).sub(smoothstep(.8,2.0,back))).mul(float(1).sub(smoothstep(.15,back.mul(.16).add(.45),ax)));
@@ -1079,14 +1089,14 @@ for(const s of[1,-1]){
   chassis.add(limb([s*.425,.285,.14],[s*.405,.292,-.88],.0135),ALU,.32,.85);chassis.add(limb([s*.405,.292,-.88],[s*.215,.330,-.98],.0135),ALU,.32,.85);
   for(let i=0;i<13;i++){const z=.08-i*.074;chassis.add(box(.205,.016,.014),GRY,.4,.8,M4(s*.312,.280,z));for(const x of[.26,.31,.36])chassis.add(box(.012,.016,.012),ALU,.35,.85,M4(s*x,.292,z))}
   chassis.add(limb([s*.425,.285,.14],[s*.372,.435,.235],.0135),ALU,.32,.85);chassis.add(limb([s*.372,.435,.235],[s*.23,.47,.20],.0135),ALU,.32,.85);
-  chassis.add(limb([s*.19,.555,-1.20],[s*.175,.640,-1.47],.0115),GRY,.35,.8); // rear grab bar
+  chassis.add(box(.022,.050,.075),GRY,.38,.75,M4(s*.188,.572,-1.345));chassis.add(limb([s*.188,.585,-1.35],[s*.176,.632,-1.405],.0125),GRY,.35,.8); // grab bar, bolted to the end of the tunnel
 }
 chassis.add(limb([.105,.545,1.325],[-.105,.545,1.325],.0125),GRY,.35,.8);chassis.add(limb([.165,.455,1.285],[-.165,.455,1.285],.011),GRY,.35,.8);
-chassis.add(limb([.175,.640,-1.47],[-.175,.640,-1.47],.0115),GRY,.35,.8);
+chassis.add(limb([.176,.632,-1.405],[-.176,.632,-1.405],.0125),GRY,.35,.8);
 chassis.add(poly([[.07,.912,-.14],[-.07,.912,-.14],[-.18,.768,-.14],[-.182,.612,-.14],[.182,.612,-.14],[.18,.768,-.14]]),BLK,.7);
 chassis.add(poly([[.030,.606,1.27],[.105,.574,1.27],[.098,.528,1.27],[.066,.492,1.27],[-.066,.492,1.27],[-.098,.528,1.27],[-.105,.574,1.27],[-.030,.606,1.27]]),BLK,.4);
 chassis.add(box(.41,.014,1.46),GRY,.38,.75,M4(0,.553,-.67));for(const x of[-.12,-.06,0,.06,.12])chassis.add(box(.014,.012,.42),ALU,.3,.85,M4(x,.565,-1.17)); // tunnel top with cooler fins
-chassis.add(limb([.31,.36,.62],[.33,.27,.50],.030),ALU,.35,.9);
+chassis.add(limb([.16,.375,.60],[.262,.292,.515],.027),GRY,.4,.8); // exhaust, coming out of the belly pan
 // seat: slim, tall at the front, its tail floating over the tunnel
 chassis.add(loft([[.05,.60,.905,.085,2.8],[-.08,.580,.895,.118,3.2],[-.30,.572,.862,.142,3.4],[-.62,.574,.840,.158,3.6],[-.90,.598,.828,.160,3.8],[-1.04,.640,.818,.150,3.8],[-1.10,.690,.795,.135,3.4]],30,5),BLK,.74);
 for(const s of[1,-1]){const L=[[.118,.640,-.10],[.142,.650,-.30],[.158,.664,-.62],[.159,.690,-.90],[.147,.712,-1.05]];for(let i=0;i<4;i++)chassis.add(limb([s*(L[i][0]+.001),L[i][1],L[i][2]],[s*(L[i+1][0]+.001),L[i+1][1],L[i+1][2]],.0065,.0065,7),RED,.4);chassis.add(limb([s*.085,.868,-.22],[s*.105,.835,-.90],.004,.004,6),DGR,.8)}
@@ -1099,7 +1109,7 @@ for(const s of[1,-1]){const L=[[.118,.640,-.10],[.142,.650,-.30],[.158,.664,-.62
   for(const y of[.010,-.005])chassis.add(box(y>0?.112:.150,.0085,.004),[1,.04,.02],.2,1.6,at(0,y,-.029));
   for(const s of[1,-1]){chassis.add(rr(.030,.040,.010,4),[.34,.010,.008],.12,.3,at(s*.156,0,.006));chassis.add(cyl(.0035,.004,8).rotateY(Math.PI/2),ALU,.3,.9,at(s*.139,.030,-.022))}
 }                                                      // tail light
-chassis.add(box(.37,.30,.014),BLK,.85,0,M4(0,.345,-1.455,-.30));chassis.add(box(.24,.030,.017),RED,.5,0,M4(0,.395,-1.44,-.30)); // snow flap
+chassis.add(box(.405,.034,.030),GRY,.38,.75,M4(0,.532,-1.400));chassis.add(box(.37,.34,.014),BLK,.85,0,M4(0,.375,-1.452,.30));chassis.add(box(.24,.030,.017),RED,.5,0,M4(0,.4255,-1.4455,.30)); // snow flap
 const chassisG=chassis.geo();
 // rear suspension: rails, bogies, idlers, shock
 const skidP=new Parts();for(const s of[1,-1]){skidP.add(box(.022,.05,1.42),ALU,.4,.8,M4(s*.105,.085,-.46));for(const z of[-.85,-.45,-.05])skidP.add(cyl(.062,.03),RUB,.7,0,M4(s*.14,.075,z));skidP.add(cyl(.098,.035),RUB,.6,0,M4(s*.11,.112,-1.18));skidP.add(cyl(.05,.04),RED,.4,0,M4(s*.11,.112,-1.18))}
@@ -1427,7 +1437,7 @@ const sprayStep=Fn(()=>{
   If(rel.lessThan(u.spN),()=>{const SE=TSL.uniformArray(spE),wh=select(rel.lessThan(u.spM),TSL.int(0),TSL.int(6)),q=n=>SE.element(wh.add(n)).toVar(),e0_=q(0),e1_=q(1),e2_=q(2),EM={eT:e0_.xyz,roost:e0_.w,eL:e1_.xyz,eR0:e1_.w,eR:e2_.xyz,eTurn:e2_.w,vel:q(3).xyz,fwd:q(4).xyz,rgt:q(5).xyz};
     const a=h(1),b=h(2),c=h(3),d=h(4),e=h(5),tr=step(e,EM.eR0),sd=sign(d.sub(.5).add(EM.eTurn.mul(.35))),pow_=step(.30,h(6));
     const sp=length(EM.vel);
-    const pt=EM.eT.add(EM.rgt.mul(a.sub(.5).mul(.36))).add(EM.fwd.mul(b.mul(-.25))),vt=EM.vel.mul(b.mul(.4).add(.15)).add(EM.fwd.mul(b.mul(-7).sub(2).mul(EM.roost.add(.12)))).add(vec3(0,c.mul(c).mul(4.6).add(.7).mul(EM.roost.mul(.9).add(.2)),0)).add(EM.rgt.mul(a.sub(.5).mul(2.4)));
+    const pt=EM.eT.add(EM.rgt.mul(a.sub(.5).mul(.36))).add(EM.fwd.mul(b.mul(-.25))),vt=EM.vel.mul(b.mul(.4).add(.15)).add(EM.fwd.mul(b.mul(-7).sub(3).mul(EM.roost.add(.12)))).add(vec3(0,c.mul(c).mul(.52).add(.10).mul(b.mul(7).add(3).mul(EM.roost.add(.12)).add(sp.mul(.28))),0)).add(EM.rgt.mul(a.sub(.5).mul(2.4)));
     const ps=select(sd.greaterThan(0),EM.eL,EM.eR).add(EM.fwd.mul(a.mul(.7).sub(.35))).add(EM.rgt.mul(sd.mul(.08))),vs=EM.vel.mul(b.mul(.35).add(.35)).add(EM.rgt.mul(sd.mul(c.mul(.17).add(.05)).mul(sp))).add(vec3(0,c.mul(b).mul(.24).add(.03).mul(sp),0));
     const sz=mix(c.mul(.018).add(.010),a.mul(.10).add(.05),pow_);
     p.assign(vec4(mix(ps,pt,tr),0));v.assign(vec4(mix(vs,vt,tr),sz));
@@ -1443,7 +1453,8 @@ const sprayStep=Fn(()=>{
 })().compute(SPN);
 { const g=new THREE.PlaneGeometry(1,1),m=new THREE.MeshBasicNodeMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide});
   const p=pB.toAttribute(),v=vB.toAttribute(),age=p.w,q=attribute('position','vec3'),puff=smoothstep(.034,.036,v.w),alive=step(age,1);
-  const s=v.w.mul(mix(float(1.5),age.mul(5.5).add(1.4),puff)).mul(alive);
+  const sz0=v.w.mul(mix(float(1.5),age.mul(5.5).add(1.4),puff)),rl=p.xyz.sub(u.eT),lz=dot(rl,u.fwd),lx=abs(dot(rl,u.rgt)),inBody=smoothstep(sz0.mul(-.45).sub(.03),.06,lz).mul(step(lz,2.5)).mul(smoothstep(.40,.26,lx.sub(sz0.mul(.35)))).mul(step(p.y.sub(u.eT.y),1.25));
+  const s=sz0.mul(alive).mul(inBody.oneMinus());
   m.positionNode=p.xyz.add(u.camR.mul(q.x).add(u.camU.mul(q.y)).mul(s));
   const va=varying(vec4(age,puff,fract(v.w.mul(971)),0)),uvv=uv(),lv=sunAt(p.xyz);
   const r=length(uvv.sub(.5)).mul(2),nn=noiTex.sample(uvv.mul(.34).add(va.z.mul(7.3))),soft=smoothstep(1,.05,r.add(nn.z.sub(.5).mul(.9)));
@@ -1942,6 +1953,7 @@ function pose(dt){
   u.beltP.value.copy(u.belt.value);u.panP.value.copy(u.pan.value);u.odoP.value=u.odo.value;u.belt.value.set(vb.x,vb.z,fx,fz);u.near.value.set(S.x-fx*.55,S.z-fz*.55);u.beltD.value=rear?Math.min(.60,(WH[4].sink+WH[5].sink+WH[4].up+WH[5].up)/2+.02):0;u.odo.value=S.trk%150;if(Math.abs(u.odo.value-u.odoP.value)>20)u.odoP.value=u.odo.value;u.roost.value=S.slip*S.ground;
   u.pan.value.set(S.x-fx*.9,S.z-fz*.9,S.x+fx*1.05,S.z+fz*1.05);if(Math.hypot(u.beltP.value.x-vb.x,u.beltP.value.y-vb.z)>4){u.beltP.value.copy(u.belt.value);u.panP.value.copy(u.pan.value)}u.panD.value=rear?clampN((S.sink+(WH[2].up+WH[5].up)/2-.10)*.8,0,.35):0; // the belly only ploughs when the sled sits deep
   // emitters
+  loc(0,0,-1.56,vb);
   NF.set(0,0,1).applyQuaternion(q0);NR.set(1,0,0).applyQuaternion(q0);u.fwd.value.copy(NF);u.rgt.value.copy(NR);u.vel.value.set(S.vx,S.vy*.5,S.vz);
   u.eT.value.set(vb.x,terrainH(vb.x,vb.z)+.02,vb.z);u.eL.value.set(tips[0][2],terrainH(tips[0][2],tips[0][3]),tips[0][3]);u.eR.value.set(tips[1][2],terrainH(tips[1][2],tips[1][3]),tips[1][3]);
   const av=Math.abs(S.v),turn=Math.abs(S.yr)*av,a=(S.slip*900+S.hit*1200)*S.ground,s=(ssN(2,16,av)*560+turn*36)*S.ground;S.em=(S.em||0)+(a+s)*dt*T3.parts;const n=Math.min(Math.floor(S.em),420);S.em-=n;
