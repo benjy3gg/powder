@@ -35,7 +35,7 @@ h2{font-size:24px;font-weight:600;line-height:1.05}
 #tabs{display:flex;flex:none;padding:0 8px;overflow-x:auto;scrollbar-width:none;touch-action:pan-x;border-bottom:1px solid #ffffff1f}#menu #tabs button{flex:1 0 auto;padding:0 5px;height:46px;border-radius:0;background:none;font-size:14.5px;color:#ffffffb8;border-bottom:3px solid #0000}#menu #tabs button[aria-selected=true]{color:#fff;font-weight:600;border-bottom-color:#d92a1c}
 #opt{flex:1;min-height:0;overflow-y:auto;padding-top:8px!important;padding:0 18px 18px;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}
 .set{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 14px;padding:8px 0;font-size:16px}
-.two2{display:flex;gap:10px;margin:10px 0}.two2>*{flex:1;min-width:0}#menu .big,#menu .wide{width:100%;margin:8px 0 6px}#menu .big{height:52px;background:#fff;color:#101b29;font-weight:600}#menu .big.alt{margin-top:14px}#menu .two2 .big{margin:0;height:44px}#menu h3{font-size:20px;font-weight:600;margin:10px 0 4px}#opt canvas{width:100%;height:auto;display:block;margin:10px 0 4px;background:#0c1622;border-radius:12px}#menu .code{height:44px;border:0;border-radius:12px;background:#ffffff1c;color:#fff;font:inherit;padding:0 14px}#menu .code::placeholder{color:#ffffffa8}.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;padding-bottom:6px}.key i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px}
+.two2{display:flex;gap:10px;margin:10px 0}.two2>*{flex:1;min-width:0}#menu .big,#menu .wide{width:100%;margin:8px 0 6px}#menu .big{height:52px;background:#fff;color:#101b29;font-weight:600}#menu .big.alt{margin-top:14px}#menu .two2 .big{margin:0;height:44px}#menu h3{font-size:20px;font-weight:600;margin:10px 0 4px}#opt canvas{width:100%;height:auto;display:block;margin:10px 0 4px;background:#0c1622;border-radius:12px}#menu a.btn{display:block;text-align:center;line-height:48px;height:48px;border-radius:12px;background:#0f8a4b;color:#fff;font-weight:600;text-decoration:none;margin:8px 0}#menu a.btn[hidden]{display:none}#menu .code{height:44px;border:0;border-radius:12px;background:#ffffff1c;color:#fff;font:inherit;padding:0 14px}#menu .code::placeholder{color:#ffffffa8}.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;padding-bottom:6px}.key i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px}
 .seg{display:flex;background:#ffffff14;border-radius:12px}#menu .seg button{background:none;padding:0 12px;min-width:46px}#menu .seg button[aria-checked=true]{background:#fff;color:#101b29;font-weight:600}
 .rng{display:flex;align-items:center;gap:12px}.rng output{min-width:58px;text-align:right;font-variant-numeric:tabular-nums}
 .rng input{appearance:none;-webkit-appearance:none;width:136px;height:44px;background:none;touch-action:none}
@@ -106,7 +106,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.w
 const TSL=THREE.TSL;
 if(self.__ver)await new Promise(()=>{});
 // every update keeps the one before it: newest first, [number, what it brought]
-const VERS=[[28,'Starts in fullscreen'],[27,'Random tracks: circuits and downhills'],[26,'Natural arms and shoulders when crouching'],[25,'Blowing snow respects shadows'],[24,'Benchmark that finds the best settings'],[23,'Cheaper sled shadow and blowing snow'],[22,'Snow visible again in Chrome'],[20,'Steady trees and shadows, faster'],[19,'Finer snow build-up'],[18,'New trees, new rider, wind-carved snow'],[17,'Version history'],[16,'Two-player split screen, Firefox fix'],[14,'Seamless snow surface'],[13,'Performance and three profiles'],[12,'Wind off the ridges, finer ruts'],[11,'Snow blast'],[10,'Wind, cameras and debug views'],[9,'Controller setup']];
+const VERS=[[29,'New snowmobile, real snow on it, wind that feels the slopes'],[28,'Starts in fullscreen'],[27,'Random tracks: circuits and downhills'],[26,'Natural arms and shoulders when crouching'],[25,'Blowing snow respects shadows'],[24,'Benchmark that finds the best settings'],[23,'Cheaper sled shadow and blowing snow'],[22,'Snow visible again in Chrome'],[20,'Steady trees and shadows, faster'],[19,'Finer snow build-up'],[18,'New trees, new rider, wind-carved snow'],[17,'Version history'],[16,'Two-player split screen, Firefox fix'],[14,'Seamless snow surface'],[13,'Performance and three profiles'],[12,'Wind off the ridges, finer ruts'],[11,'Snow blast'],[10,'Wind, cameras and debug views'],[9,'Controller setup']];
 const {Fn,If,uniform,texture,attribute,varying,vec2,vec3,vec4,float,uint,uv,mix,smoothstep,clamp,min,max,abs,fract,floor,sin,cos,pow,exp,exp2,log2,
   dot,cross,normalize,length,reflect,sign,step,select,positionLocal,positionWorld,normalWorld,normalLocal,cameraPosition,instanceIndex,instancedArray,screenCoordinate,screenUV,faceDirection,hash}=TSL;
 /* Two players on one screen: the whole game below is a function, run once per player. Each player owns a sled, a camera, a canvas
@@ -362,28 +362,48 @@ let dwTexD,dU=0;const dFree=own('dFree',F32);let candLast=[];const wind=HOST?HOS
 let dnTexD;function initDrift(){{const f=THREE.DataUtils.toHalfFloat,q=new Uint16Array(VN*VN*4),g=(i,j)=>{const x=((i+VN)%VN)/VN,y=((j+VN)%VN)/VN;return pn(x*9,y*9,9,9,611)+.6*pn(x*17,y*17,17,17,631)};for(let j=0;j<VN;j++)for(let i=0;i<VN;i++){const k=j*VN+i,v=[g(i,j),(g(i+1,j)-g(i-1,j))/2,(g(i,j+1)-g(i,j-1))/2];for(let c=0;c<3;c++){vNoise[k*3+c]=v[c];q[k*4+c]=f(v[c])}}dnTexD=tex(q,VN,THREE.HalfFloatType,false)}
   const m=DG-1;for(let j=0;j<DG;j++)for(let i=0;i<DG;i++){const k=j*DG+i,x=i/DG,y=j/DG;dBase[k]=H[(j*4)*TR+i*4];dLo[k]=-Math.max(0,cDep[(j*2)*CG+i*2]-.07)*.75;}
   setObstacles(0);
-  drTexD=tex(dHf,DG,THREE.HalfFloatType,false);dwTexD=tex(dWf,DG,THREE.HalfFloatType,false);if(HOST){driftFull=true;return}clearSnow();for(let r=0;r<32;r++)stepDrift(.016)}
+  drTexD=tex(dHf,DG,THREE.HalfFloatType,false);dwTexD=tex(dWf,DG,THREE.HalfFloatType,false);if(HOST){driftFull=true;return}for(let k=0;k<DG*DG;k++){const i=k&m,j=k-i;gx0[k]=(dBase[j+((i+1)&m)]-dBase[j+((i-1)&m)])*.25;gz0[k]=(dBase[(k+DG)&(DG*DG-1)]-dBase[(k-DG)&(DG*DG-1)])*.25-GZ}clearSnow();for(let r=0;r<32;r++)stepRows(.016);startWorker()}
 let treeN=0;function setObstacles(keep){const m=DG-1;dOb.fill(0);const ob=(x,z,v)=>{const k=(Math.round(z/2)&m)*DG+(Math.round(x/2)&m);dOb[k]=Math.min(1,dOb[k]+v)};for(const t of trees.slice(0,keep))ob(t.x,t.z,clampN(t.s*.085,.2,.95));for(const c of cannons)ob(c.x,c.z,.45);}
-function clearSnow(){if(HOST)return;PEER?.fresh();D.fill(0);dQ.fill(0);dMax=dU=0;for(const c of cannons)dropSnow(c.lx,c.lz,.14,4.2);sunStale=driftFull=true}
+function clearSnow(){if(HOST)return;PEER?.fresh();wk.id++;if(wk.res){wk.pool=wk.res.a;wk.res=null;wk.busy=false}dRow=0;dAcc=0;D.fill(0);dQ.fill(0);dMax=dU=0;for(const c of cannons)dropSnow(c.lx,c.lz,.14,4.2);sunStale=driftFull=true}
 function dropSnow(x,z,h,r){const m=DG-1,ci=Math.round(x/2),cj=Math.round(z/2),R=Math.ceil(r*1.1);for(let b=-R;b<=R;b++)for(let a=-R;a<=R;a++){const dx=(ci+a)*2-x,dz=(cj+b)*2-z,k=((cj+b)&m)*DG+((ci+a)&m);const g=Math.exp(-(dx*dx+dz*dz)/(r*r));D[k]=Math.min(6,D[k]+h*g);if(g>.02)dFree[k]=Math.max(dFree[k],Math.min(6,g*5))}}
-function stepDrift(dt){
-  if(HOST){dMax=HOST.dMax;if(HOST.dTick!==dTick){dTick=HOST.dTick;cand.push(...HOST.cand);pickRidges();drTexD.needsUpdate=dwTexD.needsUpdate=true}return}
-  dAcc+=dt;if(dRow===0){dStep=dAcc;dAcc=0;dMax=0;dU=Math.min(6,dU+dStep*accMul*(.0012*snowfall+.0065*snowfall*snowfall))}const lim=.05+.07*Math.min(dU,1.5);
-  const m=DG-1,W=wind.now,wx=wind.x,wz=wind.z,off=[1,2,4,7,11].map(d=>[Math.round(-wx*d),Math.round(-wz*d),d*2]),P=accMul*(.0012*snowfall+.0065*snowfall*snowfall),h=dStep,VT=5.2,f=THREE.DataUtils.toHalfFloat;
-  for(let j=dRow;j<dRow+DG/32;j++)for(let i=0;i<DG;i++){
+/* One pass over some rows of the drift grid. It uses nothing from outside, so the same text also runs in a background thread. */
+function sweepRows(G,j0,j1){const{D,dE,dQ,dW,dHf,dWf,dBase,dLo,dOb,dFree,rfD,gx0,gz0,W,wx,wz,h,F,P,dU,tick,DG,GZ,cand}=G,m=DG-1,VT=5.2,cl=(x,a,b)=>x<a?a:x>b?b:x;
+  if(!G.buf){G.buf=new Float32Array(1);G.bits=new Uint32Array(G.buf.buffer)}const B=G.buf,I=G.bits,f=v=>{B[0]=v;const x=I[0],s=x>>>16&0x8000,e=(x>>>23&255)-112;return e<=0?(e<-10?s:s|((x&0x7fffff|0x800000)>>(14-e))):e>=31?s|0x7bff:s|e<<10|(x>>>13&1023)};
+  const lim=.05+.07*Math.min(dU,1.5),off=[1,2,4,7,11].map(d=>[Math.round(-wx*d),Math.round(-wz*d),d*2]);
+  for(let j=j0;j<j1;j++)for(let i=0;i<DG;i++){
     const k=j*DG+i,h0=dBase[k]+D[k];let s=-9,o=0;
     for(let q=0;q<5;q++){const O=off[q],n=((j+O[1])&m)*DG+((i+O[0])&m),g=(dBase[n]+D[n]-h0)/O[2]-GZ*O[1]*2/O[2];if(g>s)s=g;const b=dOb[n]*(1-q*.17);if(b>o)o=b}
-    const rf=rfD!==null&&rfD[k]===1,e=rf?.10:clampN((s>0?1-s*3.2:1+Math.min(.5,-s*2.4))*(1-.68*o),.10,1.6);dE[k]+=(e-dE[k])*.35;
-    const n1=((j+off[0][1])&m)*DG+((i+off[0][0])&m),v=W*dE[k],can=v>VT?(v*v-VT*VT)*v*6.5e-6:0,inp=dQ[n1],out=Math.min(can,inp+Math.max(0,D[k]-dLo[k])*.12); // cannot carry off more than lies there
-    {const w=workOf(v),g=w-dW[k];dW[k]+=g*Math.min(1,h*(g>0?.022+.006*v:.004+.05*snowfall*snowfall));dWf[k*4]=f(dW[k])}
-    dQ[k]=out;const L=D[j*DG+((i-1)&m)],R=D[j*DG+((i+1)&m)],U=D[((j-1)&m)*DG+i],V=D[((j+1)&m)*DG+i];
-    let d=D[k]+h*(P*(1.22-.22*dE[k])+(inp-out));
+    const rf=rfD!==null&&rfD[k]===1,e=rf?.10:cl((s>0?1-s*3.2:1+Math.min(.5,-s*2.4))*(1-.68*o),.10,1.6);dE[k]+=(e-dE[k])*.35;
+    const L=D[j*DG+((i-1)&m)],R=D[j*DG+((i+1)&m)],U=D[((j-1)&m)*DG+i],V=D[((j+1)&m)*DG+i];
+    // the wind bends along the slope; snow it carries slows down uphill and runs downhill
+    const gx=gx0[k]+(R-L)*.25,gz=gz0[k]+(V-U)*.25,cr=(gx*wz-gz*wx)*(gx*wx+gz*wz)*.8/(1+gx*gx+gz*gz),iv=1/Math.sqrt(1+cr*cr),ux=(wx-cr*wz)*iv,uz=(wz+cr*wx)*iv,sl=gx*ux+gz*uz,slow=1/(1+2.6*Math.max(0,sl))+Math.min(.30,.70*Math.max(0,-sl));
+    const n1=((j+off[0][1])&m)*DG+((i+off[0][0])&m),v=W*dE[k],can=v>VT?(v*v-VT*VT)*v*6.5e-6*Math.min(1.1,slow):0,inp=dQ[n1],out=Math.min(can,inp+Math.max(0,D[k]-dLo[k])*.12); // cannot carry off more than lies there
+    {const t=cl((v-3.3)/8.2,0,1),g=t*t*(3-2*t)-dW[k];dW[k]+=g*Math.min(1,h*(g>0?.022+.006*v:.004+.05*F*F));const p=k*4,c=dE[k];dWf[p]=f(dW[k]);dWf[p+1]=f(ux*c);dWf[p+2]=f(uz*c);dWf[p+3]=f(slow)}
+    dQ[k]=out;let d=D[k]+h*(P*(1.22-.22*dE[k])+(inp-out));
     const lap=(L+R+U+V)*.25-D[k];d+=lap*Math.min(.5,h*(Math.abs(lap)>.55?1.2:.03)); // steep piles slump, small steps soften slowly
     {const e=d-dU,L2=lim+(e>0?dFree[k]:0);if(e>L2)d-=(e-L2)*Math.min(1,h*.9);else if(e<-L2)d+=(-L2-e)*Math.min(1,h*.9)}
-    D[k]=d=rf?0:clampN(d,dLo[k],6);
-    if(e>1.12&&v>5.6&&cand.length<3000&&D[k]-dLo[k]>.02&&((i*7+j*13+dTick)&3)===0)cand.push(k);if(d>dMax)dMax=d;
-    const p=k*4;dHf[p]=f(d);dHf[p+1]=f((R-L)*.25);dHf[p+2]=f((V-U)*.25);dHf[p+3]=f(dE[k])}
-  dRow+=DG/32;if(dRow>=DG){dRow=0;dTick++;candLast=PEER?cand.slice():cand;pickRidges();drTexD.needsUpdate=dwTexD.needsUpdate=true}}
+    D[k]=d=rf?0:cl(d,dLo[k],6);
+    if(e>1.12&&v>5.6&&cand.length<3000&&D[k]-dLo[k]>.02&&((i*7+j*13+tick)&3)===0)cand.push(k);if(d>G.max)G.max=d;
+    const p=k*4;dHf[p]=f(d);dHf[p+1]=f((R-L)*.25);dHf[p+2]=f((V-U)*.25);dHf[p+3]=f(dE[k])}}
+const gx0=own('gx0',F32),gz0=own('gz0',F32),accOf=()=>accMul*(.0012*snowfall+.0065*snowfall*snowfall),gridDone=()=>{dTick++;candLast=PEER?cand.slice():cand;pickRidges();drTexD.needsUpdate=dwTexD.needsUpdate=true};
+const drG={D,dE,dQ,dW:null,dHf,dWf:null,dBase,dLo,dOb,dFree,gx0,gz0,DG,GZ,cand,max:0};
+/* Background thread: gets a copy of the grid twice a second, works through it, and only the difference comes back, so snow that was
+   dropped or blasted in the meantime stays. Without it (old browser, blocked) the grid is swept a few rows per frame as before. */
+const wk={w:null,on:false,busy:false,id:0,t0:0,res:null,pool:null,sent:null,n:0,ms:0};
+function startWorker(){if(HOST||typeof Worker==='undefined'||self.__noworker)return;try{
+  const src=`${sweepRows};let S;onmessage=({data:m})=>{if(m.boot){S=m.boot;postMessage({boot:1});return}const t=performance.now(),G={...S,...m.p,...m.a,cand:[],max:0};sweepRows(G,0,G.DG);postMessage({id:m.id,a:m.a,cand:G.cand,max:G.max,ms:performance.now()-t},Object.values(m.a).map(x=>x.buffer))}`;
+  const url=URL.createObjectURL(new Blob([src],{type:'text/javascript'})),w=new Worker(url);w.onmessage=({data})=>{if(data.boot){wk.on=true;URL.revokeObjectURL(url)}else{if(data.id===wk.id)wk.res=data;else{wk.pool=data.a;wk.busy=false}}};w.onerror=stopWorker;wk.w=w;w.postMessage({boot:{dBase,dLo,rfD,gx0,gz0,DG,GZ}})}catch{stopWorker()}}
+function stopWorker(){wk.w?.terminate();Object.assign(wk,{w:null,on:false,busy:false,res:null,pool:null})}
+const WKK=['D','dE','dQ','dW','dHf','dWf','dOb','dFree'];
+function sendGrid(){const src={D,dE,dQ,dW,dHf,dWf,dOb,dFree};wk.pool??=Object.fromEntries(WKK.map(k=>[k,new src[k].constructor(src[k].length)]));wk.sent??=new Float32Array(DG*DG);for(const k of WKK)if(k!=='dHf'&&k!=='dWf')wk.pool[k].set(src[k]);wk.sent.set(D);
+  const h=dAcc;dAcc=0;dU=Math.min(6,dU+h*accOf());const a=wk.pool;wk.pool=null;wk.busy=true;wk.t0=performance.now();try{wk.w.postMessage({id:++wk.id,a,p:{W:wind.now,wx:wind.x,wz:wind.z,h,F:snowfall,P:accOf(),dU,tick:dTick}},Object.values(a).map(x=>x.buffer))}catch{stopWorker()}}
+function takeGrid(){const r=wk.res,a=r.a,N=a.D,O=wk.sent;for(let k=0;k<N.length;k++)D[k]+=N[k]-O[k];dE.set(a.dE);dQ.set(a.dQ);dW.set(a.dW);dHf.set(a.dHf);dWf.set(a.dWf);dMax=r.max;for(const k of r.cand)cand.push(k);wk.res=null;wk.pool=a;wk.busy=false;wk.n++;wk.ms+=(r.ms-wk.ms)*.1;gridDone()}
+function stepDrift(dt){
+  if(HOST){dMax=HOST.dMax;if(HOST.dTick!==dTick){dTick=HOST.dTick;cand.push(...HOST.cand);pickRidges();drTexD.needsUpdate=dwTexD.needsUpdate=true}return}
+  if(!wk.on||dRow)return stepRows(dt);dAcc+=dt;if(wk.res)takeGrid();if(!wk.busy){if(dAcc>=.5)sendGrid()}else if(dAcc>3&&performance.now()-wk.t0>4000)stopWorker()}
+function stepRows(dt){
+  dAcc+=dt;if(dRow===0){dStep=dAcc;dAcc=0;drG.max=0;dU=Math.min(6,dU+dStep*accOf());if(!drG.dW)Object.assign(drG,{dW,dWf,rfD});Object.assign(drG,{W:wind.now,wx:wind.x,wz:wind.z,h:dStep,F:snowfall,P:accOf(),dU,tick:dTick})}
+  sweepRows(drG,dRow,dRow+DG/32);dRow+=DG/32;if(dRow>=DG){dRow=0;dMax=drG.max;gridDone()}}
 // a few dozen plume sources, kept on the windiest crests around the camera; each fades out before it moves
 const RN=26,ridge=Array.from({length:RN},()=>({x:0,y:-99,z:0,s:0,want:0,k:-1}));
 function pickRidges(){const c=u.cam.value;for(const r of ridge){if(r.k>=0){const v=wind.now*dE[r.k],d=Math.hypot(r.x-c.x,r.z-c.z);r.want=d<190&&v>5.2?Math.min(1,(v-5)/9):0}
@@ -471,7 +491,7 @@ const bandD=(()=>{const m=new THREE.NodeMaterial();m.fragmentNode=Fn(()=>{const 
   return vec4(s.x.add(v.mul(e.oneMinus()).mul(up)),s.yz.add(s.yz.mul(v).mul(e).div(.15).add(dv.mul(e.oneMinus())).mul(up)),s.w)})();return banded(m)})();
 const drf=p=>dmTex.sample(terUV(p)).level(0); // fresh depth, its slope, local wind factor
 // wind at a point: the chosen wind, scaled by shelter, bent along slopes, with gusts that travel downwind
-const windAt=p=>{const e=drf(p).w,g=terTex.sample(terUV(p)).level(0).zw,n=noiTex.sample(p.sub(u.flow.xz).mul(.0085)).level(0),d=u.wD.sub(g.mul(dot(g,u.wD)).mul(1.5)).add(n.xy.sub(.5).mul(.55));const bv=p.sub(u.bl.xy),br=length(bv);return normalize(d).mul(u.wS).mul(e).mul(n.z.mul(.9).add(.55)).add(bv.div(max(br,.4)).mul(u.blA).mul(exp(u.bl.z.mul(-3.2)).mul(26)).mul(exp(br.div(-8))))};
+const windAt=p=>{const e=drf(p).w,g=terTex.sample(terUV(p)).level(0).zw,n=noiTex.sample(p.sub(u.flow.xz).mul(.0085)).level(0),d=u.wD.sub(g.mul(dot(g,u.wD)).mul(1.5)).add(n.xy.sub(.5).mul(.55));const bv=p.sub(u.bl.xy),br=length(bv),sl=dot(g,u.wD);return normalize(d).mul(u.wS).mul(e).mul(float(1).div(max(sl,0).mul(2.6).add(1)).add(min(max(sl.negate(),0).mul(.70),.30))).mul(n.z.mul(.9).add(.55)).add(bv.div(max(br,.4)).mul(u.blA).mul(exp(u.bl.z.mul(-3.2)).mul(26)).mul(exp(br.div(-8))))};
 const ramp=t=>{const S=[[.10,.12,.45],[.05,.50,.85],[.10,.75,.45],[.95,.80,.12],[.90,.12,.06]].map(c=>vec3(...c));let c=S[0];for(let i=1;i<5;i++)c=mix(c,S[i],smoothstep((i-1)/4,i/4,t));return c};
 const terH0=p=>{const s=terTex.sample(terUV(p)).level(0),h=s.x.add(s.y).add(drf(p).x);return GZ?h.sub(p.y.mul(GZ)):h};
 const skyOpen=(P,k=.9)=>RFM?float(1).sub(sTex.sample(P.xz.div(TP)).level(0).z.mul(k)):float(1); // how much sky a point under a roof still sees
@@ -683,7 +703,7 @@ const snowMat=new THREE.MeshBasicNodeMaterial();
     gr.addAssign(cr.yz.mul(cos(ph)).mul(cord).mul(float(1).sub(smoothstep(3.5,12,dist))).mul(.21)); // groomer corduroy
     const dg=n1.xy.sub(.5).mul(powd.mul(.17).add(.14)).add(n2.xy.sub(.5).mul(float(.09).add(loose.mul(.95).mul(pack.mul(-.75).add(1)))).mul(near)).add(n3.xy.sub(.5).mul(vec2(.30,.10)));
     // ripples and sastrugi, wherever the snow has not been pressed or churned
-    const bk=smoothstep(.02,.85,dwTex.sample(xz.div(TP).add(.5/DG)).level(0).x.add(n4.z.sub(.5).mul(.22))).mul(pack.oneMinus()).mul(loose.oneMinus()).mul(sat(float(1).sub(abs(st.x).mul(16)))).mul(ice.mul(-.75).add(1)).mul(groom.mul(-.45).add(1)).toVar();
+    const dwS=dwTex.sample(xz.div(TP).add(.5/DG)).level(0).toVar(),bk=smoothstep(.02,.85,dwS.x.add(n4.z.sub(.5).mul(.22))).mul(pack.oneMinus()).mul(loose.oneMinus()).mul(sat(float(1).sub(abs(st.x).mul(16)))).mul(ice.mul(-.75).add(1)).mul(groom.mul(-.45).add(1)).toVar();
     If(u.sw.x.greaterThan(.5).and(bk.greaterThan(.012)).and(dist.lessThan(130)),()=>{const gz=max(log2(dist.div(max(V.y,.10).mul(5).min(1))),0),far=smoothstep(130,45,dist),nr=smoothstep(26,7,dist),hs=float(0).toVar(),shd=float(0).toVar();
       for(const[D,w]of[[u.bA,u.bW.oneMinus()],[u.bB,u.bW]])If(w.greaterThan(.004),()=>{const C=vec2(D.y.negate(),D.x),at=p=>vec2(dot(p,D),dot(p,C)),a=at(xz),s=sasTex.sample(a.div(8)).level(gz.sub(3.0)),r=sasTex.sample(a.sub(vec2(u.bS,0)).div(2)).level(gz.sub(1.0)).w,k=bk.mul(w);
         const g=s.xy.mul(2).sub(1).mul(1.25).mul(far).mul(smoothstep(.12,.70,bk)).add(vec2(r.mul(2).sub(1).mul(.80).mul(nr).mul(s.z.mul(-.55).add(1)),0));gr.addAssign(D.mul(g.x).add(C.mul(g.y)).mul(k));hs.addAssign(s.z.sub(.35).mul(k));
@@ -709,11 +729,11 @@ const snowMat=new THREE.MeshBasicNodeMaterial();
         col.subAssign(alb.mul(u.sunC).mul(lit).mul(shadow).mul(.62).mul(sh).mul(.92));col.mulAssign(float(1).sub(ao2.mul(.45)))});
       If(u.headC.x.greaterThan(.5),()=>{col.addAssign(alb.mul(headlight(P,N,.15,u.rvL,u.rvF)).mul(ao).mul(.42))})});
     const hsh=float(1).toVar();
-    If(u.headC.x.greaterThan(.5),()=>{hsh.assign(headShadow(P,.12,true,true));
+    If(u.headC.x.greaterThan(.5),()=>{col.addAssign(alb.mul(tailGlow(P,N)).mul(ao));const beam=P.sub(u.headP);If(dot(beam,u.headD).greaterThan(length(beam).mul(.4)),()=>{hsh.assign(headShadow(P,.12,true,true));
       // ruts and berms catch the low beam too
       If(used.and(wf.greaterThan(.5)).and(u.hsOn.greaterThan(.5)),()=>{const hv=u.headP.sub(P),hl=max(length(hv.xz),.3),hd=hv.xz.div(hl),tn=hv.y.div(hl),b=float(0).toVar();
         for(const t of[.05,.12,.24,.42])b.assign(max(b,fTex.sample(xz.add(hd.mul(t)).div(FS)).level(0).x.sub(st.x).add(dot(ter.zw,hd).mul(t)).sub(tn.mul(t)).div(.02+t*.09)));hsh.mulAssign(float(1).sub(sat(b)))});
-      col.addAssign(alb.mul(tailGlow(P,N)).mul(ao));col.addAssign(alb.mul(headlight(P,N)).mul(hsh).mul(ao).mul(.42))});
+      col.addAssign(alb.mul(headlight(P,N)).mul(hsh).mul(ao).mul(.42))})});
     col.addAssign(u.sunC.mul(fwdL).mul(shadow).mul(sat(st.x.mul(7)).mul(.22).add(.03)));
     // sheen of packed snow, then individual crystal glints with a distance-stable cell size
     const Hh=normalize(V.add(u.sun)),nh=max(dot(N,Hh),0);
@@ -726,12 +746,13 @@ const snowMat=new THREE.MeshBasicNodeMaterial();
       If(u.headC.x.greaterThan(.5),()=>{const hH=normalize(V.add(normalize(u.headP.sub(P))));col.addAssign(headlight(P,null).mul(hsh).mul(pow(max(dot(gN,hH),0),160)).mul(gl).mul(3))});
     });
     If(u.fl.greaterThan(.01),()=>{const fv=vec3(u.bl.x,u.blP.z.add(.4),u.bl.y).sub(P),d2=dot(fv,fv);col.addAssign(alb.mul(vec3(1,.62,.32)).mul(u.fl).mul(sat(dot(N,fv.div(TSL.sqrt(d2))).add(.2))).div(d2.mul(.9).add(1)))});
-    // spindrift: thin veils of snow blown low over the surface
-    const wd=u.wD,vl=u.wS.mul(dr0.w),veil=float(0).toVar();
-    If(u.vOn.greaterThan(.5).and(vl.greaterThan(4.6)).and(dist.lessThan(110)),()=>{const slant=V.xz.div(max(V.y,.16)),lodv=max(log2(dist.mul(.10)),0);
-      const x0=xz.sub(u.flow.xz.mul(.8)),w=noiTex.sample(vec2(dot(x0,wd).mul(.011),x0.x.mul(wd.y).sub(x0.y.mul(wd.x)).mul(.017))).level(lodv).z.sub(.5).mul(.40);
-      for(const[h,spd,k,f]of TOUCH?[[.09,.70,.54,1.25],[.38,.95,.42,.86]]:[[.06,.66,.44,1.35],[.24,.86,.34,1],[.55,1.05,.18,.72]]){const x=xz.add(slant.mul(h)).sub(u.flow.xz.mul(spd)),t=noiTex.sample(vec2(dot(x,wd).mul(.038*f),x.x.mul(wd.y).sub(x.y.mul(wd.x)).mul(.125*f).add(w)).add(h*3.7)).level(lodv);
-        veil.addAssign(smoothstep(.46,.80,t.z.mul(.74).add(t.w.mul(.30))).mul(k))}
+    // spindrift: thin veils of snow blown low over the surface. Each spot moves with its own wind: it bends round hills, creeps uphill and
+    // runs down the far side. Two copies half a cycle apart take turns, so the pattern can flow at different speeds without tearing.
+    const wd=u.wD,vl=u.wS.mul(length(dwS.yz)),veil=float(0).toVar();
+    If(u.vOn.greaterThan(.5).and(vl.greaterThan(4.6)).and(dist.lessThan(110)),()=>{const slant=V.xz.div(max(V.y,.16)),lodv=max(log2(dist.mul(.10)),0),CY=2.2,tc=u.t.div(CY).add(n4.z.mul(1.7)),wob=n4.x.sub(.5).mul(.16),vv=dwS.yz.mul(length(u.wM)).mul(CY);
+      for(const o of[0,.5]){const c=tc.add(o),ph=fract(c),jump=floor(c).mul(.3719).add(o),wt=float(1).sub(abs(ph.mul(2).sub(1)));
+        for(const[h,spd,k,f,drag]of TOUCH?[[.08,.50,.56,1.25,1],[.36,.80,.44,.86,.45]]:[[.05,.44,.44,1.35,1],[.22,.66,.36,1,.75],[.55,.95,.20,.72,.25]]){const x=xz.add(slant.mul(h)).sub(vv.mul(mix(float(1),dwS.w,drag)).mul(ph.sub(.5)).mul(spd)),t=noiTex.sample(vec2(dot(x,wd).mul(.038*f),x.x.mul(wd.y).sub(x.y.mul(wd.x)).mul(.125*f).add(wob)).add(jump.add(h*3.7))).level(lodv);
+          veil.addAssign(smoothstep(.46,.80,t.z.mul(.74).add(t.w.mul(.30))).mul(k).mul(wt))}}
       veil.mulAssign(smoothstep(4.6,14,vl).mul(smoothstep(.8,5,dist)).mul(smoothstep(110,60,dist)).mul(.85))});
     const drift=veil;
     col.assign(mix(col,u.amb.mul(shadow.mul(.12).add(1.03)).add(u.sunC.mul(shadow.mul(.45).add(.012))),sat(drift)));
@@ -973,23 +994,61 @@ function limb(a,b,r1,r2=r1,seg=TOUCH?9:14){const A=new V3(...a),B=new V3(...b),d
 const box=(w,h,d)=>new THREE.BoxGeometry(w,h,d),cyl=(r,l,s=16)=>new THREE.CylinderGeometry(r,r,l,s).rotateZ(Math.PI/2);
 const RED=[.62,.022,.014],BLK=[.018,.019,.022],GRY=[.11,.115,.125],WHT=[.78,.79,.8],ALU=[.5,.52,.55],RUB=[.022,.022,.024];
 
-const chassis=new Parts();
-chassis.add(loft([[1.20,.47,.56,.07,2.2],[1.12,.40,.64,.20,2.4],[.92,.34,.75,.31,2.7],[.62,.30,.90,.385,2.9],[.30,.29,1.00,.40,2.9],[.05,.30,.99,.36,2.8],[-.14,.40,.93,.25,2.7],[-.28,.52,.86,.17,2.6]],TOUCH?34:52,TOUCH?4:7),
-  RED,.28,.1);
-chassis.add(loft([[1.02,.33,.40,.16,3],[.8,.27,.36,.28,3],[.4,.25,.36,.33,3],[.05,.26,.38,.30,3]],24,4),BLK,.6);
+/* Bodywork. The cowl is a set of lines running from nose to dash; between two lines lies one panel, so every edge is a real crease.
+   Next to a crease the normals bend over within a few millimetres, which catches the light like a rounded edge without extra triangles. */
+const CZ=[1.27,1.16,1.00,.78,.52,.26,.04,-.14],CL=[ // half width and height of each line at the stations above
+ [[0,.612],[0,.690],[0,.775],[0,.868],[0,.955],[0,1.012],[0,.995],[0,.925]],          // spine
+ [[.030,.606],[.050,.684],[.070,.768],[.088,.860],[.098,.945],[.096,1.000],[.084,.982],[.070,.912]], // spine edge
+ [[.070,.590],[.135,.640],[.185,.700],[.222,.772],[.236,.842],[.222,.892],[.180,.888],[.130,.838]],  // hood valley
+ [[.105,.574],[.205,.610],[.285,.652],[.346,.700],[.374,.742],[.352,.778],[.270,.790],[.180,.768]],  // shoulder
+ [[.098,.528],[.180,.520],[.246,.512],[.318,.516],[.356,.534],[.338,.560],[.262,.590],[.182,.612]],  // side crease
+ [[.066,.492],[.112,.446],[.152,.398],[.196,.352],[.226,.322],[.226,.318],[.206,.360],[.160,.470]],  // sill
+ [[0,.482],[0,.425],[0,.372],[0,.322],[0,.295],[0,.292],[0,.340],[0,.460]]];
+const cowlAt=(j,t,z,lift=0)=>{let k=0;while(k<CZ.length-2&&z<CZ[k+1])k++;const f=(CZ[k]-z)/(CZ[k]-CZ[k+1]),q=(a,c)=>{const g=i=>CL[a][clampN(i,0,CZ.length-1)][c];return cat(g(k-1),g(k),g(k+1),g(k+2),f)},p=(a)=>[q(a,0),q(a,1)],A=p(j),B=p(j+1),bl=[.004,.010,-.010,.012,-.008,.006][j]*4*t*(1-t),dx=B[0]-A[0],dy=B[1]-A[1],l=Math.hypot(dx,dy)||1;
+  return[A[0]+dx*t-dy/l*(bl+lift),A[1]+dy*t+dx/l*(bl+lift),z]};
+const cowlN=(j,t,z)=>{const e=.004,a=cowlAt(j,clampN(t-.04,0,1),z),b=cowlAt(j,clampN(t+.04,0,1),z),c=cowlAt(j,t,Math.min(z+e,CZ[0])),d=cowlAt(j,t,Math.max(z-e,CZ.at(-1))),u1=new V3(b[0]-a[0],b[1]-a[1],b[2]-a[2]),v1=new V3(d[0]-c[0],d[1]-c[1],d[2]-c[2]);return u1.cross(v1).normalize().multiplyScalar(-1)};
+const quads=(P,N,w,h,s)=>{const g=new THREE.BufferGeometry(),I=[],Q=new V3(),a=new V3(),b=new V3(),c=new V3();if(s<0)for(let i=0;i<P.length;i+=3){P[i]*=-1;N[i]*=-1}
+  for(let y=0;y<h-1;y++)for(let x=0;x<w-1;x++){const k=y*w+x;for(const t of[[k,k+w,k+1],[k+1,k+w,k+w+1]]){a.fromArray(P,t[0]*3);b.fromArray(P,t[1]*3).sub(a);c.fromArray(P,t[2]*3).sub(a);Q.fromArray(N,t[0]*3);b.cross(c).dot(Q)<0?I.push(t[0],t[2],t[1]):I.push(...t)}}
+  g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setIndex(I);return g};
+// one panel between two lines; z0 > z1
+function panel(s,j,z0,z1,n,seamL=1,seamR=1){const T=[0,.045,.28,.5,.72,.955,1],P=[],N=[];for(let i=0;i<=n;i++){const z=z0+(z1-z0)*i/n;for(const t of T){P.push(...cowlAt(j,t,z));let q=cowlN(j,clampN(t,.05,.95),z);if(t===0&&seamL&&j>0)q.add(cowlN(j-1,.95,z)).normalize();if(t===0&&j===0){q.x=0;q.normalize()}if(t===1&&seamR&&j<5)q.add(cowlN(j+1,.05,z)).normalize();N.push(q.x,q.y,q.z)}}return quads(P,N,T.length,n+1,s)}
+// a decal, vent, lamp or badge lying on a panel; k slants its ends
+function patch(s,j,t0,t1,z0,z1,lift,k=0,n=6){const P=[],N=[];for(let i=0;i<=n;i++)for(let q=0;q<3;q++){const t=t0+(t1-t0)*q/2,z=z0+(z1-z0)*i/n+k*q/2,m=cowlN(j,t,z);P.push(...cowlAt(j,t,z,lift));N.push(m.x,m.y,m.z)}return quads(P,N,3,n+1,s)}
+const poly=pts=>{const g=new THREE.BufferGeometry(),P=[];for(let i=1;i<pts.length-1;i++)P.push(...pts[0],...pts[i],...pts[i+1]);g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.computeVertexNormals();return g};
+const DGR=[.045,.047,.052],CN2=TOUCH?18:34,chassis=new Parts();
 for(const s of[1,-1]){
-  chassis.add(new THREE.SphereGeometry(1,TOUCH?12:20,TOUCH?8:14),[1,1,1],.1,2,M4(s*.135,.625,1.045,.5,s*.42,s*-.25,.088,.036,.045));       // headlights
-  chassis.add(new THREE.SphereGeometry(1,TOUCH?12:20,TOUCH?8:14),BLK,.15,0,M4(s*.137,.622,1.032,.5,s*.42,s*-.25,.108,.052,.045));
-  for(let i=0;i<4;i++)chassis.add(box(.012,.018,.17),BLK,.5,0,M4(s*.392,.60+i*.042,.36-i*.03,.12,0,0));                      // side vents
-  chassis.add(box(.20,.022,.98),GRY,.55,.5,M4(s*.32,.265,-.36));chassis.add(box(.018,.05,.98),ALU,.35,.8,M4(s*.42,.262,-.36)); // running boards
-  for(let i=0;i<8;i++)chassis.add(box(.17,.014,.022),ALU,.4,.8,M4(s*.32,.282,-.80+i*.115));
-  chassis.add(limb([s*.42,.27,.12],[s*.35,.34,.30],.03),BLK,.6);
-  chassis.add(box(.025,.27,1.30),GRY,.4,.7,M4(s*.222,.42,-.72));                                                              // tunnel sides
-  chassis.add(limb([s*.20,.55,-1.30],[s*.17,.60,-1.52],.014),BLK,.5);
+  for(const j of[0,1,2])chassis.add(panel(s,j,CZ[0],CZ.at(-1),CN2),RED,.22,.1);                       // painted top, livery comes from the shader
+  chassis.add(panel(s,3,.985,CZ.at(-1),CN2-4,1,1),RED,.22,.1);chassis.add(panel(s,3,CZ[0],.985,8),BLK,.18);     // painted flank, black nose
+  chassis.add(panel(s,4,CZ[0],CZ.at(-1),CN2),BLK,.62);chassis.add(panel(s,5,CZ[0],CZ.at(-1),TOUCH?8:14),BLK,.7);
+  // lamps: dark glass, three lenses, a light blade along the shoulder
+  chassis.add(patch(s,3,.10,.84,1.255,1.03,.003,0,8),[.006,.007,.009],.05);
+  for(let i=0;i<3;i++)chassis.add(patch(s,3,.33,.60,1.240-i*.068,1.186-i*.068,.0055,-.020,2),[1,1,1],.1,2);
+  chassis.add(patch(s,2,.90,.985,1.255,.86,.004,0,12),[1,1,1],.1,2);
+  // hood intakes, flank vents with fins, knee pad, tank badge
+  chassis.add(patch(s,1,.30,.72,.74,.50,.003,.05,4),[.006,.006,.007],.8);for(let i=0;i<3;i++)chassis.add(patch(s,1,.33,.69,.70-i*.065,.684-i*.065,.008,.05,1),DGR,.4,.4);
+  chassis.add(patch(s,3,.24,.86,.60,.24,.003,-.10,5),[.006,.006,.007],.8);for(let i=0;i<5;i++)chassis.add(patch(s,3,.27,.83,.565-i*.066,.538-i*.066,.012,-.10,1),DGR,.35,.4);
+  chassis.add(patch(s,3,.10,.90,.10,-.12,.006,0,4),BLK,.9);
+  for(let i=0;i<4;i++)chassis.add(patch(s,4,.22,.80,.62-i*.11,.56-i*.11,.004,-.05,2),[.005,.005,.006],.9);
+  chassis.add(limb([s*.12,.43,1.12],[s*.165,.455,1.285],.0125),GRY,.35,.8);chassis.add(limb([s*.165,.455,1.285],[s*.105,.545,1.325],.0125),GRY,.35,.8);                 // front bumper
+  // tapered tunnel: side plate with cut-outs, folded lower edge
+  chassis.add(poly([[s*.205,.30,.06],[s*.205,.553,.06],[s*.205,.553,-1.40],[s*.205,.445,-1.40],[s*.205,.30,-.80]].map(p=>p)),GRY,.38,.75);
+  for(const[a,b,c]of[[-.24,-.44,0],[-.48,-.68,1],[-.72,-.92,0],[-.98,-1.16,1]]){const y0=.375+(a<-.9?.045:0),y1=.515;chassis.add(poly(c?[[s*.2075,y1,a],[s*.2075,y1,b],[s*.2075,y0,(a+b)/2-.02]]:[[s*.2075,y0,a],[s*.2075,y0,b],[s*.2075,y1,(a+b)/2+.02]]),[.004,.004,.005],.9)}
+  chassis.add(box(.012,.018,.92),ALU,.3,.8,M4(s*.206,.298,-.38));
+  // open running board: two rails, toothed rungs, toe hold
+  chassis.add(limb([s*.425,.285,.14],[s*.405,.292,-.88],.0135),ALU,.32,.85);chassis.add(limb([s*.405,.292,-.88],[s*.215,.330,-.98],.0135),ALU,.32,.85);
+  for(let i=0;i<13;i++){const z=.08-i*.074;chassis.add(box(.205,.016,.014),GRY,.4,.8,M4(s*.312,.280,z));for(const x of[.26,.31,.36])chassis.add(box(.012,.016,.012),ALU,.35,.85,M4(s*x,.292,z))}
+  chassis.add(limb([s*.425,.285,.14],[s*.372,.435,.235],.0135),ALU,.32,.85);chassis.add(limb([s*.372,.435,.235],[s*.23,.47,.20],.0135),ALU,.32,.85);
+  chassis.add(limb([s*.19,.555,-1.20],[s*.175,.640,-1.47],.0115),GRY,.35,.8); // rear grab bar
 }
-chassis.add(box(.47,.025,1.32),GRY,.4,.7,M4(0,.552,-.73));chassis.add(limb([.17,.60,-1.52],[-.17,.60,-1.52],.014),BLK,.5);
-chassis.add(loft([[.02,.60,.90,.12,2.6],[-.14,.56,.90,.165,2.8],[-.42,.555,.845,.18,3],[-.80,.555,.835,.185,3.2],[-1.02,.555,.825,.175,3.4],[-1.10,.57,.77,.14,3]],30,5),(x,y,z)=>y<.64?RED:Math.abs(Math.abs(x)-.135)<.012&&y>.7?[.35,.02,.015]:BLK,.72);
-chassis.add(loft([[-1.10,.57,.70,.15,4],[-1.32,.57,.685,.145,4]],24,2),BLK,.55);
+chassis.add(limb([.105,.545,1.325],[-.105,.545,1.325],.0125),GRY,.35,.8);chassis.add(limb([.165,.455,1.285],[-.165,.455,1.285],.011),GRY,.35,.8);
+chassis.add(limb([.175,.640,-1.47],[-.175,.640,-1.47],.0115),GRY,.35,.8);
+chassis.add(poly([[.07,.912,-.14],[-.07,.912,-.14],[-.18,.768,-.14],[-.182,.612,-.14],[.182,.612,-.14],[.18,.768,-.14]]),BLK,.7);
+chassis.add(poly([[.030,.606,1.27],[.105,.574,1.27],[.098,.528,1.27],[.066,.492,1.27],[-.066,.492,1.27],[-.098,.528,1.27],[-.105,.574,1.27],[-.030,.606,1.27]]),BLK,.4);
+chassis.add(box(.41,.014,1.46),GRY,.38,.75,M4(0,.553,-.67));for(const x of[-.12,-.06,0,.06,.12])chassis.add(box(.014,.012,.42),ALU,.3,.85,M4(x,.565,-1.17)); // tunnel top with cooler fins
+chassis.add(limb([.31,.36,.62],[.33,.27,.50],.030),ALU,.35,.9);
+// seat: slim, tall at the front, its tail floating over the tunnel
+chassis.add(loft([[.05,.60,.905,.085,2.8],[-.08,.580,.895,.118,3.2],[-.30,.572,.862,.142,3.4],[-.62,.574,.840,.158,3.6],[-.90,.598,.828,.160,3.8],[-1.04,.640,.818,.150,3.8],[-1.10,.690,.795,.135,3.4]],30,5),BLK,.74);
+for(const s of[1,-1]){const L=[[.118,.640,-.10],[.142,.650,-.30],[.158,.664,-.62],[.159,.690,-.90],[.147,.712,-1.05]];for(let i=0;i<4;i++)chassis.add(limb([s*(L[i][0]+.001),L[i][1],L[i][2]],[s*(L[i+1][0]+.001),L[i+1][1],L[i+1][2]],.0065,.0065,7),RED,.4);chassis.add(limb([s*.085,.868,-.22],[s*.105,.835,-.90],.004,.004,6),DGR,.8)}
 { // tail lamp: bezel, smoked lens, light-guide outline, brake LEDs, reflectors
   const T=M4(0,.752,-1.112,.30),at=(x,y,z,rx=0,ry=0,rz=0)=>T.clone().multiply(M4(x,y,z,rx,ry,rz)),rr=(w,h,d,e)=>loft([[-d/2,-h/2,h/2,w/2,e],[d/2,-h/2,h/2,w/2,e]],40,1);
   chassis.add(rr(.292,.084,.040,5),BLK,.35,0,at(0,0,0));chassis.add(rr(.276,.070,.046,5),ALU,.18,.9,at(0,0,-.001));chassis.add(rr(.266,.060,.052,5),[.085,.004,.004],.06,0,at(0,0,-.002));
@@ -999,25 +1058,27 @@ chassis.add(loft([[-1.10,.57,.70,.15,4],[-1.32,.57,.685,.145,4]],24,2),BLK,.55);
   for(const y of[.010,-.005])chassis.add(box(y>0?.112:.150,.0085,.004),[1,.04,.02],.2,1.6,at(0,y,-.029));
   for(const s of[1,-1]){chassis.add(rr(.030,.040,.010,4),[.34,.010,.008],.12,.3,at(s*.156,0,.006));chassis.add(cyl(.0035,.004,8).rotateY(Math.PI/2),ALU,.3,.9,at(s*.139,.030,-.022))}
 }                                                      // tail light
-chassis.add(box(.40,.34,.016),BLK,.75,0,M4(0,.40,-1.44,-.38));
-chassis.add(limb([.31,.36,.62],[.36,.25,.52],.035),ALU,.35,.9);
+chassis.add(box(.37,.30,.014),BLK,.85,0,M4(0,.345,-1.455,-.30));chassis.add(box(.24,.030,.017),RED,.5,0,M4(0,.395,-1.44,-.30)); // snow flap
+const chassisG=chassis.geo();
 // rear suspension: rails, bogies, idlers, shock
 const skidP=new Parts();for(const s of[1,-1]){skidP.add(box(.022,.05,1.42),ALU,.4,.8,M4(s*.105,.085,-.46));for(const z of[-.85,-.45,-.05])skidP.add(cyl(.062,.03),RUB,.7,0,M4(s*.14,.075,z));skidP.add(cyl(.098,.035),RUB,.6,0,M4(s*.11,.112,-1.18));skidP.add(cyl(.05,.04),RED,.4,0,M4(s*.11,.112,-1.18))}
 for(const z of[-.25,-.80])skidP.add(cyl(.016,.24),ALU,.4,.8,M4(0,.10,z));
 
-// handlebars, gauge
-const bars=new Parts();bars.add(limb([0,.90,.20],[0,1.10,.10],.028),BLK,.5);
-for(const s of[1,-1]){bars.add(limb([0,1.10,.10],[s*.17,1.15,.09],.014),BLK,.4);bars.add(limb([s*.17,1.15,.09],[s*.37,1.12,.0],.014),BLK,.4);bars.add(limb([s*.27,1.137,.045],[s*.385,1.117,-.006],.021),RUB,.9);bars.add(limb([s*.25,1.15,.09],[s*.37,1.13,.055],.007),ALU,.3,.9)}
-bars.add(box(.16,.05,.05),BLK,.8,0,M4(0,1.13,.10));
-
+// handlebar on a riser, pad, screen, hand guards
+const bars=new Parts();bars.add(limb([0,.93,.20],[0,1.10,.10],.024),ALU,.35,.8);
+for(const s of[1,-1]){bars.add(limb([0,1.10,.10],[s*.17,1.15,.09],.0125),BLK,.35,.5);bars.add(limb([s*.17,1.15,.09],[s*.37,1.12,.0],.0125),BLK,.35,.5);bars.add(limb([s*.27,1.137,.045],[s*.385,1.117,-.006],.020),RUB,.9);bars.add(limb([s*.25,1.15,.09],[s*.37,1.13,.055],.0065),ALU,.3,.9);
+  bars.add(limb([0,1.128,.095],[s*.155,1.160,.09],.009),ALU,.3,.8);
+  const P=[],N=[];for(let i=0;i<=8;i++)for(let j=0;j<5;j++){const a=i/8,v=j/4-.5,x=.225+a*.185,h=.105*Math.sin(Math.PI*clampN(a*.80+.16,0,1)),z=.128-.115*a*a-.05*v*v-.012*v;P.push(x,1.140-a*.028+v*h,z);const n=new V3(.23*a*1.0+.05,v*.5,1).normalize();N.push(n.x,n.y,n.z)}bars.add(quads(P,N,5,9,s),(x,y,z)=>y>1.142-Math.abs(x)*.03?RED:BLK,.3)}
+bars.add(box(.15,.042,.045),BLK,.85,0,M4(0,1.142,.095));
+bars.add(loft([[-.012,-.052,.052,.088,5],[.012,-.050,.050,.084,5]],28,1),BLK,.3,0,M4(0,1.045,.205,.95));bars.add(box(.148,.078,.003),[.05,.32,.62],.1,2.6,M4(0,1.0545,.1925,.95)); // display, facing the rider
 const ski=new Parts();{ // keel, blade with raised tip, handle, spindle
   const prof=(z)=>{const t=clampN((z-.28)/.40,0,1);return .34*t*t+(z<-.42?(-.42-z)*.3:0)};
-  const P=[],I=[],K=34;for(let i=0;i<=K;i++){const z=-.55+1.22*i/K,y=prof(z),w=.082*Math.sqrt(clampN((.70-z)/.30,0,1))*(z<-.42?.9:1)+.004;
+  const P=[],I=[],K=34;for(let i=0;i<=K;i++){const z=-.55+1.22*i/K,y=prof(z),w=.098*Math.pow(clampN((.70-z)/.26,0,1),.42)*(z<-.40?.86:1)*(1-.10*ssN(-.1,.25,z)*(1-ssN(.25,.5,z)))+.004;
     for(const[x,h]of[[-w,.028],[-w*.75,.008],[-.018,.008],[0,-.012],[.018,.008],[w*.75,.008],[w,.028],[w*.8,.034],[.03,.022],[-.03,.022],[-w*.8,.034]])P.push(x,y+h,z)}
   for(let i=0;i<K;i++)for(let j=0;j<11;j++){const a=i*11+j,b=i*11+(j+1)%11;I.push(a,a+11,b,b,a+11,b+11)}
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setIndex(I);const f=g.toNonIndexed();f.computeVertexNormals();ski.add(f,(x,y,z)=>z>.42?BLK:RED,.35);
-  ski.add(limb([0,.30,.62],[0,.20,.30],.012),BLK,.4);ski.add(limb([0,.03,-.16],[0,.13,0],.022),BLK,.5);ski.add(limb([0,.03,.16],[0,.13,0],.022),BLK,.5);
-  ski.add(limb([0,.12,0],[0,.36,-.055],.024),ALU,.4,.8)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setIndex(I);const f=g.toNonIndexed();f.computeVertexNormals();ski.add(f,(x,y,z)=>Math.abs(x)<.034||z<-.40||z>.52?BLK:z>.30&&z<.40?WHT:RED,.32);
+  for(const s of[1,-1])ski.add(limb([s*.045,.315,.635],[s*.030,.175,.36],.009),BLK,.4);ski.add(limb([.045,.315,.635],[-.045,.315,.635],.009),BLK,.4);ski.add(limb([0,.03,-.16],[0,.13,0],.022),BLK,.5);ski.add(limb([0,.03,.16],[0,.13,0],.022),BLK,.5);
+  for(const z of[.055,-.115])ski.add(limb([0,.105,z],[0,.345,-.055],.019,.024),GRY,.35,.85);ski.add(limb([0,.20,.015],[0,.20,-.085],.013),GRY,.35,.85);ski.add(limb([0,.33,-.055],[0,.40,-.07],.020),ALU,.3,.85)}
 
 // belt loop = convex hull around the wheels, resampled by arc length
 const makeLoop=C=>{const q=[];for(const[z,y,r]of C)for(let i=0;i<22;i++){const a=i/22*6.2832;q.push([z+Math.cos(a)*r,y+Math.sin(a)*r])}
@@ -1030,15 +1091,23 @@ const LOOP=makeLoop([[-1.18,.112,.112],[.18,.062,.062],[.50,.37,.095]]),BK=64,be
 
 // off: height added for snow dust and shading; still: 1 for scenery, 0 for parts that travel with the camera (kept sharp by the motion blur)
 const TEAM=[null,[.012,.13,.60]];
+/* Snow on the sled and the riders is lit exactly like the snow on the ground: sun wrapped softly around it, blue light bleeding through
+   past the shadow line, open sky from above, and single crystals that flash. e darkens its thin rim. */
+const snowSkin=(P,N,V,lit,opn,L2,d,e=float(0))=>{const nl=dot(N,u.sun),w=sat(nl.add(.10).div(1.10)),ss=sat(nl.add(.42).div(1.42)).sub(w),H=normalize(V.add(u.sun)),cc=L2.div(max(d.mul(.0031),.006)),ci=floor(cc),r=whiTex.sample(ci.add(.5).div(256)).level(0),
+  gN=normalize(N.add(vec3(r.x.sub(.5),0,r.y.sub(.5)).mul(1.5))),gl=float(1).sub(smoothstep(.12,.42,length(fract(cc).sub(r.zw.mul(.4).add(.3))))).mul(smoothstep(9,3,d));
+  return vec3(.93,.95,.985).mul(u.sunC.mul(w).mul(lit).mul(.62).add(u.sunC.mul(vec3(.32,.5,.85)).mul(ss).mul(lit.mul(.6).add(.4)).mul(.36)).add(u.amb.mul(N.y.mul(.5).add(.5)).mul(opn).mul(mix(vec3(1),vec3(.74,.93,1.13),e)))).mul(e.oneMinus())
+    .add(u.sunC.mul(lit).mul(pow(max(dot(gN,H),0),220)).mul(gl).mul(3)).add(tailGlow(P,N).mul(.22))};
 const mkPaint=(off,still,team,rv)=>{const BR=rv?u.rBrk:u.brk,CK=rv?u.rCake:u.cake;const M=new THREE.MeshBasicNodeMaterial({side:THREE.DoubleSide}),cn=Fn(()=>{
   const P=positionWorld,N=normalize(normalWorld),V=normalize(u.cam.sub(P)),c=attribute('color','vec3').toVar(),m=attribute('mat','vec2'),L=varying(attribute('position','vec3').add(vec3(0,off,0)));if(team)c.assign(mix(c,vec3(...team).mul(c.x.div(.62)),step(c.y.mul(4),c.x).mul(step(m.y,1.4)).mul(step(.2,c.x))));
-  const n=noiTex.sample(L.xz.add(L.yy.mul(.7)).mul(1.1)),n2=noiTex.sample(L.xz.add(L.yy).mul(7)),dust=smoothstep(CK.mul(-.42).add(.62),CK.mul(-.35).add(1.12),N.y.mul(.66).add(n.z.mul(.42)).add(n2.z.mul(.2))).mul(mix(float(.95),CK.mul(.7).add(.07),smoothstep(.8,.86,m.x))).toVar();
-  dust.assign(max(dust,smoothstep(.46,.10,L.y).mul(smoothstep(.3,.75,n.z.mul(.6).add(n2.z.mul(.4)))).mul(.75)).mul(step(m.y,.95)));
-  // hood livery painted per pixel: black belly, white pinstripe, centre stripe
-  const hood=step(abs(m.y.sub(.1)),.02),sw=L.y.sub(L.z.mul(.10)).sub(max(float(.2).sub(L.z),0).mul(.30)).sub(.49),cx=abs(L.x).add(max(float(.35).sub(L.z),0).mul(.35)),aa=.004;
-  const liv=mix(mix(mix(vec3(...(team||RED)),vec3(...WHT),smoothstep(.112+aa,.112,cx)),vec3(...BLK),smoothstep(.088+aa,.088,cx)),mix(vec3(...WHT),vec3(...BLK),smoothstep(aa,0,sw)),smoothstep(.028+aa,.028,sw));
+  // caked snow: noise read in the plane each face lies in, so it never smears; crisp lumpy patches over a thin layer of frost
+  const G0=abs(varying(attribute('normal','vec3'))),uvS=select(G0.y.greaterThan(max(G0.x,G0.z)),L.xz,select(G0.x.greaterThan(G0.z),L.zy,L.xy)),dc=length(u.cam.sub(P)),n=noiTex.sample(uvS.mul(1.3)).level(max(log2(dc.mul(.35)),0)),n2=noiTex.sample(uvS.mul(6.1)).level(max(log2(dc.mul(1.6)),0)),n3=noiTex.sample(uvS.mul(19)).level(max(log2(dc.mul(5)),0));
+  const hood=step(abs(m.y.sub(.1)),.02),glow=step(m.y,1.4),raw=n.z.mul(.50).add(n2.z.mul(.30)).add(n3.z.mul(.12)),top=N.y.mul(.62).add(raw).sub(CK.mul(-.46).add(1.13)),low=smoothstep(.50,.06,L.y).mul(.56).add(raw).sub(.97).add(N.y.mul(.10));
+  const cak=max(top,mix(low,float(-1),hood)).toVar(),dust=smoothstep(.0,.10,cak).mul(glow).toVar(),frost=smoothstep(-.30,.02,cak).mul(.10).mul(glow);
+  // livery painted per pixel: dark knees, a white slash with a thin echo running over flank and hood, black spine
+  const q=L.z.add(L.y.sub(.62).mul(.95)).sub(abs(L.x).mul(.25)),cx=abs(L.x),aa=.0035,bar=(a,b)=>smoothstep(a-aa,a+aa,q).mul(smoothstep(b+aa,b-aa,q));
+  const liv=mix(vec3(...(team||RED)),vec3(...BLK),smoothstep(.10+aa,.10-aa,q)).toVar();liv.assign(mix(liv,vec3(...WHT),max(bar(.10,.185),bar(.215,.232))));liv.assign(mix(liv,vec3(...WHT),smoothstep(.036+aa,.036-aa,cx)));liv.assign(mix(liv,vec3(...BLK),smoothstep(.029+aa,.029-aa,cx)));
   c.assign(mix(c,liv,hood));
-  const ro=mix(m.x,.95,dust),me=mix(m.y,0,dust).mul(step(m.y,1.4)),al=mix(c,vec3(.86,.9,.96),dust);
+  const ro=mix(m.x,.95,max(dust,frost)),me=mix(m.y,0,max(dust,frost)).mul(glow),al=mix(c,vec3(.80,.85,.92),frost);
   const R=reflect(V.negate(),N),up=smoothstep(-.18,.12,R.y),env=mix(u.amb.mul(.9).add(u.sunC.mul(.16)),skyCol(normalize(vec3(R.x,max(R.y,.02),R.z))),up).mul(skyOpen(P,.84));
   const F=pow(float(1).sub(sat(dot(N,V))),5),gloss=ro.oneMinus(),nl=dot(N,u.sun),Hh=normalize(V.add(u.sun)),sp=pow(sat(dot(N,Hh)),exp2(gloss.mul(10).add(1)));
   const under=smoothstep(.1,.5,L.y).mul(.6).add(.4),gnd=u.amb.mul(.75).add(u.sunC.mul(.13));
@@ -1050,7 +1119,8 @@ const mkPaint=(off,still,team,rv)=>{const BR=rv?u.rBrk:u.brk,CK=rv?u.rCake:u.cak
   col.addAssign(u.sunC.mul(f0).mul(sp).mul(sat(nl)).mul(lit).mul(gloss.mul(gloss).mul(26).add(.4)));
   if(still)If(u.headC.x.greaterThan(.5),()=>{col.addAssign(al.mul(headlight(P,N,.1)).mul(headShadow(P,.35,false,true)).mul(.55))}); // the beam lights flags, gate and cannons
   const ledP=pow(cos(L.x.mul(6.2832/.0125)).mul(.5).add(.5),1.5).mul(.85).add(.32); // single LEDs behind the lens
-  const em=step(1.4,m.y);col.addAssign(c.mul(em).mul(select(m.y.greaterThan(1.8),u.headC.mul(.85).add(.35),vec3(select(m.y.greaterThan(1.55),BR,u.tail).mul(ledP)))));
+  col.assign(mix(col,snowSkin(P,normalize(N.add(vec3(n2.x.sub(.5),n3.y.sub(.5).mul(.4),n2.y.sub(.5)).mul(.75)).add(vec3(n3.x.sub(.5),0,n3.y.sub(.5)).mul(.55))),V,lit,opn.mul(under),uvS,dc,smoothstep(.09,.0,cak).mul(.32)),dust));
+  const em=step(1.4,m.y);col.addAssign(c.mul(em).mul(select(m.y.greaterThan(2.4),vec3(.55),select(m.y.greaterThan(1.8),u.headC.mul(.85).add(.55),vec3(select(m.y.greaterThan(1.55),BR,u.tail).mul(ledP))))));
   return finish(fogged(col,P));
 })();
 M.colorNode=cn;M.outputNode=vec4(cn,still);return M};
@@ -1152,25 +1222,48 @@ const mkRider=(team,rv)=>{const M=new THREE.MeshBasicNodeMaterial({side:THREE.Do
     const F1=pow(float(1).sub(sat(dot(N,V))),2);f0.assign(mix(f0,mix(vec3(.95,.38,.08),vec3(.25,.55,.95),F1),ln));c.assign(mix(c,vec3(.01),ln));ro.assign(mix(ro,.06,ln));
     c.mulAssign(cloth.mul(wv.mul(.16).add(wr.w.sub(.4).mul(.30))).add(1));
     // driven snow sticks to upward cloth
-    const dust=sm(CK.mul(-.40).add(.86),CK.mul(-.40).add(1.12),N0.y.mul(.62).add(wr.z.mul(.34)).add(fi.z.mul(.22))).mul(ln.oneMinus()).mul(CK.mul(.7).add(.18));c.assign(mix(c,vec3(.84,.88,.94),dust));ro.assign(mix(ro,.95,dust));sheen.mulAssign(dust.oneMinus());
+    const cak=N0.y.mul(.60).add(wr.z.mul(.44)).add(fi.z.mul(.26)).sub(CK.mul(-.42).add(1.04)).toVar(),dust=sm(0,.07,cak).mul(ln.oneMinus()).toVar(),frost=sm(-.30,0,cak).mul(.16).mul(ln.oneMinus());c.assign(mix(c,vec3(.80,.85,.92),frost));ro.assign(mix(ro,.95,max(dust,frost)));sheen.mulAssign(dust.oneMinus());
     const al=ro.mul(ro),nl=dot(N,u.sun),nv=max(dot(N,V),.03),H=normalize(V.add(u.sun)),nh=sat(dot(N,H)),dd=nh.mul(nh).mul(al.mul(al).sub(1)).add(1),D=al.mul(al).div(dd.mul(dd).mul(Math.PI)),k=al.mul(.5),G=float(1).div(nv.mul(k.oneMinus()).add(k)).div(sat(nl).mul(k.oneMinus()).add(k)).mul(.25),Fh=f0.add(f0.oneMinus().mul(pow(float(1).sub(sat(dot(V,H))),5)));
     const lit=shadowFar(P,.6,true,max(P.y.sub(u.gndY),0)).mul(shadowNear(P,.02,false)).toVar(),ao=az.x,R=reflect(V.negate(),N),up=sm(-.25,.2,R.y),env=mix(u.amb.mul(.9).add(u.sunC.mul(.14)),skyCol(normalize(vec3(R.x,max(R.y,.02),R.z))),up).mul(skyOpen(P,.84)),Fv=f0.add(max(vec3(ro.oneMinus()),f0).sub(f0).mul(pow(nv.oneMinus(),5)));
     const amb=mix(u.amb.mul(.72).add(u.sunC.mul(.15)),u.amb.mul(1.08),N.y.mul(.5).add(.5)).mul(ao).mul(skyOpen(P,.84));
     const col=c.mul(u.sunC.mul(mix(sat(nl),sat(nl.add(.18).div(1.18)),cloth)).mul(lit).mul(.72).add(amb)).mul(ln.mul(-.9).add(1)).toVar();
     col.addAssign(u.sunC.mul(Fh).mul(min(D.mul(G),40)).mul(sat(nl)).mul(lit));col.addAssign(env.mul(Fv).mul(ao).mul(float(1).sub(ro.mul(.72))));
     col.addAssign(c.add(.03).mul(sheen).mul(pow(nv.oneMinus(),3)).mul(u.amb.add(u.sunC.mul(lit).mul(sat(nl.add(.5))).mul(.5))).mul(ao));
+    col.assign(mix(col,snowSkin(P,normalize(N0.add(vec3(wr.x.sub(.5),fi.z.sub(.5).mul(.3),wr.y.sub(.5)).mul(.6)).add(vec3(fi.x.sub(.5),0,fi.y.sub(.5)).mul(.7))),V,lit,skyOpen(P,.84).mul(ao),L.xz.add(L.y),dist,sm(.085,0,cak).mul(.32)),dust));
     if(rv)If(u.headC.x.greaterThan(.5),()=>{col.addAssign(c.mul(headlight(P,N,.1)).mul(.5))});
     return finish(fogged(col,P))})();
   M.colorNode=cn;M.outputNode=vec4(cn,0);return M};
 
-const paint=mkPaint(0,1),body=mkPaint(0,0,TEAM[ID]),limbM=mkPaint(1,0,TEAM[ID]);
+/* Snow lying on the machine. The sled's upper side is measured once from above; a sheet of snow follows it with a thickness of its own:
+   deep on the tail and the boards, thin on the hood, none where slopes are steep or the rider rubs it off. Loaded by falling snow. */
+const capG=(()=>{const g=chassisG,P=g.attributes.position.array,I=g.index.array,nx=TOUCH?33:49,nz=TOUCH?91:137,x0=-.44,z0=-1.40,dx=.88/(nx-1),dz=2.62/(nz-1),n=nx*nz,top=new Float32Array(n).fill(-1);
+  for(let t=0;t<I.length;t+=3){const a=I[t]*3,b=I[t+1]*3,c=I[t+2]*3,ax=(P[a]-x0)/dx,az=(P[a+2]-z0)/dz,bx=(P[b]-x0)/dx,bz=(P[b+2]-z0)/dz,cx=(P[c]-x0)/dx,cz=(P[c+2]-z0)/dz,d=(bx-ax)*(cz-az)-(cx-ax)*(bz-az);if(Math.abs(d)<1e-7)continue;
+    for(let j=Math.max(0,Math.ceil(Math.min(az,bz,cz)));j<=Math.min(nz-1,Math.max(az,bz,cz));j++)for(let i=Math.max(0,Math.ceil(Math.min(ax,bx,cx)));i<=Math.min(nx-1,Math.max(ax,bx,cx));i++){const v=((i-ax)*(cz-az)-(cx-ax)*(j-az))/d,w=((bx-ax)*(j-az)-(i-ax)*(bz-az))/d;if(v<-.01||w<-.01||v+w>1.01)continue;const y=P[a+1]+(P[b+1]-P[a+1])*v+(P[c+1]-P[a+1])*w,k=j*nx+i;if(y>top[k])top[k]=y}}
+  const ok=top.map(v=>v>.24?1:0);
+  for(let q=0;q<2;q++){const s=top.slice();for(let j=1;j<nz-1;j++)for(let i=1;i<nx-1;i++){const k=j*nx+i;if(ok[k])continue;let m=0,c=0;for(const o of[-1,1,-nx,nx])if(s[k+o]>.24){m+=s[k+o];c++}if(c)top[k]=m/c-.004}} // snow bridges small gaps such as the rungs
+  const cap=new Float32Array(n),low=new Float32Array(n);for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const k=j*nx+i,x=x0+i*dx,z=z0+j*dz,ax=Math.abs(x);if(top[k]<.24)continue;let s=0,edge=i<1||j<1||i>nx-2||j>nz-2;if(!edge)for(const o of[-1,1,-nx,nx])s=Math.max(s,top[k+o]<.24?.6:Math.abs(top[k+o]-top[k])/(Math.abs(o)===1?dx:dz));
+      const nn=pn(x*9+20,z*7+20,64,64,911)*.55+pn(x*24+40,z*21+40,64,64,913)*.30;let c=edge?0:(1-ssN(.55,1.35,s))*clampN(.72+nn,.1,1.25);
+      if(ax<.19&&z>-1.06&&z<.02&&top[k]>.66)c*=lerp(.62,.08,ssN(-1.06,-.72,z));if(ax>.23&&z>-.45&&z<.06)c*=.40;if(ax<.13&&z>=.02&&z<.42)c*=.25;if(z>.4)c*=.72;cap[k]=c;low[k]=c*(z<-.60&&ax<.22?.60:ax>.22&&z<.1?.55:z>.95?.22:.10)}
+  for(let q=0;q<2;q++)for(const a of[cap,low]){const s=a.slice();for(let j=1;j<nz-1;j++)for(let i=1;i<nx-1;i++){const k=j*nx+i;a[k]=Math.min(s[k]*1.15,(s[k]*2+s[k-1]+s[k+1]+s[k-nx]+s[k+nx])/6)}}
+  const pos=[],A=[],G=[],K=[],map=new Int32Array(n).fill(-1),ix=[],gr=(a,k,o,d)=>(a[k+o]-a[k-o])/(2*d);
+  for(let j=1;j<nz-1;j++)for(let i=1;i<nx-1;i++){const k=j*nx+i;if(top[k]<.24)continue;const bad=[-1,1,-nx,nx].some(o=>top[k+o]<.24);map[k]=pos.length/3;pos.push(x0+i*dx,top[k],z0+j*dz);A.push(cap[k],low[k]);G.push(bad?0:clampN(gr(top,k,1,dx),-1.5,1.5),bad?0:clampN(gr(top,k,nx,dz),-1.5,1.5));K.push(gr(cap,k,1,dx),gr(cap,k,nx,dz),gr(low,k,1,dx),gr(low,k,nx,dz))}
+  for(let j=1;j<nz-2;j++)for(let i=1;i<nx-2;i++){const k=j*nx+i,a=map[k],b=map[k+1],c=map[k+nx],d=map[k+nx+1];if(a<0||b<0||c<0||d<0||Math.max(cap[k],cap[k+1],cap[k+nx],cap[k+nx+1])<.02)continue;ix.push(a,c,b,b,c,d)}
+  const o=new THREE.BufferGeometry(),f=(k,a,w)=>o.setAttribute(k,new THREE.Float32BufferAttribute(a,w));f('position',pos,3);f('cap',A,2);f('gT',G,2);f('gK',K,4);o.setIndex(ix);return o})();
+const mkCap=rv=>{const CK=rv?u.rCake:u.cake,M=new THREE.MeshBasicNodeMaterial({side:THREE.DoubleSide}),p=attribute('position','vec3'),a=attribute('cap','vec2'),g=attribute('gT','vec2'),k=attribute('gK','vec4');
+  const th=a.x.mul(CK).mul(.105).add(a.y.mul(.050)).sub(.0135),L=varying(p),T=varying(th),NL=varying(vec3(g.x.add(k.x.mul(CK).mul(.105)).add(k.z.mul(.050)).negate(),1,g.y.add(k.y.mul(CK).mul(.105)).add(k.w.mul(.050)).negate()));
+  M.positionNode=vec3(p.x,p.y.add(max(th,-.02)),p.z);
+  const cn=Fn(()=>{const P=positionWorld,V=normalize(u.cam.sub(P)),d=length(u.cam.sub(P)),n=noiTex.sample(L.xz.mul(2.3)),n2=noiTex.sample(L.xz.mul(8.7)),h=T.add(n.z.sub(.5).mul(.010)).add(n2.z.sub(.5).mul(.007));TSL.Discard(h.lessThan(.0008));
+    const e=smoothstep(.010,.0,h),b=vec2(n.x.sub(.5),n.y.sub(.5)).mul(.42).add(vec2(n2.x.sub(.5),n2.y.sub(.5)).mul(.55)),N=normalize(TSL.modelWorldMatrix.mul(vec4(normalize(NL).add(vec3(b.x,0,b.y)),0)).xyz);
+    const lit=shadowFar(P,.6,true,max(P.y.sub(u.gndY),0)).mul(shadowNear(P,.03,false));return finish(fogged(snowSkin(P,N,V,lit,skyOpen(P,.84),L.xz,d,e.mul(.30)),P))})();
+  M.colorNode=cn;M.outputNode=vec4(cn,0);return M};
+const capM=mkCap(),paint=mkPaint(0,1),body=mkPaint(0,0,TEAM[ID]),limbM=mkPaint(1,0,TEAM[ID]);
 const maskMat=new THREE.MeshBasicNodeMaterial({side:THREE.DoubleSide});maskMat.colorNode=vec3(1,dot(positionWorld.sub(u.nC),u.sun),0);
 const maskFar=new THREE.MeshBasicNodeMaterial({side:THREE.DoubleSide}),propMeshes=[];maskFar.colorNode=vec3(1,dot(positionWorld.sub(u.mC),u.sun),0);
 const maskLamp=new THREE.MeshBasicNodeMaterial({side:THREE.DoubleSide});maskLamp.colorNode=vec3(1,length(positionWorld.sub(u.headP)),0);
 const sled=new THREE.Group();scene.add(sled);const sledMeshes=[];
 const sm=(g,p=sled,m=body)=>{const x=new THREE.Mesh(g,m);x.frustumCulled=false;x.renderOrder=1;x.layers.enable(2);x.userData.mat=m;p.add(x);if(m===body||m===limbM)sledMeshes.push(x);return x};
-sm(chassis.geo());const barG=new THREE.Group();barG.position.set(0,.9,.2);sled.add(barG);{const g=bars.geo();g.translate(0,-.9,-.2);sm(g,barG,limbM)}
-sm(beltG);const skid=new THREE.Group();sled.add(skid);sm(skidP.geo(),skid);
+sm(chassisG);const barG=new THREE.Group();barG.position.set(0,.9,.2);sled.add(barG);{const g=bars.geo();g.translate(0,-.9,-.2);sm(g,barG,limbM)}
+sm(capG,sled,capM).layers.set(0);sm(beltG);const skid=new THREE.Group();sled.add(skid);sm(skidP.geo(),skid);
 const boneRoot=new THREE.Group();sled.add(boneRoot);for(const b of boneObj)boneRoot.add(b);
 const riderM=mkRider(TEAM[ID]),riderRaw=HOST?HOST.riderRaw:riderGeometry(),riderG=joinPieces(riderRaw,true),head=new THREE.Group();sled.add(head);
 const skinned=(g,m,bones)=>{const x=new THREE.SkinnedMesh(g,m);x.bind(new THREE.Skeleton(bones,boneInv.map(q=>q.clone())),new THREE.Matrix4());x.frustumCulled=false;x.renderOrder=1;x.layers.enable(2);x.userData.mat=m;return x};
@@ -1185,7 +1278,7 @@ const rodSets=[rodG,shkG].map(g=>{const L=rods.filter(q=>q.geo===g),m=new THREE.
 const NL=Math.round(LOOP.L/.15),lugG=new Parts();for(const[x,o]of[[0,0],[.125,0],[-.125,0]])lugG.add(box(.12,.042,.018),RUB,.85,0,M4(x,-.018,o*.03));
 const lugs=new THREE.InstancedMesh(lugG.geo(),body,NL);lugs.frustumCulled=false;lugs.renderOrder=1;lugs.instanceMatrix.setUsage(THREE.DynamicDrawUsage);lugs.userData.mat=body;sled.add(lugs);sledMeshes.push(lugs);
 { // tinted windshield
-  const P=[],I=[],A=16,B=7;for(let j=0;j<=B;j++)for(let i=0;i<=A;i++){const a=(i/A*2-1),v=j/B,w=.27-.05*v*v;P.push(a*w,.925+v*.30-(a*a)*(.05+.05*v)*(1+v*.4),.50-v*.29-a*a*(.17+.02*v))}
+  const P=[],I=[],A=16,B=7;for(let j=0;j<=B;j++)for(let i=0;i<=A;i++){const a=(i/A*2-1),v=j/B,w=.165+.02*v-.05*v*v;P.push(a*w,1.000+v*.155-a*a*(.045+.03*v),.385-v*.155-a*a*(.075+.03*v))}
   for(let j=0;j<B;j++)for(let i=0;i<A;i++){const a=j*(A+1)+i,c=a+A+1;I.push(a,a+1,c,a+1,c+1,c)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();
   const m=new THREE.MeshBasicNodeMaterial({side:THREE.DoubleSide,transparent:true,depthWrite:false});
@@ -1318,16 +1411,17 @@ const sprayStep=Fn(()=>{
     return finish(tailGlow(P,null)).add(finish(fogged(u.amb.mul(t.mul(.5).add(.98)).add(u.sunC.mul(lv).mul(f.mul(.9).add(.36).add(t.mul(.22)))).add(headlight(P,null).mul(headShadow(P,.25,false,false)).mul(.7)),P)))})();
   add(g,m,{renderOrder:9,count:SPN}) }
 const cloud=(q,seed,age)=>{const a=seed.mul(6.283).add(seed.sub(.5).mul(age).mul(1.6)),c=q.sub(.5),k=vec2(c.x.mul(cos(a)).sub(c.y.mul(sin(a))),c.x.mul(sin(a)).add(c.y.mul(cos(a)))),n1=noiTex.sample(k.mul(.30).add(seed.mul(7.7)).add(vec2(u.t.mul(.018),age.mul(.05)))).z,n2=noiTex.sample(k.mul(.74).add(seed.mul(3.1)).sub(vec2(age.mul(.08),u.t.mul(.031)))).z,
-  l=length(c).mul(2);return smoothstep(1,.12,l.add(n1.sub(.5).mul(.95)).add(n2.sub(.5).mul(.55))).mul(smoothstep(1,.62,l))};
+  l=length(vec2(k.x.mul(1.05),k.y.mul(1.9)).add(n1.sub(.5).mul(.5))).mul(2); // a flat, bent shape, eaten away by fine noise as it ages
+  return smoothstep(age.mul(.30).add(.30),.86,n1.mul(.55).add(n2.mul(.70)).mul(sat(l.oneMinus()).pow(.55)).mul(1.25))};
 const softGround=(c,h)=>{const g=varying(terH0(c.xz));return smoothstep(0,h,positionWorld.y.sub(g).add(.04))}; // ground height once per puff, not per pixel
 let plumeG,plumeN;
 { // snow sliding off trees: position is a closed-form function of time, so nothing is simulated
   const EN=TOUCH?34:80,CN=SHN*EN,g=new THREE.InstancedBufferGeometry(),q=new THREE.PlaneGeometry(1,1);g.setAttribute('position',q.attributes.position);g.setAttribute('uv',q.attributes.uv);g.setIndex(q.index);
   const r=new Float32Array(CN*4),w=new Float32Array(CN);for(let i=0;i<r.length;i++)r[i]=rand();for(let i=0;i<CN;i++)w[i]=i%SHN;g.setAttribute('iR',new THREE.InstancedBufferAttribute(r,4));g.setAttribute('iW',new THREE.InstancedBufferAttribute(w,1));g.instanceCount=CN;
   const m=new THREE.MeshBasicNodeMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide}),R=attribute('iR','vec4'),Q=attribute('position','vec3'),ix=TSL.int(attribute('iW','float').add(.1)),A=TSL.uniformArray(shA).element(ix),E=TSL.uniformArray(shB).element(ix);
-  const puff=step(.52,R.w),h=R.x.mul(.80).add(.12),a=R.y.mul(6.283).add(E.w.mul(9)),rad=h.oneMinus().mul(E.z).mul(A.w).mul(R.z.mul(.6).add(.45)),age=u.t.sub(E.x).sub(R.z.mul(.35).add(h.oneMinus().mul(.45))),T=mix(float(1.5),float(3.4),puff),k=age.div(T),live=step(0,age).mul(step(k,1)).mul(step(R.w.mul(.9),E.y.mul(1.6)));
+  const puff=step(.70,R.w),h=R.x.mul(.80).add(.12),a=R.y.mul(6.283).add(E.w.mul(9)),rad=h.oneMinus().mul(E.z).mul(A.w).mul(R.z.mul(.6).add(.45)),age=u.t.sub(E.x).sub(R.z.mul(.35).add(h.oneMinus().mul(.45))),T=mix(float(1.5),float(3.4),puff),k=age.div(T),live=step(0,age).mul(step(k,1)).mul(step(R.w.mul(.9),E.y.mul(1.6)));
   const vt=mix(float(7.5),float(1.7),puff),fall=vt.mul(age.sub(float(1).sub(exp(age.mul(-9.8).div(vt))).mul(vt).div(9.8))),W=vec3(u.wM.x,0,u.wM.y).mul(mix(age.mul(age).mul(.16),age.mul(.62),puff)); // terminal velocity reached through drag
-  const P=A.xyz.add(vec3(cos(a).mul(rad),h.mul(A.w).sub(fall),sin(a).mul(rad))).add(W),gy=terH0(P.xz),up=P.y.sub(gy),sz=mix(R.y.mul(.05).add(.03),age.mul(.85).add(.45).mul(R.x.mul(.6).add(.7)),puff);
+  const P=A.xyz.add(vec3(cos(a).mul(rad),h.mul(A.w).sub(fall),sin(a).mul(rad))).add(W),gy=terH0(P.xz),up=P.y.sub(gy),sz=mix(R.y.mul(.05).add(.03),age.mul(.62).add(.40).mul(R.x.mul(.6).add(.7)),puff);
   m.positionNode=mix(vec3(0,-99,0),vec3(P.x,max(P.y,gy.add(.04)),P.z).add(u.camR.mul(Q.x).add(u.camU.mul(Q.y)).mul(sz)),live);
   const lv=sunAt(P),v=varying(vec4(k,puff,R.z,smoothstep(-1.2,.2,up).mul(smoothstep(1.2,4,length(u.cam.sub(P)))))),uvv=uv();
   m.opacityNode=mix(smoothstep(1,.5,length(uvv.sub(.5)).mul(2)).mul(.95),cloud(uvv,v.z,v.x).mul(pow(max(v.x.oneMinus(),0),1.2)).mul(smoothstep(0,.08,v.x)).mul(.55),v.y).mul(v.w);
@@ -1355,21 +1449,25 @@ const AN=21;let arrows;
    the surface, lifts off at the edge, swirls in the lee and settles. */
 const RPN=Math.round(1100*PX),rP=instancedArray(RPN,'vec4'),rV=instancedArray(RPN,'vec4');let ridgeMesh;ridgeA=ridge.map(()=>new THREE.Vector4(0,-99,0,0));
 const rInit=Fn(()=>{const i=float(instanceIndex);rP.element(instanceIndex).assign(vec4(0,-99,0,hash(i.mul(3)).add(.0)));rV.element(instanceIndex).assign(vec4(0))})().compute(RPN);
-const rStep=Fn(()=>{const U=TSL.uniformArray(ridgeA),p=rP.element(instanceIndex).toVar(),v=rV.element(instanceIndex).toVar(),i=float(instanceIndex),puff=step(.55,fract(i.mul(.61803))),h=k=>hash(i.mul(7).add(k).add(u.spS.mul(5)));
-  p.w.addAssign(u.dt.div(fract(i.mul(.7548)).mul(1.9).add(1.9)));
-  If(p.w.greaterThanEqual(1),()=>{const E=U.element(TSL.int(i.mod(RN).add(.1))),W=windAt(E.xz),d=W.div(max(length(W),.1)),l=h(1).sub(.5).mul(9),b=h(2).mul(-5),x=vec2(E.x.add(d.y.negate().mul(l)).add(d.x.mul(b)),E.z.add(d.x.mul(l)).add(d.y.mul(b)));
-    p.assign(vec4(x.x,terH0(x).add(h(3).mul(.12)).add(.03),x.y,0));v.assign(vec4(W.x.mul(.45),h(4).mul(.5),W.y.mul(.45),step(h(5).mul(.8),E.w).mul(E.w)))})
+const rStep=Fn(()=>{const U=TSL.uniformArray(ridgeA),p=rP.element(instanceIndex).toVar(),v=rV.element(instanceIndex).toVar(),i=float(instanceIndex),fr=fract(i.mul(.61803)),puff=step(.80,fr),ambi=step(.22,fr).mul(step(fr,.90)),h=k=>hash(i.mul(7).add(k).add(u.spS.mul(5)));
+  p.w.addAssign(u.dt.div(fract(i.mul(.7548)).mul(1.9).add(1.9).mul(mix(float(1),float(.62),ambi))));
+  If(p.w.greaterThanEqual(1),()=>{const E=U.element(TSL.int(i.mod(RN).add(.1))),W=windAt(E.xz),d=W.div(max(length(W),.1)),l=h(1).sub(.5).mul(9),b=h(2).mul(-5),x0=vec2(E.x.add(d.y.negate().mul(l)).add(d.x.mul(b)),E.z.add(d.x.mul(l)).add(d.y.mul(b)));
+    // most grains hop over the open snow around the camera, wherever the local wind is strong enough; the rest leaves the crests
+    const vf=cross(u.camU,u.camR),an=h(1).mul(6.2832),ra=TSL.sqrt(h(2)).mul(21).add(1.5),x=mix(x0,u.cam.xz.add(vf.xz.mul(12)).add(vec2(sin(an),cos(an)).mul(ra)).sub(u.wM.xz.mul(.5)),ambi),Wx=windAt(x),wx=length(Wx),st=mix(step(h(5).mul(.8),E.w).mul(E.w),smoothstep(4.8,11,wx).mul(step(h(5),smoothstep(4.4,13,wx))),ambi);
+    p.assign(vec4(x.x,terH0(x).add(h(3).mul(h(3)).mul(.16)).add(.03),x.y,0));v.assign(vec4(Wx.x.mul(.45),h(4).mul(.5),Wx.y.mul(.45),st))})
   .Else(()=>{const gy=terH0(p.xz),up=p.y.sub(gy),W=windAt(p.xz),sp=length(W);
     // wind is slower close to the snow; eddies come from a moving noise field, so neighbours swirl together
     const prof=smoothstep(-.3,1.6,up).mul(.55).add(.45),n=noiTex.sample(p.xz.sub(u.flow.xz.mul(.55)).mul(.045).add(p.y.mul(.031))).level(0),m=noiTex.sample(p.xz.sub(u.flow.xz.mul(.7)).mul(.13).add(p.y.mul(.09))).level(0),e=vec3(n.y.sub(.5).add(m.y.sub(.5).mul(.6)),n.z.sub(.47).mul(.75).add(m.x.sub(.5).mul(.35)),n.x.sub(.5).negate().sub(m.x.sub(.5).mul(.6))).mul(sp.mul(.55));
-    const goal=vec3(W.x.mul(prof),mix(float(-1.3),float(-.32),puff),W.y.mul(prof)).add(e);v.xyz.assign(mix(v.xyz,goal,float(1).sub(exp(u.dt.mul(mix(float(3.2),float(2.2),puff)).negate()))));p.xyz.addAssign(v.xyz.mul(u.dt));
+    const goal=vec3(W.x.mul(prof),mix(mix(float(-1.3),float(-2.0),ambi),float(-.55),puff),W.y.mul(prof)).add(e.mul(ambi.mul(-.45).add(1)));v.xyz.assign(mix(v.xyz,goal,float(1).sub(exp(u.dt.mul(mix(float(3.2),float(2.2),puff)).negate()))));p.xyz.addAssign(v.xyz.mul(u.dt));
     const g2=terH0(p.xz);If(p.y.lessThan(g2.add(.03)),()=>{p.y.assign(g2.add(.03));v.y.assign(h(6).mul(sp).mul(.11).add(.08))})});
   rP.element(instanceIndex).assign(p);rV.element(instanceIndex).assign(v)})().compute(RPN);
-{ const m=new THREE.MeshBasicNodeMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide}),p=rP.toAttribute(),v=rV.toAttribute(),Q=attribute('position','vec3'),i=float(instanceIndex),puff=step(.55,fract(i.mul(.61803))),sd=fract(i.mul(.4142)),age=p.w;
-  const V=normalize(u.cam.sub(p.xyz)),rv=v.xyz.sub(u.camV),pv=rv.sub(V.mul(dot(rv,V))),pl=length(pv),ax=pv.div(max(pl,.01)),si=cross(V,ax),sz=sd.mul(.014).add(.012);
-  const live=step(.02,v.w).mul(step(1.25,length(u.cam.sub(p.xyz)))),P=mix(p.xyz.add(ax.mul(Q.x.mul(sz.add(pl.mul(.010))))).add(si.mul(Q.y.mul(sz))),p.xyz.add(vec3(0,age.mul(.25),0)).add(u.camR.mul(Q.x).add(u.camU.mul(Q.y)).mul(age.mul(2.1).add(.45).mul(sd.mul(.6).add(.7)))),puff);
-  m.positionNode=mix(p.xyz,P,live);const lv=sunAt(p.xyz),t=varying(vec4(age,sd,v.w.mul(smoothstep(0,.12,age)).mul(smoothstep(1,.45,age)),puff)),nr=varying(smoothstep(1.2,5,length(u.cam.sub(p.xyz)))),q=uv();
-  m.opacityNode=mix(smoothstep(1,.3,length(q.sub(.5)).mul(2)).mul(.8),cloud(q,t.y,t.x).mul(.34).mul(nr).mul(softGround(p.xyz,.45)),t.w).mul(t.z);
+{ const m=new THREE.MeshBasicNodeMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide}),p=rP.toAttribute(),v=rV.toAttribute(),Q=attribute('position','vec3'),i=float(instanceIndex),puff=step(.80,fract(i.mul(.61803))),sd=fract(i.mul(.4142)),age=p.w;
+  // grains are short streaks along their motion as seen; one in five is a streamer, a long thin wisp stretched along the wind and torn by noise
+  const V=normalize(u.cam.sub(p.xyz)),rv=mix(v.xyz.sub(u.camV),v.xyz,puff),pv=rv.sub(V.mul(dot(rv,V))),pl=length(pv),ax=pv.div(max(pl,.01)),si=cross(V,ax),sz=sd.mul(.012).add(.010);
+  const live=step(.02,v.w).mul(step(1.25,length(u.cam.sub(p.xyz)))),ln=mix(sz.add(pl.mul(.010)),pl.mul(.17).add(.5).mul(sd.mul(.7).add(.65)),puff),wi=mix(sz,age.mul(.34).add(.11).mul(sd.mul(.6).add(.7)),puff);
+  m.positionNode=mix(p.xyz,p.xyz.add(vec3(0,age.mul(.10).mul(puff),0)).add(ax.mul(Q.x.mul(ln))).add(si.mul(Q.y.mul(wi))),live);const lv=sunAt(p.xyz),t=varying(vec4(age,sd,v.w.mul(smoothstep(0,.12,age)).mul(smoothstep(1,.45,age)),puff)),nr=varying(smoothstep(1.2,4,length(u.cam.sub(p.xyz)))),q=uv();
+  const nw=noiTex.sample(vec2(q.x.mul(.55).add(t.y.mul(7.3)).sub(t.x.mul(.5)),q.y.mul(.16).add(t.y.mul(3.1)).add(sin(q.x.mul(4).add(t.y.mul(20))).mul(.03)))),tp=sin(q.x.mul(Math.PI)).mul(float(1).sub(pow(q.y.mul(2).sub(1),2)));
+  m.opacityNode=mix(smoothstep(1,.3,length(q.sub(.5)).mul(2)).mul(.8),smoothstep(.34,.80,nw.z.mul(.7).add(nw.w.mul(.35)).mul(TSL.sqrt(max(tp,0)))).mul(.42).mul(nr).mul(softGround(p.xyz,.12)),t.w).mul(t.z);
   m.colorNode=Fn(()=>{const X=positionWorld,f=pow(max(dot(normalize(X.sub(u.cam)),u.sun),0),5);return finish(fogged(u.amb.mul(q.y.oneMinus().mul(-.25).add(1.22)).add(u.sunC.mul(lv).mul(f.mul(.9).add(q.y.mul(.16)).add(.32))).add(headlight(X,null).mul(.6)),X))})();
   ridgeMesh=add(new THREE.PlaneGeometry(1,1),m,{renderOrder:9,count:RPN}) }
 /* ------------------------------------------------------------------ */
@@ -1417,7 +1515,7 @@ const blStep=Fn(()=>{const p=bP.element(instanceIndex).toVar(),v=bV.element(inst
 { const m=new THREE.MeshBasicNodeMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide}),p=bP.toAttribute(),v=bV.toAttribute(),Q=attribute('position','vec3'),powder=step(.2,v.w),age=max(p.w,0),alive=step(p.w,.999);
   const s=mix(v.w.mul(2),v.w.mul(age.mul(9).add(1.6)),powder).mul(alive);m.positionNode=p.xyz.add(u.camR.mul(Q.x).add(u.camU.mul(Q.y)).mul(s));
   const lv=sunAt(p.xyz),d3=varying(vec4(age,powder,fract(v.w.mul(971)),smoothstep(.5,2.4,length(u.cam.sub(p.xyz))))),q=uv(),r=length(q.sub(.5)).mul(2),nn=noiTex.sample(q.mul(.34).add(d3.z.mul(7.3)));
-  m.opacityNode=mix(smoothstep(1,.72,r.add(nn.z.sub(.5).mul(.7))).mul(smoothstep(1,.75,d3.x)),smoothstep(1,.05,r.add(nn.z.sub(.5).mul(.9))).mul(.60).mul(pow(max(d3.x.oneMinus(),0),1.4)).mul(d3.w),d3.y);
+  m.opacityNode=mix(smoothstep(1,.72,r.add(nn.z.sub(.5).mul(.7))).mul(smoothstep(1,.75,d3.x)),cloud(q,d3.z,d3.x).mul(1.1).mul(pow(max(d3.x.oneMinus(),0),1.4)).mul(d3.w),d3.y);
   m.colorNode=Fn(()=>{const P=positionWorld,V=normalize(u.cam.sub(P)),f=pow(max(dot(V.negate(),u.sun),0),5),n2=q.sub(.5).mul(2),N=normalize(u.camR.mul(n2.x).add(u.camU.mul(n2.y)).add(V.mul(TSL.sqrt(max(float(1).sub(dot(n2,n2)),.05))))),nl=dot(N,u.sun);
     const c=u.amb.mul(N.y.mul(.3).add(.95)).add(u.sunC.mul(lv).mul(mix(sat(nl.add(.2).div(1.2)).mul(.62),sat(nl.mul(.35).add(.5)).mul(.55).add(f.mul(.8)),d3.y))).add(headlight(P,null).mul(headShadow(P,.25,false,false)).mul(.7)),fv=P.sub(vec3(u.bl.x,u.blP.z,u.bl.y));
     return finish(fogged(c.add(vec3(1,.62,.32).mul(u.fl).div(dot(fv,fv).mul(1.2).add(.8))),P))})();
@@ -1429,7 +1527,7 @@ const FLN=Math.round(6500*PX),FB=[24,13,24];let flakes;
   const m=new THREE.MeshBasicNodeMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide}),R=attribute('iR','vec4'),B=vec3(...FB),Q=attribute('position','vec3');
   const wob=vec3(sin(u.t.mul(R.w.mul(1.5).add(.8)).add(R.x.mul(40))),sin(u.t.mul(1.7).add(R.z.mul(30))).mul(.4),cos(u.t.mul(R.y.add(.7)).add(R.z.mul(50)))).mul(.22);
   const w=R.xyz.mul(B).add(u.flow.mul(R.w.mul(.5).add(.75))).add(wob),c0=u.cam.sub(cross(u.camR,u.camU).mul(7)),P0=c0.add(fract(w.sub(c0).div(B).add(.5)).sub(.5).mul(B)).toVar();
-  const low=step(.70,fract(R.w.mul(13.7))),gust=u.wS.mul(drf(P0.xz).w),bq=P0.sub(vec3(u.bl.x,u.blP.z,u.bl.y)),bd=length(bq),shove=bq.div(max(bd,.4)).mul(u.blA).mul(float(1).sub(exp(u.bl.z.mul(-5)))).mul(exp(u.bl.z.mul(-.7)).mul(4.2)).mul(exp(bd.div(-6))),P=vec3(P0.x,mix(P0.y,terH0(P0.xz).add(R.y.mul(R.y).mul(.55)).add(.02),low),P0.z).add(shove);
+  const low=step(.94,fract(R.w.mul(13.7))),gust=u.wS.mul(drf(P0.xz).w),bq=P0.sub(vec3(u.bl.x,u.blP.z,u.bl.y)),bd=length(bq),shove=bq.div(max(bd,.4)).mul(u.blA).mul(float(1).sub(exp(u.bl.z.mul(-5)))).mul(exp(u.bl.z.mul(-.7)).mul(4.2)).mul(exp(bd.div(-6))),P=vec3(P0.x,mix(P0.y,terH0(P0.xz).add(R.y.mul(R.y).mul(.55)).add(.02),low),P0.z).add(shove);
   const V=u.cam.sub(P),d=length(V),Vn=V.div(d),rv=u.fallV.mul(vec3(1,low.oneMinus(),1)).sub(u.camV),pv=rv.sub(Vn.mul(dot(rv,Vn))),pl=length(pv),ax=pv.div(max(pl,1e-3)),si=cross(Vn,ax);
   const sz=R.w.mul(.017).add(.014).mul(u.flk).mul(RFM?step(sTex.sample(P0.xz.div(TP)).level(0).z,.22):1),ln=sz.add(pl.mul(.011));
   m.positionNode=P.add(si.mul(Q.x.mul(sz).mul(low.mul(-.45).add(1)))).add(ax.mul(Q.y.mul(ln)));
@@ -1485,6 +1583,7 @@ const quadG=quadOf(()=>{const q=uv(),asp=u.lens.x.div(u.lens.y),j=whiTex.sample(
     If(u.sunS.z.greaterThan(.01),()=>{const seen=smoothstep(.12,1.6,lum3(bT[1].sample(clamp(u.sunS.xy,.004,.996)).level(0).rgb)).mul(u.sunS.z).mul(u.flare),ax=vec2(.5).sub(u.sunS.xy);
       for(const[k,s,c,ring]of[[.45,.030,[.9,.5,.2],0],[.78,.055,[.25,.55,.9],1],[1.25,.024,[.3,.9,.5],0],[1.55,.085,[.7,.35,.9],1],[1.95,.045,[.9,.6,.25],0],[2.35,.13,[.25,.5,.9],1]]){const d=q.sub(u.sunS.xy.add(ax.mul(k))).mul(vec2(asp,1)),r=max(length(d),max(abs(d.x),abs(d.x).mul(.5).add(abs(d.y).mul(.866))).mul(1.06)).div(s),disc=smoothstep(1,.86,r);
         o.addAssign(vec3(...c).mul(ring?disc.mul(smoothstep(.55,1,r).mul(.8).add(.2)):disc).mul(.10).mul(seen))}})});
+  if(TOUCH){o.addAssign(bT[0].sample(q).level(0).rgb.mul(.115));for(let i=1;i<4;i++){const s=four(bT[i],q,bPx[i],.8);o.addAssign(s[0].add(s[1]).add(s[2]).add(s[3]).mul(.115*.25*[1,.95,.8075,.6056][i]))}} // phones: the whole glow pyramid is added here instead of in four more passes
   return vec4(o,1)});
 const quadV=quadOf(()=>{const q=uv(),n=vec2(q.x.mul(2).sub(1),float(1).sub(q.y.mul(2))),f=cross(u.camU,u.camR),ray=f.add(u.camR.mul(n.x.mul(u.lens.x))).add(u.camU.mul(n.y.mul(u.lens.y)));
   const t=min(select(ray.y.lessThan(-.004),u.cam.y.sub(u.gndY).div(ray.y.negate()),float(500)),500),h=u.pvp.mul(vec4(u.cam.add(ray.mul(max(t,.5))),1)),p=vec2(h.x.div(h.w).mul(.5).add(.5),float(.5).sub(h.y.div(h.w).mul(.5)));
@@ -1494,13 +1593,13 @@ const quadV=quadOf(()=>{const q=uv(),n=vec2(q.x.mul(2).sub(1),float(1).sub(q.y.m
   .Else(()=>{const sq=x=>x.div(x.add(1)),T=(x,y)=>sq(vTex.sample(q.add(u.px.mul(vec2(x,y)))).level(0).rgb),m=sq(c.rgb),a=T(1,0),b=T(-1,0),d=T(0,1),e=T(0,-1),lo=min(min(a,b),min(d,e)),hi=max(max(a,b),max(d,e));
     const y=clamp(m.add(m.mul(4).sub(a).sub(b).sub(d).sub(e).mul(u.shrp)),min(lo,m).sub(.02),max(hi,m).add(.02));o.assign(max(y,0).div(max(float(1).sub(y),.012)))});
   const w=q.sub(.5),x=o.mul(u.expo).mul(float(1).sub(dot(w,w).mul(.5))).toVar();
-  If(u.glowK.greaterThan(0),()=>{const g=four(gTex,q,u.px,1.6),b=four(bT[0],q,bPx[0],.5);x.addAssign(b[0].add(b[1]).add(b[2]).add(b[3]).mul(.25*.115)).addAssign(g[0].add(g[1]).add(g[2]).add(g[3]).mul(.25))});
+  If(u.glowK.greaterThan(0),()=>{const g=four(gTex,q,u.px,1.6);if(!TOUCH){const b=four(bT[0],q,bPx[0],.5);x.addAssign(b[0].add(b[1]).add(b[2]).add(b[3]).mul(.25*.115))}x.addAssign(g[0].add(g[1]).add(g[2]).add(g[3]).mul(.25))});
   x.addAssign(max(lum3(x).sub(5),0).mul(.05)); // very bright colour turns white in the core, like film
   const s=pow(float(1).sub(exp(x.negate())),vec3(1/2.2)),k=mix(s,s.mul(s).mul(s.mul(-2).add(3)),.28);
   return vec4(k.add(rnd.div(200)),1)});
 function drawPost(){drawGlow();drawFinal()}
 function drawGlow(){
-  if(cfg.glow){renderer.setRenderTarget(rtB[0]);quadB0.render(renderer);quadDn.forEach((m,i)=>{renderer.setRenderTarget(rtB[i+1]);m.render(renderer)});renderer.setRenderTarget(rtG);quadG.render(renderer);
+  if(cfg.glow){renderer.setRenderTarget(rtB[0]);quadB0.render(renderer);quadDn.forEach((m,i)=>{renderer.setRenderTarget(rtB[i+1]);m.render(renderer)});renderer.setRenderTarget(rtG);quadG.render(renderer);if(TOUCH)return;
     renderer.autoClear=false;quadUp.forEach((m,i)=>{renderer.setRenderTarget(rtB[2-i]);m.render(renderer)});renderer.autoClear=true}}
 function drawFinal(){renderer.setRenderTarget(null);quadV.render(renderer)}
 function sizeTargets(){const w=Math.max(64,Math.round(dbs.x*rs)),h=Math.max(64,Math.round(dbs.y*rs));if(rtV.width===w&&rtV.height===h)return;rtV.setSize(w,h);rtG.setSize(w>>2,h>>2);rtB.forEach((t,i)=>{const a=Math.max(2,w>>(i+2)),b=Math.max(2,h>>(i+2));t.setSize(a,b);bPx[i].value.set(1/a,1/b)});u.px.value.set(1/w,1/h);u.shrp.value=.09+.16*(1-rs)}
@@ -1802,7 +1901,7 @@ function pose(dt){
   u.eT.value.set(vb.x,terrainH(vb.x,vb.z)+.02,vb.z);u.eL.value.set(tips[0][2],terrainH(tips[0][2],tips[0][3]),tips[0][3]);u.eR.value.set(tips[1][2],terrainH(tips[1][2],tips[1][3]),tips[1][3]);
   const av=Math.abs(S.v),turn=Math.abs(S.yr)*av,a=(S.slip*900+S.hit*1200)*S.ground,s=(ssN(2,16,av)*560+turn*36)*S.ground;S.em=(S.em||0)+(a+s)*dt*T3.parts;const n=Math.min(Math.floor(S.em),420);S.em-=n;
   u.spH.value=(u.spH.value+u.spN.value)%SPN;u.spN.value=nOwn=n;u.eR0.value=a/(a+s+1e-3);u.eTurn.value=clampN(-S.yr*1.4,-1,1);
-  packC();loc(0,.66,1.12,vb);u.headP.value.copy(vb);u.headD.value.copy(NF).addScaledVector(UPV,-.09).normalize();
+  packC();loc(0,.585,1.20,vb);u.headP.value.copy(vb);u.headD.value.copy(NF).addScaledVector(UPV,-.09).normalize();
 }
 
 /* ------------------------------------------------------------------ */
@@ -1903,7 +2002,19 @@ function report(){const p=PF.snap,R=PF.rows||[],g=renderer.backend.gl,L=[],pad=(
    timed in the heaviest scene, the best mix for 60 fps is put together, and a last ride checks it. */
 let bench=null;
 const GPU60=13.2; // leave a fifth of the 16.7 ms free: phones slow down when they get warm
-async function benchmark(){
+/* Phone test: rides the benchmark, photographs every scene, times every step, and packs it all into one file. Nothing is sent anywhere. */
+const zipT=Uint32Array.from({length:256},(_,c)=>{for(let i=0;i<8;i++)c=c&1?0xedb88320^(c>>>1):c>>>1;return c>>>0});
+function zipOf(files){const E=new TextEncoder(),parts=[],dir=[];let at=0,dl=0;const u16=(...f)=>Uint8Array.from(f.flatMap(x=>[x&255,x>>>8&255]));for(const[n,v]of files){const d=typeof v==='string'?E.encode(v):v,N=E.encode(n);let c=-1;for(const x of d)c=zipT[(c^x)&255]^(c>>>8);c=~c;const t=new Date(),dd=(t.getFullYear()-1980)<<9|(t.getMonth()+1)<<5|t.getDate(),tt=t.getHours()<<11|t.getMinutes()<<5|t.getSeconds()>>1,F=[20,2048,0,tt,dd,c,c>>>16,d.length,d.length>>>16,d.length,d.length>>>16,N.length,0],L=u16(0x4b50,0x0403,...F),C=u16(0x4b50,0x0201,20,...F,0,0,0,0,0,at,at>>>16);parts.push(L,N,d);dir.push(C,N);at+=L.length+N.length+d.length;dl+=C.length+N.length}
+  return new Blob([...parts,...dir,u16(0x4b50,0x0605,0,0,files.length,files.length,dl,dl>>>16,at,at>>>16,0)],{type:'application/zip'})}
+const errLog=[];if(!HOST){addEventListener('error',e=>{if(errLog.length<40)errLog.push(String(e.message||e.type).slice(0,300))});addEventListener('unhandledrejection',e=>{if(errLog.length<40)errLog.push(String(e.reason?.message||e.reason).slice(0,300))})}
+let shots=null,testFile=null;
+async function snap1(name){const s=renderer.domElement,k=Math.min(1,1280/Math.max(s.width,s.height)),c=document.createElement('canvas');c.width=s.width*k|0;c.height=s.height*k|0;c.getContext('2d',{alpha:false}).drawImage(s,0,0,c.width,c.height);const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.86));if(b)shots.push(['pictures/'+String(shots.length+1)+'-'+name.toLowerCase().replace(/[^a-z]+/g,'-')+'.jpg',new Uint8Array(await b.arrayBuffer())])}
+async function phoneTest(){if(profBusy||two())return void($('mestxt').textContent=two()?'Switch off two players first, then run the test.':$('mestxt').textContent);shots=[];let lock=null;try{lock=await navigator.wakeLock?.request('screen')}catch{}
+  await benchmark(true);const A=$('rep').value,res=bench?.out;if(!res?.err){await measure()}const B=res?.err?'':$('rep').value;try{lock?.release()}catch{}
+  const S1=`Snow grid: ${wk.on?'background thread, '+wk.ms.toFixed(1)+' ms per pass, '+wk.n+' passes':'main thread'}\nErrors: ${errLog.length?errLog.join('\n  '):'none'}`,T=[A,B,S1].filter(Boolean).join('\n\n');$('rep').value=T;
+  testFile=new File([zipOf([['report.txt',T],['data.json',JSON.stringify({version:VERS[0][0],track:TRK?TRK.code:null,cfg,scenes:res?.scenes,cpu:res?.cpu,mix:res?.mix,passes:PF.rows,errors:errLog,screen:[innerWidth,innerHeight,devicePixelRatio],agent:navigator.userAgent},null,1)],...shots])],`powder-${VERS[0][0]}-test.zip`,{type:'application/zip'});
+  const a=$('zipsave');a.href=URL.createObjectURL(testFile);a.download=testFile.name;a.hidden=false;let can=false;try{can=navigator.canShare?.({files:[testFile]})}catch{}$('zipshare').hidden=!can;$('zipsave').scrollIntoView({block:'center'});moreBelow()}
+async function benchmark(phone){phone=phone===true;
   if(profBusy)return;if(two()){$('mestxt').textContent='Switch off two players first, then run the benchmark.';return}
   profBusy=true;bench={stop:false,best:null};const M=$('menu'),B=$('probusy'),old={...cfg},wasAuto=auto,out={scenes:[],levels:[]},Q=self.__quick;M.hidden=true;B.hidden=false;B.classList.add('top');$('hud').classList.add('dim');$('hint').style.opacity=0;
   const stopIt=()=>{bench.stop=true};B.addEventListener('click',stopIt);const chk=()=>{if(bench.stop||document.hidden)throw Error('stopped')},raf=()=>new Promise(r=>requestAnimationFrame(r)),tell=t=>B.textContent=t+'. Tap to stop';
@@ -1921,7 +2032,7 @@ async function benchmark(){
   const F=Q?6:210,snap=PF.snap;PF.acc={};PF.max={};let frames=0;
   try{
     await new Promise(r=>setTimeout(r,150));paused=false;draw();await gpuDone();await gpuDone();base=1e9;for(let i=0;i<6;i++)base=Math.min(base,await wait()); // cost of asking, without work
-    for(const[i,[name,f,o,bl]]of SC.entries()){if(Q&&i!==1&&i!==6)continue;tell(`Benchmark ${i+1} of ${SC.length}: ${name}`);go(f,o);await ride(Q?2:45);if(bl){blT=9;blast()}const R=await ride(F,true);frames+=F;out.scenes.push({name,...R})}
+    for(const[i,[name,f,o,bl]]of SC.entries()){if(Q&&i!==1&&i!==6)continue;tell(`Benchmark ${i+1} of ${SC.length}: ${name}`);go(f,o);await ride(Q?2:45);if(bl){blT=9;blast()}const R=await ride(F,true);frames+=F;out.scenes.push({name,...R});if(phone){tell('Picture '+(i+1));go(f,o);for(let n=0;n<(bl?26:14);n++){if(bl&&n===3){blT=9;blast()}step2(DT);draw2();if(n%4===3)await raf()}step2(DT);draw2();await snap1(name)}}
     out.cpu=Object.entries(PF.acc).map(([k,v])=>[k,v/(frames+SC.length*(Q?2:45))]).sort((a,b)=>b[1]-a[1]).slice(0,10);
     // --- every quality level, in the heaviest scene
     if(Q){LV_Q=['snow','aa']}const hv=out.scenes.slice(0,6).reduce((a,b)=>b.gpu>a.gpu?b:a),hs=SC.find(q=>q[0]===hv.name);out.heavy=hv.name;
@@ -1942,7 +2053,7 @@ async function benchmark(){
     const mix=cur();out.mix=mix;out.mixGpu=m;out.mixTxt=Object.keys(LV).map(key=>`${NM[key]} ${nm(key,mix[key])}`).join(', ');tell('Last ride with the best mix');go(hs[1],{...hs[2],...mix});await ride(Q?2:45);out.final=await ride(F,true);bench.best=mix;
   }catch(e){out.err=e.message==='stopped'?'Stopped before the end':String(e?.message||e)}
   u.sw.value.set(1,1,1,1);PF.acc={};PF.max={};PF.fr=[];PF.js=PF.n=0;PF.snap=snap;for(const k in cfg)delete cfg[k];now2(old);auto=wasAuto;restart();step2(DT);paused=true;B.removeEventListener('click',stopIt);B.classList.remove('top');B.hidden=true;$('hud').classList.toggle('dim',true);M.hidden=false;profBusy=false;last=performance.now();
-  $('rep').value=benchText(out);$('rep').hidden=$('repcopy').hidden=false;$('usebest').hidden=!bench.best;if(bench.best)$('usebest').textContent='Use the best settings';showCfg();$('repcopy').scrollIntoView({block:'end'});moreBelow()}
+  bench.out=out;$('rep').value=benchText(out);$('rep').hidden=$('repcopy').hidden=false;$('usebest').hidden=!bench.best;if(bench.best)$('usebest').textContent='Use the best settings';showCfg();$('repcopy').scrollIntoView({block:'end'});moreBelow()}
 function benchText(o){const p=(v,n=6,d=1)=>v.toFixed(d).padStart(n),L=['POWDER BENCHMARK, version '+VERS[0][0]+(TRK?', track '+TRK.code:''),...deviceLines(),''];
   L.push('SCENES at your settings, 100% resolution','   fps  frame p95  worst  slow   script    GPU   peak');for(const s of o.scenes)L.push(`${p(1000/(s.avg||1),6)} ${p(s.avg,6)}${p(s.p95,5)} ${p(s.worst,6)} ${String(s.slow).padStart(3)}/${s.n} ${p(s.js,6)} ${p(s.gpu,6)} ${p(s.gmax,6)}  ${s.name}`);
   if(o.cpu)L.push('','CPU parts over all scenes, ms per frame',...o.cpu.map(([k,v])=>`${p(v,7,2)}  ${k}`));
@@ -1962,7 +2073,7 @@ function step1(dt){
   moveCam(dt);PF.at('camera');if(RFM){const a=darkAt(cp.x,cp.z),b=darkAt(S.x+Math.sin(S.yaw)*4,S.z+Math.cos(S.yaw)*4),k=Math.min(1,dt*2.6);eye+=(a-eye)*k;lamp+=((b>.55?1:0)-lamp)*Math.min(1,dt*7);u.expo.value=now.expo*(1+1.15*eye);const h=Math.max(now.head,lamp*2.4);u.headC.value.set(9,8.2,6.6).multiplyScalar(h>.06?h:0)} // eyes adapt in a cave, and the lights come on
 
   stepWind(dt);stepBed(dt);
-  flakes.geometry.instanceCount=Math.floor(FLN*Math.min(1,Math.max(snowfall*1.25,ssN(4,12,wind.now)*.5))*T3.parts);plumeG.instanceCount=Math.floor(plumeN*T3.parts);flakes.visible=snowfall>.005||wind.now>5;
+  flakes.geometry.instanceCount=Math.floor(FLN*Math.min(1,Math.max(snowfall*1.25,ssN(4,12,wind.now)*.15))*T3.parts);plumeG.instanceCount=Math.floor(plumeN*T3.parts);flakes.visible=snowfall>.005||wind.now>5;
   if(!paused){stepDrift(dt);const g=[0,1,4][cfg.acc];if(!HOST&&frame%4===0&&g)for(const k of cannons)dropSnow(k.lx+wind.x*gunShift(),k.lz+wind.z*gunShift(),g*dt*4*.011,4.4);dSince+=dt;if(dSince>12){dSince=0;if(dMax>.05)sunStale=true}
     let gun=0;for(const l of[u.cnL.value,u.cnM.value])gun=Math.max(gun,1-ssN(3,8,Math.hypot(l.x-S.x,l.y-S.z)));const v=Math.abs(S.v);S.cake=clampN((S.cake||0)+dt*((snowfall*snowfall*.10+gun*.5)*(1-ssN(4,14,v))-ssN(5,20,v)*.10-S.hit*.5),0,1)}
   PF.at('snow drift grid');u.cake.value=S.cake||0;
@@ -2003,7 +2114,7 @@ function feed(){const c=u.cC.value,H=CS/2-3,inn=(e,X,Z)=>Math.abs(wrapN(e[34],X)
   while(n<RMAX&&rq.length){const t=rq.shift(),e=t.e,l=(HOST?HOST.fell:fell)-t.f;if(inn(e,c.x,c.y)&&Math.max(e[28],e[29],e[31])>l+.01)putC(n++,e,l,c.x,c.y)}u.rcN.value=n}
 // the other rider as seen here: same parts, moved to the pose the other game has worked out
 let rival=null;
-function makeRival(){const T=TEAM[1-ID],rb=mkPaint(0,0,T,true),rl=mkPaint(1,0,T,true),rr=mkRider(T,true),pairs=[],bmap=new Map(),walk=(a,b)=>{let n;const m=a.material,M=m===body?rb:m===limbM?rl:m===riderM?rr:m;
+function makeRival(){const T=TEAM[1-ID],rb=mkPaint(0,0,T,true),rl=mkPaint(1,0,T,true),rr=mkRider(T,true),rc=mkCap(true),pairs=[],bmap=new Map(),walk=(a,b)=>{let n;const m=a.material,M=m===body?rb:m===limbM?rl:m===riderM?rr:m===capM?rc:m;
     if(a.isBone){n=new THREE.Bone();bmap.set(a,n)}else if(a.isSkinnedMesh)n=skinned(a.geometry,M,boneObj.map(x=>bmap.get(x)));else if(a.isInstancedMesh){n=new THREE.InstancedMesh(a.geometry,M,a.count);n.instanceMatrix.setUsage(THREE.DynamicDrawUsage)}else if(a.isMesh){let g=a.geometry;if(g===beltG){g=beltG.clone();g.attributes.position.setUsage(THREE.DynamicDrawUsage);g.attributes.normal.setUsage(THREE.DynamicDrawUsage)}n=new THREE.Mesh(g,M)}else n=new THREE.Group();
     n.layers.mask=a.layers.mask;n.renderOrder=a.renderOrder;n.frustumCulled=false;n.userData.mat=M;if(n.isMesh&&n.layers.isEnabled(2))casters.push(n);pairs.push([n,b]);a.children.forEach((c,i)=>n.add(walk(c,b.children[i])));return n};
   const g=walk(sled,PEER.sled);scene.add(g);rival={g,pairs,sk:pairs.find(q=>q[0].isSkinnedMesh)[0]}}
@@ -2017,10 +2128,10 @@ function emit(k,p,ox,oz){const A=(i,v,w,a)=>spE[k+i].set(v.value.x+(a?ox:0),v.va
 function bump(){const A=S,B=PEER.S,ox=wrapN(B.x,A.x)-B.x,oz=wrapN(B.z,A.z)-B.z;if(Math.hypot(B.x+ox-A.x,B.z+oz-A.z)>3.4||Math.abs(A.y-B.y+GZ*oz)>1)return;const R=1.0;
   for(const a of[.62,-.62])for(const b of[.62,-.62]){const ax=Math.sin(A.yaw)*a,az=Math.cos(A.yaw)*a,bx=Math.sin(B.yaw)*b,bz=Math.cos(B.yaw)*b,dx=A.x+ax-B.x-ox-bx,dz=A.z+az-B.z-oz-bz,d=Math.hypot(dx,dz);if(d>=R||d<1e-3)continue;
     const nx=dx/d,nz=dz/d,p=(R-d)*.5;A.x+=nx*p;A.z+=nz*p;B.x-=nx*p;B.z-=nz*p;const v=(A.vx-B.vx)*nx+(A.vz-B.vz)*nz;if(v<0){const j=-v*.62;A.vx+=nx*j;A.vz+=nz*j;B.vx-=nx*j;B.vz-=nz*j;A.yr+=(az*nx-ax*nz)*j*.35;B.yr-=(bz*nx-bx*nz)*j*.35;if(j>.8){const h=Math.min(1,j*.18);A.hit=Math.max(A.hit,h);B.hit=Math.max(B.hit,h);rumble(h);PEER.rumble(h)}}}}
-let first=true,tsAt=-99,tsU=-9;const tsSun=new V3();const casters=sledMeshes.filter(m=>m.layers.isEnabled(2));
+let gridSeen=-1,first=true,tsAt=-99,tsU=-9;const tsSun=new V3();const casters=sledMeshes.filter(m=>m.layers.isEnabled(2));
 function draw(simOnly){
   PF.go();emit(0,u,0,0);showRival();feed();PF.at('contacts and track log');
-  bandD.want();bandD.run(rtD,driftFull);driftFull=false;
+  if(gridSeen!==dTick||driftFull){bandD.want();gridSeen=dTick}bandD.run(rtD,driftFull);driftFull=false;
   simC.run(rtC[cc^=1]);cTex.value=rtC[cc].texture;
   simF.run(rtF[cf^=1]);fTex.value=rtF[cf].texture;PF.at('draw: track and snow maps');
   renderer.compute(sprayStep);if(ridgeOn&&!paused)renderer.compute(rStep);
@@ -2054,7 +2165,7 @@ const moreBelow=()=>{const o=$('opt');$('menu').classList.toggle('end',o.scrollT
   else{const w=document.createElement('div');w.className='rng';const i=document.createElement('input'),v=document.createElement('output');i.type='range';i.id='r-'+k;i.min=o.min;i.max=o.max;i.step=o.step;i.setAttribute('aria-labelledby',l.id);i.addEventListener('input',()=>{v.textContent=o.f(+i.value);if(k==='fall'){cfg.fall=snowfall=+i.value;applyMood();keep()}else if(k==='wind'||k==='wdir'){cfg[k]=+i.value;setWind();keep()}else if(k==='sens'){cfg.sens=+i.value;keep()}});i.addEventListener('change',()=>pick(k,+i.value));w.append(i,v);w.f=()=>{i.value=cfg[k];v.textContent=o.f(cfg[k])};r.append(w)}
   B.append(r)}}}
 if(!HOST){const B=TABS.find(t=>t.b.textContent==='Debug').p,el=(t,id,x)=>{const e=document.createElement(t);e.id=id;if(x)e.textContent=x;B.append(e);return e};el('p','mestxt','Ride for about ten seconds first, then measure. The picture stands still for a few seconds while every step is timed.').style.padding='10px 0 6px';
- el('button','mesbtn','Measure every step').addEventListener('click',measure);const a=el('textarea','rep');a.readOnly=true;a.hidden=true;a.wrap='off';a.setAttribute('aria-label','Performance report');el('button','benbtn','Run benchmark (about 90 seconds)').addEventListener('click',benchmark);B.insertBefore($('benbtn'),$('mesbtn'));$('mestxt').textContent='The benchmark rides a fixed route through forest, storm, night and powder, tests every quality level and finds the best settings for 60 fps. It starts the course again.';const ub=el('button','usebest','Use the best settings');ub.hidden=true;ub.addEventListener('click',useBest);const c=el('button','repcopy','Copy report');c.hidden=true;c.addEventListener('click',copyReport)}
+ el('button','mesbtn','Measure every step').addEventListener('click',measure);const a=el('textarea','rep');a.readOnly=true;a.hidden=true;a.wrap='off';a.setAttribute('aria-label','Performance report');el('button','benbtn','Run benchmark (about 90 seconds)').addEventListener('click',benchmark);B.insertBefore($('benbtn'),$('mesbtn'));$('mestxt').textContent='The benchmark rides a fixed route through forest, storm, night and powder, tests every quality level and finds the best settings for 60 fps. It starts the course again.';const ub=el('button','usebest','Use the best settings');ub.hidden=true;ub.addEventListener('click',useBest);const zt=el('button','ziptest','Run phone test (about 2 minutes)'),zs=el('a','zipsave','Save the result as ZIP'),zh=el('button','zipshare','Share the ZIP');zt.className='big';zs.className='btn';zs.hidden=zh.hidden=true;B.prepend(zt,zs,zh);zt.addEventListener('click',phoneTest);zh.addEventListener('click',()=>navigator.share({files:[testFile]}).catch(()=>{}));$('mestxt').textContent='The phone test rides forest, storm, night and powder, takes a picture of each, times every step and packs it into one ZIP file for you to pass on. Keep this page open. The buttons below run its parts alone.';const c=el('button','repcopy','Copy report');c.hidden=true;c.addEventListener('click',copyReport)}
 {const B=tabPane('Versions'),p=document.createElement('p');p.textContent='Every update is kept here. Pick an older one to play it, and a button at the top brings you back.';p.style.padding='6px 0 10px';B.append(p);
  VERS.forEach(([n,t],i)=>{const r=document.createElement('div'),l=document.createElement('span'),b=document.createElement('button');r.className='set';r.style.flexWrap='nowrap';l.textContent=`${n}. ${t}`;b.textContent=i?'Play':'Playing';b.disabled=!i;if(!i)b.style.opacity=.6;b.setAttribute('aria-label',`Play version ${n}`);b.addEventListener('click',()=>{try{localStorage.setItem('powder-ver',n);if(+localStorage.getItem('powder-ver')!==n)throw 0;location.reload()}catch{say('This browser does not let the page remember a version',4)}});r.append(l,b);B.append(r)})}
 {const B=tabPane('Gamepad'),el=(t,id,c)=>{const e=document.createElement(t);e.id=id;if(c)e.className=c;return e},how=el('p','padhow'),set=el('button','padset'),need=e=>{if(!gp.on){$('padhow').textContent='No controller found yet. Press any button on it, then try again.';return false}missed='';return true};
@@ -2108,7 +2219,7 @@ function loop(t){
   const raw=(t-last)/1000;last=t;if(profBusy)return;const j0=performance.now();step2(clampN(raw,.004,.045));draw2();PF.end(raw*1000,performance.now()-j0);if(cfg.prof&&!paused&&frame%12===0)gpuProbe(j0);
   if(raw<.25){acc+=raw;if(++cnt===45){const ms=acc/45*1000;acc=cnt=0;pace(ms)}}
 }
-const API={TRK,PATH,RFM,roofs,terrainH,darkAt,PF,gpuDone,benchmark,measure,report,rtY,rtT,tTex,lodTest(t,[X,Z]){u.lodT.value=1;const o=(q)=>({...t,wx:t.x+Z*q,wz:t.z-X*q});for(const m of[...treeFull,...treeNear])upTree(m,0);putTree(treeFull[t.k],0,o(-5.2),1);upTree(treeFull[t.k],1);putTree(treeNear[t.k],0,o(0),1);upTree(treeNear[t.k],1);putTree(treeImp,0,o(5.2),1);upTree(treeImp,1)},RD,boneObj,riderG,riderRaw,treeInfo:()=>JSON.stringify([treeSrc.map(l=>l.map(s=>s.I.length/3|0)),treeFull.map(m=>m.geometry.instanceCount),treeNear.map(m=>m.geometry.instanceCount),treeImp.geometry.instanceCount]),shedTree,dropFrom,ID,CM,tlog,rq,sled,beltG,bed,dW,world:{dFree,dW,dWf,dBase,dOb,dE,dQ,dLo,dHf},get two(){return two()},get peer(){return PEER},split,get gl(){return !renderer.backend.isWebGPUBackend},get device(){return renderer.backend.device},get dMax(){return dMax},get dTick(){return dTick},get dU(){return dU},get cand(){return candLast},get snowfall(){return snowfall},get binds(){return binds},get fell(){return fell},get nOwn(){return nOwn},get auto(){return auto},rumble,onBlast,take,place,nav,PADS,tab:d=>HOST?HOST.tab(d):showTab(curTab+d),blow:b=>{blastPow=b},fresh:()=>{sunStale=driftFull=true},hold:v=>{paused=v;$('hud').classList.toggle('dim',v);if(v)inp.gas=inp.brake=inp.steer=inp.crouch=0},sync:()=>{const c=cfg.cam;Object.assign(cfg,HOST.cfg);cfg.cam=c;applyCfg()},sound:async v=>{if(sound()!==v)await toggleSound()},get rcN(){return u.rcN.value},rcV,rtD,P:{bandS,bandD,get simF(){return simF},simC,sprayStep,rStep,get rtF(){return rtF},rtC,rtN,rtM,get rtV(){return rtV},drawPost,ncam,mcam},ridgeMesh:()=>ridgeMesh,treeN:()=>treeN,rP,RPN,ridge,dLo,blast,craters,craterAt,snowRaw,cRT:()=>rtC[cc],acc:v=>{if(v==null)return dMax;D.fill(v)},D,dE,wind,freshAt,arrows,getHead:()=>({hYaw}),nextCam,S,WH,rp,sinkage,rtH,hcam,treeLamp,get cfg(){return cfg},pick,menu,applyCfg,scene,sledMeshes,getSec:()=>snowSec,flakes,sprayStep,rtM,trees,cullTrees,treeImp,treeNear,setRs:v=>{rs=v;sizeTargets()},rs:()=>rs,pace,getF:()=>rtF,PATH,lips,cannons,restart,drive,gp,snowDepth,terrainH,fi:()=>cf,u,step:HOST?step1:step2,draw:HOST?draw:draw2,renderer,camera,inp,keys,setAuto:v=>auto=v,setMood:i=>{mood=cfg.mood=i;moodT=1;moodMix(MOODS[i],MOODS[i],0);applyMood()},setSnow:v=>{cfg.fall=snowfall=v;applyMood()},orbit:(a,b)=>{orbit=a;orbP=b;orbHold=1e9},resize};
+const API={wk,capG,chassisG,zipOf,phoneTest,TRK,PATH,RFM,roofs,terrainH,darkAt,PF,gpuDone,benchmark,measure,report,rtY,rtT,tTex,lodTest(t,[X,Z]){u.lodT.value=1;const o=(q)=>({...t,wx:t.x+Z*q,wz:t.z-X*q});for(const m of[...treeFull,...treeNear])upTree(m,0);putTree(treeFull[t.k],0,o(-5.2),1);upTree(treeFull[t.k],1);putTree(treeNear[t.k],0,o(0),1);upTree(treeNear[t.k],1);putTree(treeImp,0,o(5.2),1);upTree(treeImp,1)},RD,boneObj,riderG,riderRaw,treeInfo:()=>JSON.stringify([treeSrc.map(l=>l.map(s=>s.I.length/3|0)),treeFull.map(m=>m.geometry.instanceCount),treeNear.map(m=>m.geometry.instanceCount),treeImp.geometry.instanceCount]),shedTree,dropFrom,ID,CM,tlog,rq,sled,beltG,bed,dW,world:{gx0,gz0,dFree,dW,dWf,dBase,dOb,dE,dQ,dLo,dHf},get two(){return two()},get peer(){return PEER},split,get gl(){return !renderer.backend.isWebGPUBackend},get device(){return renderer.backend.device},get dMax(){return dMax},get dTick(){return dTick},get dU(){return dU},get cand(){return candLast},get snowfall(){return snowfall},get binds(){return binds},get fell(){return fell},get nOwn(){return nOwn},get auto(){return auto},rumble,onBlast,take,place,nav,PADS,tab:d=>HOST?HOST.tab(d):showTab(curTab+d),blow:b=>{blastPow=b},fresh:()=>{sunStale=driftFull=true},hold:v=>{paused=v;$('hud').classList.toggle('dim',v);if(v)inp.gas=inp.brake=inp.steer=inp.crouch=0},sync:()=>{const c=cfg.cam;Object.assign(cfg,HOST.cfg);cfg.cam=c;applyCfg()},sound:async v=>{if(sound()!==v)await toggleSound()},get rcN(){return u.rcN.value},rcV,rtD,P:{bandS,bandD,get simF(){return simF},simC,sprayStep,rStep,get rtF(){return rtF},rtC,rtN,rtM,get rtV(){return rtV},drawPost,ncam,mcam},ridgeMesh:()=>ridgeMesh,treeN:()=>treeN,rP,RPN,ridge,dLo,blast,craters,craterAt,snowRaw,cRT:()=>rtC[cc],acc:v=>{if(v==null)return dMax;D.fill(v)},D,dE,wind,freshAt,arrows,getHead:()=>({hYaw}),nextCam,S,WH,rp,sinkage,rtH,hcam,treeLamp,get cfg(){return cfg},pick,menu,applyCfg,scene,sledMeshes,getSec:()=>snowSec,flakes,sprayStep,rtM,trees,cullTrees,treeImp,treeNear,setRs:v=>{rs=v;sizeTargets()},rs:()=>rs,pace,getF:()=>rtF,PATH,lips,cannons,restart,drive,gp,snowDepth,terrainH,fi:()=>cf,u,step:HOST?step1:step2,draw:HOST?draw:draw2,renderer,camera,inp,keys,setAuto:v=>auto=v,setMood:i=>{mood=cfg.mood=i;moodT=1;moodMix(MOODS[i],MOODS[i],0);applyMood()},setSnow:v=>{cfg.fall=snowfall=v;applyMood()},orbit:(a,b)=>{orbit=a;orbP=b;orbHold=1e9},resize};
 if(HOST){API.nav=d=>HOST.nav(d)}else self.__snow=API;
 let busy=false;
 async function split(){const v=cfg.two;if(busy)return;PADS.two=!!v;const V1=document.getElementById('v1'),B=document.body.classList;V1.hidden=!v;B.toggle('two',!!v);B.toggle('side',v===1);B.toggle('stack',v===2);$('who').hidden=!v;$('who').textContent='Player 1';resize();
