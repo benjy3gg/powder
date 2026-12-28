@@ -60,7 +60,7 @@ Keep each feature ID stable. Update its status and append the build, test condit
 | Lab | `ridgeSwitch`, `create41`, `run41` | Eleven environments including Current ride. A separate closed grid previews changes without committing them to the race. |
 | Surface and contact | `bakeSole`, `simMaterial`, `pose`, `packC`, `feed` | Local 24 m and 128 m deformation maps store height change, compaction and loose snow. A bounded path log replays contact history. |
 | Handling | `drive`, `sinkage`, `terrainH`, `snowDepth` | Suspension responds to terrain and depth. Fine GPU track history does not fully feed back into handling. |
-| Local multiplayer | `split`, `step2`, `draw2`, `showRival`, `bump` | Two local views, a single peer and pairwise collision handling. No network session layer. |
+| Local multiplayer | `split`, `step2`, `draw2`, `showRival`, `bump` | Two local views or two browsers, a single peer and pairwise collision handling. |
 
 ## Snow layers
 
@@ -832,3 +832,18 @@ Simulated rider, e-bike, Normal, 48 tries over 16 jumps and drops: touch with th
 - Tyres, rims, fork, grips, bar, brake levers, phone mount and frame carry made-up lettering (`TRAIL`, `WIDE RIM`, `AIR 160`, `GRIP`, `ALLOY RISER BAR`, `BRAKE`, `MOUNT`, `PEAK`). The letter table `GLY` got L, Y, 0 and 1.
 - The constant with the bike's geometry is now called `EBIKE` in the code, the table of its linkage `EBIKET`. The numbers are the same.
 - The same was done in the versions v56 to v80 under Settings, Versions. Older ones lost a snowmobile brand in the page description. Nothing else was touched.
+
+## Two players over the internet, v82
+
+Settings, Multiplayer. One player hosts, the other joins, browser to browser over WebRTC. The game needs no server of its own and runs from static hosting.
+
+- **Meeting.** With a room name and password, public relays introduce the two browsers (Trystero, in `dist/net.js`). With an invite link and an answer code no relay is needed. There is no TURN relay, so some pairs of networks refuse the connection. The menu then says so.
+- **Who decides.** The host sets course, ground, weather, snow and physics. The guest's own settings are kept apart (`NET.mine`) and come back afterwards. Another course means loading the page again. Both then meet in the same room by themselves (`N.go`, `travel`, session storage `powder-net`).
+- **The rider.** 30 packets a second, 578 bytes on the snowmobile and 704 on the bike, about 21 kB/s at most. A packet holds position, speed, every part that moves and the contact record for the snow. Lost packets are not repeated. `makeGhost` shows the rider where he should be now (at most 0.2 s ahead), and corrections fade within a tenth of a second.
+- **The snow.** Both sides run the same grid. The host sends his grid once at the start, then two rows every quarter second. Tracks made before somebody joined are sent too. Blasts, slabs and snow falling off trees are messages.
+- **Bumps.** Each side moves only its own rider. Until the other side has answered, the same push is added to the stand-in, so nobody is hit twice.
+- **Race.** Countdown on the host's clock, then laps, or one run on downhill courses and in the bike park. The game goes on behind the menu.
+
+Measured with two separate browsers on one machine, 60 to 85 ms one way and 5 % loss added: the other rider is shown 0.2 to 0.3 m from his true place at 13 m/s, height within 5 cm. Without delay 0.1 to 0.4 m. Loose snow after a race differs by 0.02 mm on average, 1.2 cm at worst. "Go" fell within 5 ms.
+
+Not tested: real relays from this build, two different networks with the whole game, phones, WebGPU.

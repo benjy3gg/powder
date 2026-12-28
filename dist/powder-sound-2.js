@@ -259,8 +259,9 @@ async function create({ base = 'samples/', context, onProgress = () => {}, engin
     const t0 = C.currentTime + .03, L = buffers.map((b, i) => Object.assign(loop(b, out, t0), { at: points[i] }));
     return { L, set(x, level, t, k) { let i = 0; while (i < points.length - 2 && x > points[i + 1]) i++; const q = clamp((x - points[i]) / (points[i + 1] - points[i]), 0, 1); L.forEach((l, j) => { l.s.playbackRate.setTargetAtTime(Math.max(.05, x / l.at), t, k); l.g.gain.setTargetAtTime(level * (j === i ? 1 - q : j === i + 1 ? q : 0), t, .03); }); }, stop() { for (const l of L) l.s.stop(); } };
   }
-  function sled({ engine = 'twin' } = {}) {
-    let E, on = false, rpm = 0, load = 0, cut = 0, thrWas = 0, popT = 0, breathT = 3, hush = 0, clock = 0, on0, off0, flare = 0, bump = 0;
+  function sled({ engine = 'twin', to = bus, mine = to === bus } = {}) {
+    const bus = to; // somebody else's machine is given gains of its own, and no voice
+    let E, on = false, rpm = 0, load = 0, cut = 0, thrWas = 0, popT = 0, breathT = mine ? 3 : 1e9, hush = 0, clock = 0, on0, off0, flare = 0, bump = 0;
     const eOut = C.createGain(), eLp = C.createBiquadFilter(), tOut = C.createGain(), tLp = C.createBiquadFilter(), now = C.currentTime + .03; eLp.type = tLp.type = 'lowpass'; eLp.frequency.value = 1500; eLp.Q.value = .5; tLp.frequency.value = 2500; eOut.gain.value = 0; eOut.connect(eLp).connect(bus.engine); tOut.connect(tLp).connect(bus.track);
     const sLp = C.createBiquadFilter(); sLp.type = 'lowpass'; sLp.Q.value = .4; sLp.frequency.value = 2000; sLp.connect(bus.snow);
     const trk = bank(TV, banks.track, tOut), sn = {}; for (const k of ['hard', 'powder', 'ice', 'wet', 'spray']) sn[k] = loop(loops[k], sLp, now);
@@ -282,7 +283,7 @@ async function create({ base = 'samples/', context, onProgress = () => {}, engin
         if (ground < .4 && thr > .15) want = E.cut * 1.04; // nothing to push against
         rpm += (want - rpm) * Math.min(1, dt * (want > rpm ? (ground < .4 ? 11 : 6.5) : 2.6)); if (rpm > E.cut) { rpm = E.cut * .985; cut = .045; } cut -= dt;
         const pull = cut > 0 ? .1 : thr * (ground < .4 ? .55 : 1); load += (pull - load) * Math.min(1, dt * 14);
-        if (thrWas > .5 && thr < .15 && rpm > 5200) popT = .9; if (popT > 0) { popT -= dt; if (Math.random() < dt * 7) play('pop', (.25 + Math.random() * .6) * (rpm / 8000)); } thrWas += (thr - thrWas) * Math.min(1, dt * 12);
+        if (mine && thrWas > .5 && thr < .15 && rpm > 5200) popT = .9; if (popT > 0) { popT -= dt; if (Math.random() < dt * 7) play('pop', (.25 + Math.random() * .6) * (rpm / 8000)); } thrWas += (thr - thrWas) * Math.min(1, dt * 12);
         const lv = on ? lerp(.42, 1, smooth(1000, 7500, rpm)) * lerp(.62, 1, load) * (1 + B * .10) : 0; eOut.gain.setTargetAtTime(lv, t, on ? .09 : .18);
         on0.set(rpm, Math.sqrt(load), t, .025); off0.set(rpm, Math.sqrt(1 - load), t, .025); eLp.frequency.setTargetAtTime(1100 + load * 5200 + rpm * .25, t, .05);
         const spin = clamp(av + slip * 5, 0, 34), deep = smooth(.03, .30, depth); trk.set(Math.max(1.2, spin), .75 * smooth(.6, 14, spin) * lerp(1, .75, ground) * (1 - B * .16), t, .04); tLp.frequency.setTargetAtTime(lerp(3400, 900, deep * ground) * (ground < .4 ? 1.3 : 1), t, .08);
@@ -301,8 +302,9 @@ async function create({ base = 'samples/', context, onProgress = () => {}, engin
      Its recordings are fetched the first time somebody gets on the bike. */
   let bikeRec; const seal = (x, s) => { const m = Math.round(s * SR), n = x.length - m, y = x.slice(0, n); for (let i = 0; i < m; i++) { const q = i / m; y[i] = x[i] * Math.sqrt(q) + x[n + i] * Math.sqrt(1 - q); } return y; }; // end faded into start
   const bikeLoops = () => bikeRec ||= Promise.all([4, 2, 3].map(async i => { const r = await fetch(`${base}bike-${i}.mp3`); if (!r.ok) throw new Error('bike-' + i); const b = await C.decodeAudioData(await r.arrayBuffer()), d = b.getChannelData(0), x = (b.sampleRate === SR ? d.slice() : resample(d, b.sampleRate)).slice(2400, -1200); return toBuf(levelTo(seal(x, i === 2 ? .25 : .5), .15)); }));
-  function bike() {
-    let gone = false, parts = null, hush = 0, breathT = 2, clock = 0, bump = 0; const now = C.currentTime + .03, sLp = C.createBiquadFilter(), wLp = C.createBiquadFilter(), mLp = C.createBiquadFilter();
+  function bike({ to = bus, mine = to === bus } = {}) {
+    const bus = to;
+    let gone = false, parts = null, hush = 0, breathT = mine ? 2 : 1e9, clock = 0, bump = 0; const now = C.currentTime + .03, sLp = C.createBiquadFilter(), wLp = C.createBiquadFilter(), mLp = C.createBiquadFilter();
     for (const f of [sLp, wLp, mLp]) { f.type = 'lowpass'; f.Q.value = .4; f.frequency.value = 2000; } sLp.connect(bus.snow); wLp.connect(bus.wind); mLp.connect(bus.engine);
     const sn = {}; for (const k of ['hard', 'powder', 'ice', 'wet', 'spray']) sn[k] = loop(loops[k], sLp, now); const wd = { wind: loop(loops.wind, wLp, now), flakes: loop(loops.flakes, bus.wind, now) };
     bikeLoops().then(([chain, hub, motor]) => { if (!gone) { const t = C.currentTime + .03; parts = { chain: loop(chain, bus.engine, t), hub: loop(hub, bus.engine, t), motor: loop(motor, mLp, t) }; } }).catch(e => { bikeRec = null; console.info('bike sounds', e.message); });
