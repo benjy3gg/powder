@@ -1,3 +1,4 @@
+globalThis.DIRT=false; // these tests are about snow, the page itself decides this from the course
 // A slab needs new snow on a steep bank, moves its snow downhill without losing any, and buries old tracks where it stops.
 import fs from 'node:fs'
 import assert from 'node:assert/strict'

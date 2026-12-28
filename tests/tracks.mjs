@@ -1,3 +1,4 @@
+globalThis.DIRT=false; // these tests are about snow, the page itself decides this from the course
 // A pressed track counts as packed snow while it is fresh, and turns back into powder as snow covers it.
 import fs from 'node:fs'
 import assert from 'node:assert/strict'

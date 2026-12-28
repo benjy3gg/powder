@@ -847,3 +847,52 @@ Settings, Multiplayer. One player hosts, the other joins, browser to browser ove
 Measured with two separate browsers on one machine, 60 to 85 ms one way and 5 % loss added: the other rider is shown 0.2 to 0.3 m from his true place at 13 m/s, height within 5 cm. Without delay 0.1 to 0.4 m. Loose snow after a race differs by 0.02 mm on average, 1.2 cm at worst. "Go" fell within 5 ms.
 
 Not tested: real relays from this build, two different networks with the whole game, phones, WebGPU.
+
+## Start of the game, v83
+
+Loading bar, then the main menu, then the ride. Section 14 of the page (`FRONT`), scripts in `tools/v83` of the project files.
+
+- **Loading.** Five steps (`self.__load`, right below `#load`): download, course, snow or trail, shaders, first picture. The page is blocked for most of that time, so each step is one long CSS transition that the browser keeps moving by itself. How long each step took is kept per place in `powder-load`, so the bar is right from the second start on.
+- **Order.** Singleplayer: where to ride. Multiplayer: room and password, invite link or same screen, then open or join, and only the host is asked where to ride. Whoever joins gets the course of the host.
+- **The other place.** A course is built while the page loads, so it means loading again. The choice waits in session storage `powder-flow` (`ride`, `split`, `room`, `invite`) and goes on right after. `stay` is written by course changes from the settings (`self.__again`), which go straight back to the ride. The last snow course is kept in `powder-snow`.
+- **Links.** An invite link or a room link opens the matching page of the menu. A room to come back to (`powder-net`) shows the waiting page and closes by itself once both are there.
+- **While waiting.** The multiplayer page of the settings is moved into the menu (`#fpane`) and given back when it closes, so there is only one of it.
+- **States.** `FRONT.on`: the menu is open, perhaps under the settings. `FRONT.vis()`: it is what the player sees. `sheet` is true for both menus. `menu(false)` closes everything, `shut()` goes back one level.
+- **Tests.** With `window.__manual` the menu stays away unless `window.__front` is set.
+
+Not tested: real phones, real controllers, WebGPU.
+
+## Shadows of scenery and the wall rides, v84
+
+The two shadow maps store how far a surface is towards the sun, measured from the middle of the map. three.js cuts colours of a basic material off at zero, so every negative distance was stored as 0. A prop further from the sun than the middle of the map (26 m ahead of the rider) then looked as if something stood 0 to 90 m in front of it, and shaded itself completely. The map moves on every 7 m, so the shade jumped along a wall ride and went away once the rider was close. The low sun of Golden hour made it most visible. Signs, decks, gates and flags had the same fault, and parts of the bike, sled and rider in the small map as well.
+
+`sunDist` now writes positive distances into the green channel and negative ones into the blue channel, `occl` puts them back together. This costs one subtraction for each sample.
+
+Boards that people ride on are marked with roughness .87 and get only the thin frost, not the caked snow of the snowmobile. At both ends of a wall ride, where it twists out of the ground, every section now has the same number of board rows, each a little narrower. Before, whole rows were cut off and left holes under the rail. `T.deck`, which the wheels ride on, is unchanged.
+
+Tests in powder/tools/v84: `wl.mjs` (fixed camera, rider at several distances), `cmpf.mjs` (how much each feature changes while the rider comes closer), `fm.mjs` (reads the shadow map), `cl.mjs` (close-ups of bike and sled).
+
+# Ground without snow (v85)
+
+The bike park and all other courses can be ridden on dry ground. `GND` is the kind: 0 mixed, 1 snow, 2 dry and packed, 3 sandy, 4 after the rain. `DIRT` is true for all but 1. The park keeps its choice in `powder-park`, the other courses in `powder-dry`, and both players of a network game get the one of the host. Dry ground is for the bike only.
+
+**One map for eye and wheel.** `bakeSoil` fills `SO.d`, 1024 x 1024 points of half a metre: sand (up to 40 cm), mud, water level, gravel. The shader reads it as a texture, the wheels read the same numbers with `softAt`, `waterAt` and `surfAt`. Sand and mud are depth for the same track simulation as the snow, so ruts, resistance and sinking come from one calculation. Puddles are bowls dug into the terrain, filled to a level. Zones are listed in `soilPlan`. On the courses, puddles lie only where the ground is nearly level, and climbs get stones instead of sand or mud.
+
+**Grip and resistance** (`tyreOn`): packed dirt .80, grass .70, gravel .68, sand .56, mud .42, under water at most .46. Pushing through sand costs 3.2 times and through mud 3.8 times as much as through snow of the same depth. Water brakes with the square of the speed. These are our estimates, chosen for feel, not measured.
+
+**Picture** (`dirtColor`): a shader of its own, so nobody pays for snow that is not there. Five tiling pictures (colour and height, `dist/ground/`) are blended by height. "Snow and ground detail" sets how much is done:
+
+| Detail | Parallax steps | Up to | Small shadows |
+| --- | --- | --- | --- |
+| Low | none | | no |
+| Phone | 5 | 5 m | no |
+| Medium | 12 | 9 m | yes |
+| High | 24 | 14 m | yes |
+
+Touch devices load the pictures at 512 pixels, others at 1024. Parallax occlusion walks along the view ray through the height picture. Browsers have no hardware tessellation. Ruts and puddle bowls are real geometry of the moving mesh, 3.1 cm between points on a phone and 1.7 cm on High.
+
+Grass and stones beside the trail (`grass.js`) are placed from the number of their square of ground and need no memory. They have their own setting.
+
+**Checked:** complete park runs with both bikes and the autopilot, no falls. All 27 features cleared with the e-bike. All four lessons. WebGPU and WebGL 2 without errors in a software renderer. The bike park on packed snow gives the same picture as v84 pixel by pixel, the snow course differs only by moving particles. Same terrain, mud and water at both players of a network game. On the phone setting a software renderer needs about the same time per picture as before. **Not checked:** a real phone or graphics card.
+
+Known: the autopilot does not get up the first climb of the original course with the hardtail, on snow as well as on dry ground.

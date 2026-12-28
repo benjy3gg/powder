@@ -1,3 +1,4 @@
+globalThis.DIRT=false; // these tests are about snow, the page itself decides this from the course
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import * as THREE from '../dist/three.webgpu.js'

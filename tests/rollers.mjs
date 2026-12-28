@@ -1,3 +1,4 @@
+globalThis.DIRT=false; // these tests are about snow, the page itself decides this from the course
 // Snow rollers break off damp slopes, roll downhill, grow, stop on the flat and never appear in dry powder.
 import fs from 'node:fs'
 import assert from 'node:assert/strict'

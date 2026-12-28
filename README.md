@@ -2,7 +2,7 @@
 
 A snow racing game for the browser. Ride a snowmobile or a mountain e-bike through deformable snow: a hard packed base with loose powder on top that falls, drifts in the wind, gets pressed into tracks and covers them again.
 
-This is version 82. Older versions back to v9 are in the game under Settings > Versions.
+This is version 85. Older versions back to v9 are in the game under Settings > Versions.
 
 ## Play
 
@@ -14,7 +14,7 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory dist
 
 Then open http://127.0.0.1:8000/. Opening the file directly does not work, because browsers block JavaScript modules there. A browser with WebGPU works best, WebGL 2 is the fallback. Keyboard, touch and controller are supported.
 
-Two players can ride together over the internet: Settings > Multiplayer. One hosts, the other joins with a room name and password or an invite link. The browsers connect directly, so nothing but this static page has to be hosted. This needs HTTPS (GitHub Pages has it) or localhost.
+Two players can ride together over the internet: Multiplayer in the main menu. One hosts, the other joins with a room name and password or an invite link. The browsers connect directly, so nothing but this static page has to be hosted. This needs HTTPS (GitHub Pages has it) or localhost.
 
 On GitHub Pages, choose Settings > Pages > Deploy from a branch, then `main` and `/ (root)`. The game then opens at the address shown there, and the connection test at `multiplayer-test/` below it.
 

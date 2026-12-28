@@ -1,3 +1,4 @@
+globalThis.DIRT=false; // these tests are about snow, the page itself decides this from the course
 // Every prepared sound can be drawn from the recordings, is audible, stays finite, and every sound the game asks for exists.
 import fs from 'node:fs'
 import assert from 'node:assert/strict'

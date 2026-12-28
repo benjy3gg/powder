@@ -23,3 +23,7 @@ bike-1, 2      "Bicycle Pedalling Rolling Braking_01" by Rudmer_Rotteveel, https
 bike-3         "Electric Scooter" by IENBA, https://freesound.org/s/697379/
 rattle-3       "metalLatch" by Kenney, https://kenney.nl, via the same npm package
 ice, twig, breath, rattle-1, 2   OpenGameArt authors, via the npm package game-sound-effects 0.2.6
+
+Ground pictures (dist/ground)
+grass          "Ground037" by ambientCG, https://ambientcg.com, CC0, toned for Powder
+dirt, sand, mud, gravel   made for Powder by a script, no outside sources
