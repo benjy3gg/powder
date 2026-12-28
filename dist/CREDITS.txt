@@ -1,0 +1,25 @@
+Powder · Material Lab, based on the supplied Powder 34 by benjy3gg.
+Material maps adapted from Poly Haven, CC0
+https://polyhaven.com/a/metal_plate and https://polyhaven.com/a/leather_white by Rob Tuytel
+https://polyhaven.com/a/fir_tree_01 bark by Rob Tuytel and Rico Cilliers
+Three.js r187, MIT. See THREE-LICENSE.txt.
+
+Recordings used by the Powder sounds (all trimmed, filtered and mixed)
+
+Credit required (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/):
+start-1        "motorbike crm 250cc kick start rev engine" by martian, https://freesound.org/s/148855/
+rider-9        "woohoo" by Saltbearer, https://freesound.org/s/719633/
+land-1, 2      "Jump, landing in snow01" and "snow02" by mallement, https://freesound.org/s/160603/ and /160604/ (CC BY 3.0, https://creativecommons.org/licenses/by/3.0/)
+bike-4         "Bike Chain Peddling" by datasoundsample, https://freesound.org/s/638651/
+
+No credit required (CC0):
+snow-1, 2      "sled inuit drag across snow" by kyles, https://freesound.org/s/450847/
+step-1 to 5    "footsteps rubber boots walk crunchy packed snow" by kyles, https://freesound.org/s/450167/
+wind-1         "air tone arctic wind blowing, Quaqtaq, Nunavik" by kyles, https://freesound.org/s/450143/
+skate-1 to 3   "Skates on Ice" by Rehanjo, https://freesound.org/s/593623/
+paper-1 to 3   "Skiing (cross country)", paper on a table, by DigPro120, https://freesound.org/s/394003/
+rider-1 to 8   "Surfer dude - kit - pain getting hurt soft kit" by Sadiquecat, https://freesound.org/s/818953/
+bike-1, 2      "Bicycle Pedalling Rolling Braking_01" by Rudmer_Rotteveel, https://freesound.org/s/719482/
+bike-3         "Electric Scooter" by IENBA, https://freesound.org/s/697379/
+rattle-3       "metalLatch" by Kenney, https://kenney.nl, via the same npm package
+ice, twig, breath, rattle-1, 2   OpenGameArt authors, via the npm package game-sound-effects 0.2.6

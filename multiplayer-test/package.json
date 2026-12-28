@@ -1,0 +1,15 @@
+{
+  "name": "powder-multiplayer-test",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node test.mjs"
+  },
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "trystero": "^0.27.0",
+    "ws": "^8.23.4",
+    "playwright": "^1.63.0"
+  }
+}

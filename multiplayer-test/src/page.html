@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Powder connection test</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#0b2230;color:#e6f3f8;font:16px/1.5 system-ui,sans-serif}main{max-width:620px;margin:auto;padding:24px 16px 48px}
+h1{font-size:30px;line-height:1.1;margin:0 0 8px}h2{font-size:19px;margin:28px 0 6px}p{margin:0 0 12px;color:#b5cfda}
+label{display:block;margin:10px 0 4px}input,textarea{width:100%;font:16px system-ui,sans-serif;color:inherit;background:#123345;border:1px solid #3a6578;border-radius:8px;padding:11px}textarea{height:92px;resize:vertical;font-size:14px;word-break:break-all}
+button{font:600 16px system-ui,sans-serif;min-height:46px;padding:0 18px;margin:12px 8px 0 0;border:0;border-radius:8px;background:#ff5a36;color:#1d0700;cursor:pointer}button:disabled{opacity:.5}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #8fd8f2;outline-offset:2px}
+#state{position:sticky;top:0;background:#e6f3f8;color:#0b2230;padding:12px 14px;border-radius:8px;margin:16px 0;font-weight:600}#state.bad{background:#ffd9cf}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px 0;border-bottom:1px solid #24485a;font-weight:400}td{text-align:right;font-weight:600}
+</style></head><body><main>
+<h1>Powder connection test</h1><p>Open this page on two devices. It connects them directly and measures how fast and how reliable the line is. Leave both pages in front for 20 seconds.</p>
+<div id="state" role="status">Not connected yet.</div>
+<section id="res" hidden><table id="tab"></table></section>
+<h2>With room name and password</h2><p>Both players type the same. Public relays introduce the two browsers and are out of the picture afterwards.</p>
+<label for="room">Room name</label><input id="room" autocomplete="off" autocapitalize="off"><label for="pw">Password</label><input id="pw" autocomplete="off" autocapitalize="off"><button id="join">Connect</button>
+<h2>With an invite link</h2><p>No relay at all. The host sends a link, the other player sends a code back.</p>
+<div id="hostpart"><button id="host">Host a game</button></div>
+<div id="hostbox" hidden><label for="inv">1. Send this link</label><textarea id="inv" readonly></textarea><button data-copy="inv">Copy link</button><label for="ans">2. Paste the answer code</label><textarea id="ans"></textarea><button id="ok">Connect</button></div>
+<div id="guestbox" hidden><label for="rep">Send this answer code to the host</label><textarea id="rep" readonly></textarea><button data-copy="rep">Copy code</button></div>
+</main><script type="module">/*APP*/</script></body></html>

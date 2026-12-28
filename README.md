@@ -1,31 +1,33 @@
-# Powder: a snowmobile in deep snow
+# Powder
 
-A 3D snow simulation and race course for the browser, built with three.js (WebGPU, with WebGL 2 as fallback).
+A snow racing game for the browser. Ride a snowmobile or a mountain e-bike through deformable snow: a hard packed base with loose powder on top that falls, drifts in the wind, gets pressed into tracks and covers them again.
 
-**Play:** https://benjy3gg.github.io/powder/
+This is version 81. Older versions back to v9 are in the game under Settings > Versions.
 
-- Skis and track press ruts into the snow, falling snow fills them again, and wind builds drifts and carves ripples
-- Lap course with jumps, deep powder, ice and snow cannons
-- One player, or two on a split screen with two controllers
-- Touch, keyboard and gamepad controls
+## Play
 
-## Controls
+The game is a static page without a build step. Serve the `dist` folder and open it:
 
-| | Keyboard | Gamepad |
-|---|---|---|
-| Gas, brake | W, S | RT, LT |
-| Steer | A, D | Left stick |
-| Crouch, release to hop | Space | A |
-| Change camera | C | X |
-| Blast snow | X | D-pad up |
-| Restart | R | B |
-| Settings | Esc | Start |
+```sh
+python3 -m http.server 8000 --bind 127.0.0.1 --directory dist
+```
 
-On a phone, drag in the lower half to steer and in the upper half to look around.
+Then open http://127.0.0.1:8000/. Opening the file directly does not work, because browsers block JavaScript modules there. A browser with WebGPU works best, WebGL 2 is the fallback. Keyboard, touch and controller are supported.
 
-## Files
+On GitHub Pages, choose Settings > Pages > Deploy from a branch, then `main` and `/ (root)`. The game then opens at the address shown there, and the connection test at `multiplayer-test/` below it.
 
-- `index.html` is the whole game. There is no build step. It loads three.js from jsDelivr.
-- `versions/` holds older builds, reachable in the game under Settings, Versions.
+## What is where
 
-To run it locally, serve the folder, for example with `python3 -m http.server`, and open the address it prints.
+| Path | Content |
+| --- | --- |
+| `dist/index.html` | The whole game: code, styles and shaders |
+| `dist/versions/` | Older versions, opened from the settings |
+| `dist/samples/`, `dist/powder-sound-2.js` | Sounds (`powder-sound.js` is for older versions) |
+| `docs/Handover.md` | Where things are in the code |
+| `docs/Realism-and-Performance.md` | Snow, physics and performance notes |
+| `multiplayer-test/` | A page that tests a direct connection between two devices, for later network multiplayer |
+| `tests/` | Checks that run in Node.js, for example `node tests/layers.mjs` |
+
+## Credits
+
+Built with three.js (MIT, `dist/THREE-LICENSE.txt`). Textures and sound recordings are listed with authors and licences in `dist/CREDITS.txt`. Some recordings are CC BY and need that credit wherever the game is published.
