@@ -27,3 +27,4 @@ ice, twig, breath, rattle-1, 2   OpenGameArt authors, via the npm package game-s
 Ground pictures (dist/ground)
 grass          "Ground037" by ambientCG, https://ambientcg.com, CC0, toned for Powder
 dirt, sand, mud, gravel   made for Powder by a script, no outside sources
+wood           made for Powder by a script, no outside sources

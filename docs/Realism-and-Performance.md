@@ -925,3 +925,63 @@ The hop button, the autopilot and everything that does not begin with both stick
 # Wheelie and manual out of the crouch (v88)
 
 v87 only knew one way out of the crouch, the hop. If the right stick stays back and the left one is only let go (not pushed up) for .08 s (`WH.mw`), he now throws his weight back as he does from a low position without the wind-up (`WH.tt`, hardtail `WH.mt`), and the balance on one wheel takes over if that help is on. If he waits in the crouch for more than .6 s his hips come forward by 12 cm (`WH.zh`). Before, the front wheel stayed so light that the bike could tip over sideways after a few seconds, mostly the hardtail.
+
+## 15. Another world without loading the page again (v89)
+
+Until v88 every change of course or ground loaded the page again. Now the page stays, and only the world is built anew.
+
+- `makeWorld()` makes what belongs to one course: track, ground, soil map. `game(HOST, WORLD)` unpacks it at the top. New world constants go into both places, never into a constant of the module, which would stay on the first course.
+- `self.__travel()` (section 15 of the page) builds the course that stands in the address and in `powder-track`, exactly what a fresh page would build. It shows a picture of the place, ends the old game, frees its memory on the graphics card, puts fresh copies of `#hud` and `#menu` into the page, runs `game()` again and fades over. If anything fails on the way, the page loads again as before.
+- What stays: the renderer and its finished shaders (`pin`), the sound player, the network connection (`N.part`, `resume`) and everything made with `G.once(key, make)`: rider, helmet, bike parts, branches, ground pictures. Shared textures are marked with `G.stay`.
+- A game listens to the page only through `on`, `addEventListener` and `onDoc` inside `game()`. These end with it (`SIG`).
+- Everything that reaches the graphics card registers for `dispose`, which `G.used` notes. That is how a world can be freed completely.
+- Measured with a graphics card that does nothing (only the game's own work, slow test computer): fresh start 6.0 s, change to snow about 2.6 s, to the bike park about 4 s. After 15 changes in a row memory is the same. When a world comes back, WebGPU builds 2 pipelines instead of 60.
+- Not tested: real phones, real graphics cards.
+- Tests: powder/tools/v89/tests, `t-switch.mjs` (gpu, nogpu 3), `t-real.mjs` (phone, split, input, fail), `t-net.mjs`, `t-front.mjs`.
+
+## The legs on the hardtail (v90)
+
+Up to v89 the hardtail had the light legs of the e-bike rider: at most 55 Nm at the crank and 240 W. The motor grew with the gravity setting (1.2), the legs did not. On the first hill of the original course he came to a stop where it gets steeper than 20 %.
+
+Now `RG` in `driveBike`, for the hardtail only:
+
+- `t` 88 Nm: he stands on the pedal with his 86 kg on 165 mm cranks, the mean over a turn.
+- `p` 260 W: what he can hold for a long time. `top` 520 W: for a short climb.
+- `w` 20 kJ: the reserve above `p` (critical power model, W'). It empties while he gives more than 260 W and fills again when he gives less, rolls or coasts. Below 40 % of the reserve the top power fades towards 260 W.
+- All of it grows with the gravity setting, like the motor.
+
+The four numbers are estimates for a fit amateur, not measurements of a person. With an empty reserve he still gets over the first hill, only slower.
+
+The force view now shows motor and legs together, it only counted the motor. The park autopilot brakes earlier for the planks, because the hardtail arrives faster. The e-bike and the snowmobile ride exactly as in v89 (the e-bike in the park follows the changed autopilot).
+
+## Real wood, v91
+
+Decks, drops, ramps, wall rides and their timber used one flat colour for each beam, so they looked like clay. They now have a material of their own (`mkWood`), and `beam` puts everything made of timber into the class `Wood`, which gives each vertex board coordinates in metres: u along the board, v across it, its width and its length. `place3` makes a second mesh for it.
+
+`wood.jpg` holds eight sawn boards of 3.2 m, made by `bake_wood.py` without outside sources. A board is a cut through a modelled log: year rings around a heart that wanders and lies deeper or shallower below the face, which gives straight grain or the pointed arches, late wood darker than early wood, rings bent around knots, drying cracks. Red is the tone, green and blue are the slope of the surface.
+
+The shader gives every board one of the eight at a random place and side, its own shade and its own amount of grey from the sun. Grooves, end joints, broken edges and two screws at each support come from the same coordinates and fade out when they are smaller than a pixel, so they do not flicker. Orange parts are paint worn off along the grain. After rain the wood is dark and shiny, on snow it has frost in the plane of the boards, and tyres leave dirt low on the walls and in the middle of the decks.
+
+Wall rides are now one skin of boards 4 m long and 20 cm wide, joined on the posts, instead of a box for every metre. The surface the wheels ride on (`T.deck`) is unchanged. The material uses its own set of textures and does not touch the ground shader. In a software renderer with phone settings and the wall filling the screen, a picture took about as long as before (304 to 316 ms).
+
+Scripts in powder/tools/wood: `bake_wood.py`, `wood.js`, `wood.py`, `rel91.py`. Pictures with `wl.mjs` from powder/tools/v84, time with `gp.mjs`.
+
+## Trail network for the bike, v92
+
+Course B-2 (`#b-2`, "Dirt trails" in the start menu). One mountain side, 108 m of fall, a lift, and three places on the way down where three trails part: a flow trail, and two steeper ones (roots, jumps, rocks, or straight down). 27 ways to get to the bottom, 1.0 to 1.6 km each, best time kept for every one of them.
+
+What was taken from real bike parks:
+
+- Grade. The random snow courses fall 23 to 28 % on average and up to 58 %. Published figures of well-known park trails are 8 to 12 % for flow and jump trails and 14 to 18 % for steep, rooty ones. Here: flow 6 to 8 %, jumps 9 %, roots 7 and 17 %, rocks 15 %, straight 16 %.
+- Rhythm. A bend, a straight, a bend. Jumps stand on straights, with 10 to 24 m of rest between them, each a little bigger than the last. Tables only, so whoever is too slow rolls over. Bends have berms, except where trails part.
+- Choice. The trails part on open ground, after a board with name, kind, level and direction. All end at the same place, so nobody gets lost.
+
+How it is built (`trailNet` in the page):
+
+- `NETL` holds the lines as points with bend radius, `on('flow1',…)` what stands on each. All lines sit in one index array: the main loop first, then the side trails, each with a copy of the start of the next trail behind it, so that looking ahead never ends. `can[i]` leads a copy back to its original, `EDGE[i]` says which line it is, `W(i)` wraps the main loop.
+- `T.stamp` finds the nearest and second nearest line of every half metre of ground, `T.ground` lets their beds flow into each other.
+- Ground follows the hill (`M.soil`): packed dirt on built trails, gravel where it is steeper than 11.5 % (16.5 % on natural trails) because water washes the fine stuff out, mud only on level ground in the woods, dark needle soil under trees. The creek (`M.brook`) is cut into the finished ground in steps of pools.
+- Stones and roots are real height for the wheels: `T.hard(x, z)`, the same shape that is drawn (`stoneY`). Grip on stone .76, on roots .62, less after rain.
+- The autopilot (`netPilot`) picks a line at every fork (`PK.plan`) and rides with the player's inputs.
+
+Checked with the autopilot, e-bike and hardtail: all nine trails without a fall, all 44 features started from the list, lift, race of two, WebGPU and WebGL, bike park and snow courses ride exactly as before. Not checked: real phones, real graphics cards, a real controller.
