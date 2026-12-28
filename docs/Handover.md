@@ -1,10 +1,10 @@
-# Powder v85 · Developer handover
+# Powder v88 · Developer handover
 
 27 December 2026 · [Game](http://127.0.0.1:8000/) · [Ridge Lab](http://127.0.0.1:8000/?ridge) · [Deep powder with tracks](http://127.0.0.1:8000/?powder&tracks)
 
 Powder is a browser snowmobile game with deformable snow, wind-driven particles and procedural courses. The recent work focuses on making snow contact match the physical sled and making wind effects easy to tune on a phone. The next verification target is a Pixel 8 Pro running Android.
 
-Start with [the realism and performance tracker](Realism-and-Performance.md) for measurements, reproduction steps and multiplayer plans. v42 to v85 continue from the v41 snapshot.
+Start with [the realism and performance tracker](Realism-and-Performance.md) for measurements, reproduction steps and multiplayer plans. v42 to v88 continue from the v41 snapshot.
 
 ## Run locally
 
@@ -45,7 +45,7 @@ Three.js r187 and its node-based shader system are bundled locally. Keep the thr
 
 ## What changed and how to verify it
 
-### Two snow layers and race weather, v42 to v85
+### Two snow layers and race weather, v42 to v88
 
 Read **Snow layers** in the tracker first. It is the rule all of this follows: a hard packed base with the coloured track, and loose powder on top.
 
@@ -123,7 +123,7 @@ Course code `B-1`. `bikePark()` holds all features as data (`feats`, `snow`, `wo
 
 ## Verification and next steps
 
-The following CPU checks passed against v85 using Node.js 22.24.0. Run them from the extracted root. They read the bundled HTML, including the archived v40 benchmark baseline. They use internal source markers, so update the extraction code when refactoring.
+The following CPU checks passed against v86 using Node.js 22.24.0. Run them from the extracted root. They read the bundled HTML, including the archived v40 benchmark baseline. They use internal source markers, so update the extraction code when refactoring.
 
 ```sh
 node tests/startup.mjs
@@ -147,6 +147,6 @@ Local storage holds preferences and presets per origin. Relevant keys include `p
 
 ## Snapshot identity
 
-- Game release **v85**, made from the v41 snapshot. The identifiers below belong to v41, saved site version **9**.
+- Game release **v86**, made from the v41 snapshot. The identifiers below belong to v41, saved site version **9**.
 - Source commit `5590f6f30a63fbded078eeaaef2d5af5833d64b8`
 

@@ -896,3 +896,32 @@ Grass and stones beside the trail (`grass.js`) are placed from the number of the
 **Checked:** complete park runs with both bikes and the autopilot, no falls. All 27 features cleared with the e-bike. All four lessons. WebGPU and WebGL 2 without errors in a software renderer. The bike park on packed snow gives the same picture as v84 pixel by pixel, the snow course differs only by moving particles. Same terrain, mud and water at both players of a network game. On the phone setting a software renderer needs about the same time per picture as before. **Not checked:** a real phone or graphics card.
 
 Known: the autopilot does not get up the first climb of the original course with the hardtail, on snow as well as on dry ground.
+
+# Water that moves (v86)
+
+`waterStep` simulates the puddle the rider is at: a field of water columns over the real bowl (`WET`), 128 x 128 points, 96 x 96 on touch devices, on the processor. Water flows down the difference of level between neighbours, keeps its amount, is slower where it is shallow, returns from the edge and creeps up on it. The field sleeps when the water is still. The picture reads height, slopes and stirred up air from one small texture, and the mesh of the ground follows the height.
+
+A wheel pushes on the water with the force that brakes it (`waterPush`), mostly to both sides. Waves in 8 cm of water travel at about 0.9 m/s (root of g times depth). A slower wheel sends rings ahead, a faster one drags a wedge with sin(angle) = wave speed / wheel speed, so the wedge gets narrower with speed. This follows from the calculation, it is not drawn. Falling drops make small rings.
+
+Simplified: all wave lengths travel at the same speed, finer ripples on the waves are a texture, the slopes are drawn 1.7 times as steep to be seen, and the wheels feel the still water level, not the waves. Only one puddle moves at a time in each view. In a network game each device calculates its own waves, also those of the other rider.
+
+Spray in water: thin streaks along the way of each drop instead of mist.
+
+Cost: about 1 ms a frame on the test machine while water moves, nothing otherwise. Not measured on a phone.
+
+# The manual bunny hop (v87)
+
+What was wrong in v86, measured on hard flat ground: with both sticks back he sank into the crouch and at the same moment threw himself up and back with 390 Nm for .47 s. So the front wheel rose while he was still winding up, the result hung on how long that lasted, and without the balance help he always fell backwards. The hips went back so hard that the push through the bars lifted the back wheel (67 to 100 ms). In the crouch his feet pulled the bike up, which feet on flat pedals cannot do.
+
+Now each stick does one thing, and nothing starts by itself:
+
+- Both back (`L.hp`, wound up in .18 s): crouch, hips back, chest low. No pull. The hips speed up with at most 5.9 m/s2 and he sinks no faster than his weight lets him, so both wheels stay down. He can wait there as long as he likes.
+- Left up: he stretches and pulls. A short push is enough, a jump that has begun is finished (`WH.wm`). The pull lasts as long as his hips are behind (`WH.b0`, `b1`), not for a fixed time, and fades as the nose reaches about 45 degrees (`WH.nt`), less on a ramp.
+- Right forward: he pushes the bars away until the bike is level (`WH.fk`, `fd`, `fm`), which brings the back wheel up. Left back: legs up.
+- Both let go in the air: he holds the bike still against his trunk (`WH.hd`), he does not level it.
+
+The hop button, the autopilot and everything that does not begin with both sticks back ride exactly as in v86. Numbers in `WH` after `mq`. In All by hand, full power with the weight held back still flips the e-bike.
+
+# Wheelie and manual out of the crouch (v88)
+
+v87 only knew one way out of the crouch, the hop. If the right stick stays back and the left one is only let go (not pushed up) for .08 s (`WH.mw`), he now throws his weight back as he does from a low position without the wind-up (`WH.tt`, hardtail `WH.mt`), and the balance on one wheel takes over if that help is on. If he waits in the crouch for more than .6 s his hips come forward by 12 cm (`WH.zh`). Before, the front wheel stayed so light that the bike could tip over sideways after a few seconds, mostly the hardtail.
