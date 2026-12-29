@@ -2,7 +2,7 @@
 
 A snow racing game for the browser. Ride a snowmobile or a mountain e-bike through deformable snow: a hard packed base with loose powder on top that falls, drifts in the wind, gets pressed into tracks and covers them again.
 
-This is version 100. Older versions back to v9 are in the game under Settings > Versions.
+This is version 107. Older versions back to v9 are in the game under Settings > Versions.
 
 ## Play
 
@@ -23,6 +23,7 @@ On GitHub Pages, choose Settings > Pages > Deploy from a branch, then `main` and
 | Path | Content |
 | --- | --- |
 | `dist/index.html` | The whole game: code, styles and shaders |
+| `dist/tracks/` | The courses, one folder each. `dist/tracks/README.md` tells how to add one |
 | `dist/versions/` | Older versions, opened from the settings |
 | `dist/samples/`, `dist/powder-sound-2.js` | Sounds (`powder-sound.js` is for older versions) |
 | `docs/Handover.md` | Where things are in the code |
@@ -33,4 +34,4 @@ On GitHub Pages, choose Settings > Pages > Deploy from a branch, then `main` and
 
 ## Credits
 
-Built with three.js (MIT, `dist/THREE-LICENSE.txt`). Textures and sound recordings are listed with authors and licences in `dist/CREDITS.txt`. Some recordings are CC BY and need that credit wherever the game is published.
+Built with three.js (MIT, `dist/THREE-LICENSE.txt`). The course Cypress Mountain was built by Astra, its map data and notices are in `dist/tracks/cypress/CREDITS.md`. Textures and sound recordings are listed with authors and licences in `dist/CREDITS.txt`. Some recordings are CC BY and need that credit wherever the game is published.

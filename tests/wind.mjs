@@ -1,3 +1,5 @@
+import SNOW from '../dist/tracks/snow/track.js'
+Object.assign(globalThis,{TP:512,TR:1024,TS:.5,SNOW}); // the usual size of the world
 globalThis.DIRT=false; // these tests are about snow, the page itself decides this from the course
 import * as THREE from '../dist/three.webgpu.js'
 import fs from 'node:fs'
@@ -8,7 +10,7 @@ const s=fs.readFileSync(new URL('../dist/index.html',import.meta.url),'utf8').sp
 const read=(a,b,t=s)=>t.slice(t.indexOf(a),t.indexOf(b,t.indexOf(a))),HOST=null,TRK=null,PATH0=null,GZ=0,PARK=null
 const pct=(times,p=.5)=>[...times].sort((a,b)=>a-b)[Math.floor(times.length*p)].toFixed(3)
 const factory=new Function('THREE','assert','pct','Worker','once','HOST','TRK','PATH0','GZ','PARK',
-read("let seed=TRK","function bakeWhite")+read('const CPTS=','const cAt=')+read('function courseWindZones','const bandS=')+read('const own=(k','function params41')+read('function sample41','const gx0=own')+read('function testHeight','function makeRidge')+read('const crest=z','const scenes39=')+read('function tex(d,r,type,mips)','// blast craters')+read('function stepWind','function stepRidges')+read('let preview41=','function matchRide()')+
+read("let seed=TRK","function bakeWhite")+read('const {CPTS}=','const cAt=')+read('function courseWindZones','const bandS=')+read('const own=(k','function params41')+read('function sample41','const gx0=own')+read('function testHeight','function makeRidge')+read('const crest=z','const scenes39=')+read('function tex(d,r,type,mips)','// blast craters')+read('function stepWind','function stepRidges')+read('let preview41=','function matchRide()')+
 `
 const rfD=null,dW=F32(),dWf=new Uint16Array(4*DG*DG),gx0=F32(),gz0=F32(),wk={n:0},snowfall=.4;
 bakeTerrain()

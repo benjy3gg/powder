@@ -1023,7 +1023,7 @@ Not tested: real phone, real controller, real graphics card.
 
 ## No Materials choice, v96
 
-The player asked to take out the PBR button and keep PBR off. Settings > Graphics has no Materials row any more and a saved choice is ignored.
+On request, this takes out the PBR button and keep PBR off. Settings > Graphics has no Materials row any more and a saved choice is ignored.
 
 - `PBR` (top of the uniforms) is 0. The shaders of sled, bike, props and bark are built without the surface pictures and the clear coat, and `metal_plate.jpg`, `leather_white.jpg` and `bark.jpg` are not loaded. Older versions in the game still use these files. `PBR=1` brings all of it back.
 - Everything looks like "Original" did before. Rider and dry ground have their own light and are unchanged.
@@ -1082,3 +1082,87 @@ After two players have met, the host is asked: freeride or race (`FRONT` screens
 - Messages: `race` (with run), `pick`, `free`, `best`, `cp`, `fin` (with restarts). In the bike park B-1 a race is the one trail with checkpoints. On snow and dirt it is laps as before.
 
 **Checked** in tools/v100/tests: t-trail (two browsers, whole flow), full (whole runs with the autopilot, three bikes), cps (restart at each of 54 checkpoints), forks (arrows), park1, key (keys and a simulated controller), photos. The autopilot on the hardtail slides out once on Old Timber, 44 m after the restart at checkpoint 11. Not checked: real phones, a real controller, two different networks. Two players at most, not on a split screen.
+
+## Freeride or race alone, and the level of help in the menu, v101
+
+- **Alone.** After the place, the menu asks: freeride or race (screen `how`). A race on the trails opens the trail map right after the world is built, the bike park has its one run, snow and dirt loops ask for the number of laps. The Race button in the head of the settings opens the same during a ride, and stops a race.
+- **One race code for both.** `startRace` without a connection goes to `solo`, which sets `N.race.solo`. The clock is `N.race.t`, counted from the steps of the ride, so a pause stops it. Checkpoints, restarts, signs and map are those of v100.
+- **Best times** of whole runs in `powder-race-<code>`, one per run (trail ids, or number of laps) and per vehicle, with the times at the checkpoints. The gap on the screen is the gap to that ride. A run finished by the autopilot does not count.
+- Restart, and R on the snow, start the same race again. On the trails R goes back to the last checkpoint. Any other fresh start (`restart()`) ends the race.
+- **Riding help** (`assist` in the menu): Easy, Normal, Hard, All by hand as icons, the one in use is already chosen. My own shows up when the settings are mixed, and comes back when chosen again. Pointing at one or tapping it shows what it does. It stands under freeride or race, for the guest under the room form, for a split screen under the places.
+- In a row of choices left and right move along it, up and down leave it.
+
+Checked with simulated input: tests/t-solo.mjs (trails, laps, park, help), t-front, t-net, t-trail. Not checked: a real phone, a real controller.
+
+## Picking the trails step by step, v102
+
+- **One fork after the other** (`PICK`, section 13d). Boxes show the trails that can come next (`opts(hub)`, links without a choice are taken along silently). The marked one is white, lit on the mountain, and stands beside it as a diorama. Taking it leads to the next fork, back to the one before, and the bar below is the run so far. In a finished run one trail can be changed, and the rest stays if it still fits. Everything is worked out from `T.net`.
+- **Three layouts** (`data-lay`): wide (boxes in a column, preview on the right), tall and flat for phones (boxes side by side, swiped, preview above them, the rest behind Details).
+- **Hands.** Mouse: point to mark, click to take. Touch: swipe or tap to mark, the button or a second tap takes. Keys: arrows or WASD, Enter, Q and E for the features, Escape back. Controller: cross or left stick, A, B, LB and RB for the features, right stick turns. LB used to count as a yes in menus on the bike, which is fixed.
+- **Dioramas** (`DIO`, section 13b). `strip(r)` cuts a whole trail out of the ground as a winding strip, 9 to 19 m to each side, bumps drawn higher than they are. `make(f)` is a block around one feature. Wood, slabs and logs are copied from the parts on the course, stones and roots are drawn simply. Light and shadow are kept in the colours of the points. They are drawn without perspective, by a matrix of their own (`vertexNode`), in the same pass as the mountain.
+- The page stops every drag of a finger except in a short list of places (`touchmove`). New lists that scroll must be added there.
+- The other player reads the trails while they are picked, with "…" until the run is complete.
+
+Checked with simulated input: hand.mjs (keys, mouse, swipes, controller), t-solo, t-trail, t-net, t-front, t-loop, WebGPU picture. Not checked: a real phone, a real controller.
+
+## v103: deep mud with ruts (test pit)
+
+One pit so far, 28 x 9 m, beside the finish straight of the dirt trails (B-2), reached with Settings > Features > "Deep mud, test pit". Left: wet mud, 12 cm deep, with three puddles. Right: old ruts, dried hard.
+
+**The mud is a field of columns, 2 cm wide.** Each knows how high it stands, how wet it is and how much a wheel has worked it. Each wheel is solved against it in every small step of the bike (at least 960 a second near the pit): 11 points along the tyre, 15 across. Mud carries up to its strength and then flows. Strength follows from the water in it, 11 kPa as soup, 250 kPa dry (estimates). From that alone come how deep he sinks, the drag, the grip, the walls of the rut, and their push against the tyre.
+
+**In a rut.** The walls push where they touch the tyre. In front of the axle that also turns the bars straight. A leaning wheel rests on the upper edge of the wall, which holds the bike up a little. The rider cannot balance with the bars there, so he does it with his hips and holds the bars loosely unless told to steer (`RT`, `L.rt`). Wet walls give way. Dry walls do not, so hard steering makes the front wheel climb or stick while the bike leans over, and he can fall. Nothing of that is scripted.
+
+**Drying.** Worked mud dries within the time set in World (30 s, 1.5 min, 5 min, never), untouched mud hardly, mud under water not at all. Water runs from the puddles into ruts that reach them and seeps away slowly there. Soup sags back, stiffer mud stands.
+
+**Same physics everywhere.** Mud, water and drying run in fixed steps and do not depend on any graphics setting. "Snow and ground detail" only changes the mesh, the shading, how often the picture is sent to the graphics card and how many of the flying lumps are drawn.
+
+**Code.** `makeMud` (field and wheel, no graphics, runs in node), `MU` (the pit), `mudWheel` (in the bike), `mudTick` (between the steps), `muMesh` (picture). A second pit needs an entry like `T.mud` with its bed in the terrain, and `MU` would have to become a list.
+
+## v104: cheaper deep mud, calmer in the ruts
+
+**Step rate.** Asked: is 240 Hz enough for the whole bike? Compared with a reference of 5760 Hz: 720 Hz and more match it. 480 Hz matches on the e-bikes if the side force of the tyre is damped (`fl = old + (new - old) / (1 + h * grip / (v0 * D * 12 kg))`), the hardtail is a little off. At 240 Hz the tyres chatter at walking pace. The bike is cheap: with the processor slowed to a quarter, 480 Hz saved .3 of 11.6 ms in the pit. So the bike stays at 720 to 960 Hz. The mud is now solved every second step.
+
+**Where the time went.** Mostly puddle water and copying the picture. Water falls asleep after about 3 s instead of 33 s, dry columns are skipped, and the picture around the bike is only sent while a wheel is in the mud. The parts of the mud together: 1.07 to about .65 ms a frame on the test machine.
+
+**In old ruts.** v103 let go of the bars in a rut, so the bike weaved more and more and fell in 20 of 36 rides without any steering. Now he keeps balancing with bars and hips (`RT[0]` = 0): no falls in 36 rides straight, 36 with a little and 36 with medium steering, 9 to 11 in 36 at full stick. The hardtail still falls easily in a 12 cm rut it has just made itself.
+
+## v105: hands, shoes and feet on the bikes
+
+Asked with a marked picture: the hand was bent at a strange angle, the index finger belongs on the brake lever and the others around the grip, the boots were the ones from the snowmobile, and the feet stood at a strange angle.
+
+**What he wears.** `gearGeometry` (from `gear.js`) shapes one glove and one low flat shoe, mirrors them, and takes in the cuffs of trousers and sleeves. `wear2` swaps the mesh of the rider when the ride changes, so nothing more is drawn than before. The snowmobile keeps boots and gloves. Shaping takes about 150 ms at the start of the game on the test machine.
+
+**Hands.** The brakes were turned up above the fingers. They were about 23 degrees above level and are now about 7 below, 55 mm in front of the grip. The hand turns around the grip with the forearm (`BRI.hr`), so the wrist stays nearly straight. Two more bones, `gr0` and `gr1`, stay with the handlebar and hold the index fingers on the levers (`gripBones`). They are not sent over the network, the other game works them out from hand and fork.
+
+**Elbows.** The forearm comes in at no more than 33 degrees seen from the grip, 10 of them are built into the hand. Beyond that the elbow swings back and down. On climbs the elbows are tucked in less than before, so that the wrist does not fold.
+
+**Feet.** The heel drops 18 degrees at most (was up to 33). An ankle bends about 33 degrees forward, then the heel comes up (`BRI.sh`). The ball of the foot stands over the axle, and the pedal tilts with the shoe.
+
+**Measured** over 75 s of the bike park on the autopilot, both e-bikes: wrist bent back 9 degrees half of the time, under 22 in 98 of 100 moments. Sideways 23 degrees half of the time. Position and speed after 25 s are the same number for number as in v104, so the ride itself did not change.
+
+**Not done.** The levers do not move when he brakes. Not tested on a real phone or graphics card.
+
+## v106: a sharp trail chooser on phones
+
+Reported from a phone: the 3D trail chooser was very pixelated.
+
+**Why.** The chooser is drawn into the same picture as the ride and took over its resolution. On a phone the ride uses at most 1.6 pixels per point, although screens have about 2.6 to 3. While riding, the automatic pacing lowers that further, down to half, to hold the frame rate. At worst the chooser was drawn 330 pixels wide on a screen of 1081. With several camera pictures on, it also got only the share of the main picture.
+
+**Now.** While the trail chooser or the bike setup is open (`crisp`), the picture has the full sharpness of the screen, up to 3 pixels per point and 2.7 million pixels on a phone (6 million on a computer), so that the memory suffices. Both draw far less than the ride. If frames still take longer than 27 ms, `stillPace` lowers the sharpness in steps, never below 1.5 pixels per point. The pacing of the ride (`rs`) rests meanwhile, and the ride gets back exactly the resolution it had.
+
+**Not done.** Frame rate not measured on a real phone.
+
+## v107: every course is a file, and Cypress Mountain
+
+**Courses as files.** The courses used to stand in the page itself. Now each one is a folder in `dist/tracks/` with a `track.js`, and `tracks/list.js` names them in the order of the menu. `tracks/README.md` tells how to add one, with a complete example of 20 lines. The page reads the list at the start (`courses.js` in section 1b of the script: `COURSES`, `courseOf`, `makeTrack`). The menu, the race menu, the settings, the loading bar and the checkpoints take everything from the course. A course with an error is left out, and if the data of a course cannot be fetched, the game goes to the snow and says so.
+
+Checked: the finished worlds of the old courses (heights, soil, trees, line) are identical to v106 to the last bit, for the snow course, B-1, B-2, T-1 and a random one.
+
+**Bigger maps.** A course gives the side of its world: 512 m as before, 1024 or 2048. The grids keep their number of points, so a bigger map costs hardly more, but the hills between the trails are coarser. Caves and overhangs work only at 512.
+
+**Cypress Mountain (C-1).** Built by Astra as an add-on for v101, moved into the new format. Real terrain, 2048 m wide, 1.8 km of trail, 506 m of drop, steepest part 51 %, 12 features. The credits stand under the cards where the course is chosen, the whole notice behind "All credits", again in Settings > Track, and as `tracks/cypress/CREDITS.md`.
+
+What had to change so that it can be ridden: the surveyed line was a chain of kinks. It is smoothed (2 m on average, 8 m at most, no bend tighter than 16 m). As delivered, the autopilot fell at 10 of 11 features. Jumps and landings are now worked out from the speed and the slope at that place (`launch` and `step` in `kit.js`), and the autopilot keeps to a speed worked out from bends, slope and jumps (`pacer`). It now reaches the finish with all three bikes, with one fall at most. There is no lift: whoever stops behind the finish is back at the top. The far mountains come down with the rider. The model of the mountain in the race menu fits bigger maps.
+
+**Not done.** Not tested on a real phone or graphics card. The route and features are estimates, as Astra notes.

@@ -1,10 +1,10 @@
-# Powder v100 · Developer handover
+# Powder v107 · Developer handover
 
 27 December 2026 · [Game](http://127.0.0.1:8000/) · [Ridge Lab](http://127.0.0.1:8000/?ridge) · [Deep powder with tracks](http://127.0.0.1:8000/?powder&tracks)
 
 Powder is a browser snowmobile game with deformable snow, wind-driven particles and procedural courses. The recent work focuses on making snow contact match the physical sled and making wind effects easy to tune on a phone. The next verification target is a Pixel 8 Pro running Android.
 
-Start with [the realism and performance tracker](Realism-and-Performance.md) for measurements, reproduction steps and multiplayer plans. v42 to v100 continue from the v41 snapshot.
+Start with [the realism and performance tracker](Realism-and-Performance.md) for measurements, reproduction steps and multiplayer plans. v42 to v107 continue from the v41 snapshot.
 
 ## Run locally
 
@@ -45,7 +45,7 @@ Three.js r187 and its node-based shader system are bundled locally. Keep the thr
 
 ## What changed and how to verify it
 
-### Two snow layers and race weather, v42 to v100
+### Two snow layers and race weather, v42 to v107
 
 Read **Snow layers** in the tracker first. It is the rule all of this follows: a hard packed base with the coloured track, and loose powder on top.
 
