@@ -985,3 +985,38 @@ How it is built (`trailNet` in the page):
 - The autopilot (`netPilot`) picks a line at every fork (`PK.plan`) and rides with the player's inputs.
 
 Checked with the autopilot, e-bike and hardtail: all nine trails without a fall, all 44 features started from the list, lift, race of two, WebGPU and WebGL, bike park and snow courses ride exactly as before. Not checked: real phones, real graphics cards, a real controller.
+
+## Restarts after a crash and trail gates, v93
+
+Before, a restart put the rider about 12 m before the feature at its full speed (up to 40 km/h). Whoever was not ready crashed again at once. Away from features he was sent to the top.
+
+- The player chooses before a ride on the bike (`SCR.back` in the start menu, later under Settings, Ride): `cfg.back` 0 is the feature, 1 the gate. R does the same as a crash.
+- Feature: `startOf(k)` starts at about 11 km/h, with the distance it takes to pedal up to the speed of the feature (10 to 45 m). It may start inside a bend or on rollers, never on a ramp, a gap or planks. With little room the start is a bit faster, at most 18 km/h. The Double wall in the bike park is the exception: 14 m of room, and a bike slides off a wall when slow, so 29 km/h. A fall right after a feature gives that feature again. Without a feature near, he starts 14 m before the place of the fall.
+- Gate: every trail has a gate (`gate` in `NETL`, metres after the fork, where the trails have parted). `PK.gate` is the last one passed, `atGate()` puts him there, standing. Before the first gate and in the bike park it is the start gate at the top. A feature picked from the list is always tried again at the feature.
+- The gates are real wood, the posts are solid, the bands have the colour of the trail type.
+
+Checked with a crash forced at every feature (`tools/v93/tests/crash.mjs`): all 71 features with both bikes, the game restarts by itself and the autopilot rides through without a second fall. Gate mode in the network at all 44 features, in the bike park at every sixth. Not checked: real phones, a real controller.
+
+## Brakes, v94
+
+Up to v92 a full pull at the front made 370 Nm at the wheel. The bike tips over the front wheel at about 270 Nm on level ground (hardtail 240), so everything past about 70 % of the trigger threw the rider over the bars.
+
+- `BDEF` holds the settings, `BRK` what follows from them, `brakes()` turns one into the other. `bF`, `bR`: power in %, 100 is 185 Nm at the front and 210 Nm at the back. `bFh`, `bRh`: how much of that is there with the lever half pulled (35 and 41 %). `bFd`, `bRd`: disc in mm, torque grows with it. A front power of 200 is the old brake.
+- There is no hidden help in this. With more power a full pull still throws him over the bars.
+- The autopilot and the brake help know how hard they want to slow down, so they pull the front lever further than before.
+- Bracing against the brakes (an assist) no longer comes on top of leaning back by hand. Both together took the weight off the front wheel, and it washed out downhill.
+
+Measured on packed ground, All by hand, standing in the middle, front brake alone, full pull at 30 km/h: 6.6 m, no fall. Both brakes: 5.5 m, leaning back 4.9 m. Also no fall on 15 and 30 % downhill, at 15 to 45 km/h, over bumps of 5 and 9 cm and in a bend. Old brake at the same places: over the bars or slid out. Limit: in the easier levels, leaning fully back on 30 % and pulling only the front brake fully, the front wheel can still lock and slide away.
+
+## Bike setup screen, v95
+
+The wrench button (`#setb`) or Settings > Ride opens it. Brakes, levers, fork, shock, linkage and motor are set there; the Suspension tab and the rows for brakes and motor in Settings are gone.
+
+- `SU` (setup.js) is the screen. `PT` lists the parts: name, short value, where it sits on the bike, the view, the settings and the curve. A new setting is one more line in `r`.
+- The picture is the bike of the ride itself. `draw3` poses it, puts it into an empty room 60 m above the course, draws it and puts everything back, light included. So nothing there can change the ride. Only the first player has it.
+- `DIAL` changes the parts: disc size and place of the calliper, lever while it is set, blue adjusters on the fork. It moves points of the finished meshes, found once by place and material, so the ride draws nothing more than before. If a part is modelled anew, check `__snow.DIAL.cnt`: no number may be 0.
+- How deep the bike sits is its sag. The test push uses `forkN` and `shockN`, the same springs and dampers as the ride (`BKS.spr`). They were only moved into functions, rides are bit for bit the same.
+- The line "over the bars" is 265 Nm (hardtail 240), "wheel locks" 116 Nm (105), measured on level packed ground standing in the middle. Leaning, slopes and other ground shift both.
+- Controller: up and down choose, left and right change, A opens a part, LB and RB go to the next part, the right stick turns the bike, B goes back, Start closes.
+
+Not tested: real phone, real controller, real graphics card.
