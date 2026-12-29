@@ -2,7 +2,7 @@
 
 A snow racing game for the browser. Ride a snowmobile or a mountain e-bike through deformable snow: a hard packed base with loose powder on top that falls, drifts in the wind, gets pressed into tracks and covers them again.
 
-This is version 95. Older versions back to v9 are in the game under Settings > Versions.
+This is version 100. Older versions back to v9 are in the game under Settings > Versions.
 
 ## Play
 

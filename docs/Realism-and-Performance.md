@@ -1020,3 +1020,65 @@ The wrench button (`#setb`) or Settings > Ride opens it. Brakes, levers, fork, s
 - Controller: up and down choose, left and right change, A opens a part, LB and RB go to the next part, the right stick turns the bike, B goes back, Start closes.
 
 Not tested: real phone, real controller, real graphics card.
+
+## No Materials choice, v96
+
+The player asked to take out the PBR button and keep PBR off. Settings > Graphics has no Materials row any more and a saved choice is ignored.
+
+- `PBR` (top of the uniforms) is 0. The shaders of sled, bike, props and bark are built without the surface pictures and the clear coat, and `metal_plate.jpg`, `leather_white.jpg` and `bark.jpg` are not loaded. Older versions in the game still use these files. `PBR=1` brings all of it back.
+- Everything looks like "Original" did before. Rider and dry ground have their own light and are unchanged.
+- Measured on v92 with software WebGPU: no difference beyond the noise with and without it, and turning the old button off never saved anything, because the shader stayed the same.
+
+## v97: tyres with side knobs, and what they do on screen
+
+**The switch.** Settings > Physics > Bike tyres: Simple (as before, the default) or Side knobs. With Simple the ride is the same as in v96, checked to the last digit over 40 s with both bikes.
+
+**The model.** Each tyre knows its own lean to the ground (`knob()`, values in `BKS.kn`). From 24 to 40 degrees the side knobs take over. Fully on them the grip is higher by 8 % on packed dirt, 20 % on loose dirt, 12 % on sand and mud, 10 % on snow, 0 on wood and stone. Between the centre and the side knobs there is a dip of 4 %. Grip per load falls a little when a tyre is loaded more (power -0.05). These numbers are estimates: no measured values for knobs on dirt were found.
+
+**The body.** With Side knobs the right stick moves only his body and no longer steers. Easy and Normal move his hips to the outside by themselves (`aBody`, Settings > Assists), Hard and All by hand do not. On planks the automatic does nothing, as there is nothing for the knobs to bite.
+
+**What it changes.** On flat loose dirt, 25 km/h, full left stick: radius 7.8 m with the hips centred, 6.8 m with the hips outside. On packed dirt 6.6 and 6.4 m. In seven tight corners of Root Cellar and Boneyard a simulated rider with the hips outside was as good as with the left stick alone, not better. Before, hips outside ruined the corner.
+
+**The force view** (F, or Settings > Debug > Forces) has two more pictures, `cards.js`: both tyres from behind with their lean, the knobs in contact, the grip in use as a circle and a table, and the bike from the side with a stick figure, the ground and the forces. Not shown with several players or cameras.
+
+**Known.** The autopilot falls off Log ride with both tyre models. Not tried on a real phone, controller or graphics card.
+
+## v98: a park e-bike with 180 mm of travel
+
+**What it is.** A third bike, `cfg.bike` 2 (`bike2` for player 2), Settings > Ride > Your bike or the bike setup screen: "Park e-bike, 180 mm". Modelled after photos and data of a real long-travel e-bike. All lettering in the game is made up. The other two bikes ride exactly as in v97 (checked to the last digit over 1500 frames).
+
+**Published values.** 180 mm front and back, dual crown air fork with 35 mm stanchions, air shock with 62.5 mm of stroke, motor 90 Nm and 565 W, 700 Wh, 32 teeth with a 10-52 cassette, cranks 160 mm, four-piston brakes with 220 mm discs, tyres 27.5 x 2.6 on aluminium rims, bar 800 mm, stem 50 mm. Geometry in S3: head angle 64.5, seat angle 78, chainstay 454, reach 475, stack 611, wheelbase 1263, bottom bracket 351 mm. Leverage 3.3 to 2.65, anti-squat over 100 %, anti-rise 61 % (independent linkage analysis).
+
+**Estimated.** The pivots, read off photos and fitted to that leverage (`GEOS`, result 3.31 to 2.68). Mass 24.5 kg with pedals (reviews weighed 23.9 and 24.1 kg). Turning inertias. Wheels 1.4 times as hard to spin up. Tyre grip +4 %, rolling drag +20 %. Size S3, so the same rider fits.
+
+**Code.** `GEOS`, `setGeo(i)`, `wearBike(i)` change geometry and model, the physics reads them in `setup()`. `BKA` and `BKB` are the two sets of parts. Each kind of bike keeps its own setup: the one not in use waits in `cfg.kept`, `takeBike(b)` swaps them, `ofBike(b,k)` reads one value. In code always change bikes with `takeBike(b)` before setting `cfg.bike`. Over the network: flag 16 in the packet, moving parts in `NODES[2]`.
+
+**Tests** (simulated only). Bike park lap 225 s and one fall, e-bike 223 s and one fall. B-2 down all three easy, middle and hard lines without a fall. It tips over at about 261 Nm of front brake on level ground, a full pull gives 200 at 100 %. The back wheel locks at 122 Nm. Stick hops 22 of 24, e-bike 24 of 24. The autopilot falls off Log ride, a known weak spot. Not tried on a real phone, controller or graphics card.
+
+## The bigger trail network, v99
+
+Five new trails on the same mountain side, twice the trail length of before (14 trails, 7.6 km with the lift line, 110 features). The nine trails of v92 kept their course.
+
+- Skyline (flow, 800 m), Boardwalk (wooden bridges, 270 m), Grand Tour (jump line, 790 m), Old Timber (natural trail, 660 m), Cliffhanger (rock drops and steep chutes, 930 m, the longest without a fork).
+- The network is a graph now. `T.net.hubs` are the places where trails part or join, A to G from top to bottom, each with `out`, `in`, `lead` and `p` (how far down). Every line has `h0` and `h1`. A long trail can skip hubs. `L.link` marks two short pieces without a choice. `PK.plan[h]` is the way out of hub h.
+- A long trail follows the hill (`hill` in `NETL`): gentle where it crosses it, steep where it goes down.
+- The world is a tile of 512 m that repeats, so trails may cross its edge (x below 0).
+- New to build with (in `trailNet`): `rdrop` (edge of rock), `slab`, `stairs`, `log`, `stepup`, `bridge`, `wash`, `gully`, `camber`, `bed` (sand, scree or mud where the trail has it for a reason: sand on the dry ridge, scree in the chute, mud under the bridges).
+- Rock is a deck of kind 'rock', exact under the wheels, drawn as broken plates. Logs are in `T.hard`, as round as they look: too slow and too low means over the bars. The autopilot hops them with the two sticks (`SKILL.hop`).
+- The creek ends 8 m earlier, it ran into Grand Tour. The autopilot brakes earlier for bends, it slid out on Morning Glide since the tyres of v97.
+
+Checked: all trails with the e-bike and the park e-bike without a fall, all 110 features from the list and after a forced crash. The hardtail fell once in a full run, on Old Timber at the second of the twin logs. Snow, sand and wet ground with the e-bike. Not checked: real phones, a real controller.
+
+## Races down chosen trails, v100
+
+After two players have met, the host is asked: freeride or race (`FRONT` screens `mode`, `laps`, `result`). The guest rides until then. In freeride both ride wherever they want. Only the host starts races, also from Settings, Multiplayer.
+
+- **Picking the trails** (`PICK`, pick.js). A model of the mountain (`RELIEF`, relief.js) beside a panel. The run is always connected from the top gate to the finish: tapping any trail puts it in and changes as little as possible of the rest (`RACE.through`). A section shows its trails to choose from, a slideshow of every feature with pictures taken in the game (`stand`, `shoot`), the height profile, the shares of ground and the best times of both players. The last run is kept in `powder-run-<code>`.
+- **The run** (`RACE`, race.js). Sent as a list of trail ids, both sides work out the same checkpoints (`plan`, `points`): about every 130 m and soon after each fork, on straight plain ground, never on or just behind something to jump. New trails in `T.net` need no change here.
+- **Checkpoints.** Two flags each: orange is the next one, blue comes later, green is done. Riding past the flags, a crash, or 2.6 s off the run puts the rider back before the last checkpoint passed, with run-up for what comes next (`back`). Without all checkpoints the finish does not count.
+- **Signs.** A board with an arrow at every fork and a small label with name and arrow at the top of the screen from 55 m before it. The angle is measured from the trail 13 m into the fork and drawn 2.2 times as large.
+- **Timer and map.** Time, checkpoint and gap to the other player at the last checkpoint stand under the speed. The small map shows the run in full colour and all other trails pale. The small map used to be mirrored left to right on downhill courses, it is a plain view from above now.
+- **Best time per trail** (`SECT`), from fork to fork, in races and in free rides, stored in `powder-sec-<code>`.
+- Messages: `race` (with run), `pick`, `free`, `best`, `cp`, `fin` (with restarts). In the bike park B-1 a race is the one trail with checkpoints. On snow and dirt it is laps as before.
+
+**Checked** in tools/v100/tests: t-trail (two browsers, whole flow), full (whole runs with the autopilot, three bikes), cps (restart at each of 54 checkpoints), forks (arrows), park1, key (keys and a simulated controller), photos. The autopilot on the hardtail slides out once on Old Timber, 44 m after the restart at checkpoint 11. Not checked: real phones, a real controller, two different networks. Two players at most, not on a split screen.
