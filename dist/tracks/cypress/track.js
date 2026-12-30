@@ -71,7 +71,7 @@ function scenery({T,P3,Parts,V3,beam,UP,STL,FR,place3,terrainH,cAt,cDist}){
 }
 const L=(t,u)=>[t,u];
 export default {id:'cypress',code:'C-1',type:'bike',seed:11,name:'Cypress Mountain',word:'mountain',kind:'Mountain downhill',text:'A real mountainside in British Columbia. 1.8 km down with roots, rocks and big gaps. On the bike.',card:'tracks/cypress/card.webp',go:'tracks/cypress/go.webp',
- ground:0,grounds:[0,2,3,4],race:'From the top to the finish, with checkpoints and the clock',hello:'Cypress Mountain. Ride through the gate. R starts again.',
+ ground:0,grounds:[0,1,2,3,4],race:'From the top to the finish, with checkpoints and the clock',hello:'Cypress Mountain. Ride through the gate. R starts again.',
  about:'Downhill course on real terrain, 1.8 km long, with 12 features. Built by Astra.',
  // short: shown where the course is chosen. full: the whole notice, [heading or null, [text or [text, link], ...]]
  credits:{by:'Course by Astra',short:[L('Open Government Licence – Canada','https://open.canada.ca/en/open-government-licence-canada'),L('© OpenStreetMap contributors','https://www.openstreetmap.org/copyright')],full:[

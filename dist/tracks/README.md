@@ -5,9 +5,11 @@ Every course of the game is a folder here with a file `track.js`. `list.js` name
 | Folder | Course | Code |
 | --- | --- | --- |
 | `snow` | The snow course, and the random courses that grow from a number | `D-...`, `R-...` |
+| `snowpark` | The park for the snowboard. Jumps, boxes and pipe are shapes in its own file | `S-1` |
 | `dirt-trails` | The trail network | `B-2` |
 | `bike-park` | The bike park | `B-1` |
 | `cypress` | Cypress Mountain, real terrain | `C-1` |
+| `own` | Tracks made in the track editor of the game, all of them | `M-` and the whole track as letters |
 | `test-strip` | Bumps for testing, hidden in the menu | `T-1` |
 
 `kit.js` holds what they share: the line, jumps, drops, planks, berms, the shape of the ground.
@@ -71,3 +73,13 @@ export default {id:'meadow',code:'E-1',type:'bike',seed:101,name:'Meadow',word:'
 - Bends need a radius of about 17 m or more at speed.
 - Watch the autopilot ride it (Settings, Ride) with all three bikes. Where it falls, a player will have trouble too.
 - Later versions of the game read the same files. If a change would break older versions, use a new folder.
+
+## Tracks from the editor
+
+The game has a track editor (main menu, Track editor). It needs no files: a track is a short code like `m-wtdj...` that holds everything, corners, slopes and features. A link with the code behind `#` opens the track on any device, and in multiplayer the guest gets it from the host.
+
+`own/track.js` turns a code into a course. Everything the editor and the game need is there: `KINDS` (the features), `encode`, `decode`, `tidy` (repairs whatever comes in), `plan` (line, bends, stretches, warnings), `room` (is there space and run-up for a feature), `make` (the course), `check` (parts of the trail too close to each other).
+
+- A new feature goes at the end of `KINDS`, never in between, because its number is part of every code. It needs a size in `span`, a speed in `speed` and a few lines in `make`.
+- Do not change how an existing feature or bend is built. Codes that people have shared would become another track, and two players with different versions would not ride the same ground. Add a new kind instead, or raise the version number at the beginning of the code (the first four bits).
+- To make a track from the editor a fixed course of the game, build it with `make(decode(code), 'E-1')` in a file of its own.

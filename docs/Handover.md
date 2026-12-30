@@ -1,10 +1,10 @@
-# Powder v107 · Developer handover
+# Powder v144 · Developer handover
 
 27 December 2026 · [Game](http://127.0.0.1:8000/) · [Ridge Lab](http://127.0.0.1:8000/?ridge) · [Deep powder with tracks](http://127.0.0.1:8000/?powder&tracks)
 
 Powder is a browser snowmobile game with deformable snow, wind-driven particles and procedural courses. The recent work focuses on making snow contact match the physical sled and making wind effects easy to tune on a phone. The next verification target is a Pixel 8 Pro running Android.
 
-Start with [the realism and performance tracker](Realism-and-Performance.md) for measurements, reproduction steps and multiplayer plans. v42 to v107 continue from the v41 snapshot.
+Start with [the realism and performance tracker](Realism-and-Performance.md) for measurements, reproduction steps and multiplayer plans. v42 to v144 continue from the v41 snapshot.
 
 ## Run locally
 
@@ -23,7 +23,7 @@ On Windows use `py -3` in place of `python` if needed. Stop with Ctrl+C. Opening
 | [Track Debug](http://127.0.0.1:8000/?tracks) | Belt, moving lugs and snow relief |
 | [Deep powder](http://127.0.0.1:8000/?powder&tracks) | Start in deep snow with relief visible in single-player mode |
 
-**Controls** — W/S for throttle and brake, A/D to steer, Space to crouch, C to change camera, R to restart, X for a blast and Esc for settings. On touchscreens use the on-screen controls. Drag the Ridge Lab scene to orbit.
+**Controls** — W/S for throttle and brake, A/D to steer, Space to crouch, C to change camera, R to restart, the D-pad of a controller to set the camera and Esc for settings. On touchscreens use the on-screen controls. Drag the Ridge Lab scene to orbit.
 
 ## Where to make changes
 
@@ -45,7 +45,7 @@ Three.js r187 and its node-based shader system are bundled locally. Keep the thr
 
 ## What changed and how to verify it
 
-### Two snow layers and race weather, v42 to v107
+### Two snow layers and race weather, v42 to v144
 
 Read **Snow layers** in the tracker first. It is the rule all of this follows: a hard packed base with the coloured track, and loose powder on top.
 
@@ -68,13 +68,13 @@ Read **Snow layers** in the tracker first. It is the rule all of this follows: a
 | E-bike physics | `driveBike`, `BW`, `BKS` | Two bodies, bike and rider, on two wheels that spin and lock. Bars turn by torque, the rider balances with bars, body and feet. `BKS.bf` and `BKS.br` are the brakes. See "The rider moves the bike, v63" in the realism notes. `cfg.power` (500 to 1500 W, torque grows with it) and `cfg.lim` (km/h where the help ends, 0 for none) set the motor. `L.ht` times the bunny hop: front wheel up, jump, bike drawn up |
 | E-bike rider and his weight | `poseBiker`, `BRI`, `BKS.r`, `BKS.w`, `BKS.wx`, `inp.wt`, `inp.wx`, `gp.wt`, `gp.wx` | `BKS.w` runs from -1 (back) to 1 (forward), `BKS.wx` from -1 (right) to 1 (left). `cfg.self` says if he also shifts his weight by himself. They move his mass in `driveBike` (`BKS.r`), and `poseBiker` sets the hips so that the body's centre of mass is there. The round stick is `#steer.full` |
 | Tyre tracks | `tyre` in `simMaterial`, `rutOf` | A contact record with e[39] below 0 comes from the bike |
-| E-bike sound | `bike()` in `powder-sound-2.js`, `samples/bike-2` to `4` | Chain, hub and motor from recordings, loaded the first time the bike is used |
+| E-bike sound | `bike()` in `powder-sound-3.js`, `samples/bike-2` to `4` | Chain, hub and motor from recordings, loaded the first time the bike is used |
 | Cameras | `CAMS`, `POV`, `SHOTS`, `CUTS`, `setShots`, `aimShots`, `drawShots` | Names and order, places on the rider, places on the vehicle, how the screen is cut |
 | Side view of features | `sidePlan`, `sideCam`, `sideLines`, `sideState`, `sideView` | Where the camera stands, how it moves, the drawn shape and flight, when it is on, switch for tutorials |
 | Helmet camera | `helmetCam` | Aims at the course ahead. If the nose of the sled would leave the picture, the head moves, then turns |
 | Falling off | `RAG`, `throwRider`, `stepRag`, `poseRag` | Rider as a ragdoll, back on the sled after 1 s |
 | Test strip | `TESTS`, `testTrack`, `testH` | Track code T-1, or Settings, Physics |
-| Sounds | `dist/powder-sound-2.js` (`powder-sound.js` is for older versions), `AUD`, `hear`, `heard`, `grunt`, `cue` | `hear` runs once per frame. `S.hit` says how hard, `S.bang` what it was. `cfg.snd` and `cfg.engine` are the settings. Browsers allow sound only after a touch or key. Names of sounds: `HITS`, `VOICES`, `CUES` |
+| Sounds | `dist/powder-sound-3.js` (`powder-sound.js` and `-2` are for older versions), `AUD`, `hear`, `heard`, `grunt`, `cue` | `hear` runs once per frame. `S.hit` says how hard, `S.bang` what it was. `cfg.snd` and `cfg.engine` are the settings. Browsers allow sound only after a touch or key. Names of sounds: `HITS`, `VOICES`, `CUES` |
 | Particle light | `atCorners`, `turned` | Light and rotation of small cards, worked out per corner |
 | Snow rollers | `stepRollers`, `dropRoller` | Lumps rolling down damp slopes |
 | Snow on the rider | `plast` | Direction and amount of driven snow on the clothes |

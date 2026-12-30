@@ -1166,3 +1166,525 @@ Checked: the finished worlds of the old courses (heights, soil, trees, line) are
 What had to change so that it can be ridden: the surveyed line was a chain of kinks. It is smoothed (2 m on average, 8 m at most, no bend tighter than 16 m). As delivered, the autopilot fell at 10 of 11 features. Jumps and landings are now worked out from the speed and the slope at that place (`launch` and `step` in `kit.js`), and the autopilot keeps to a speed worked out from bends, slope and jumps (`pacer`). It now reaches the finish with all three bikes, with one fall at most. There is no lift: whoever stops behind the finish is back at the top. The far mountains come down with the rider. The model of the mountain in the race menu fits bigger maps.
 
 **Not done.** Not tested on a real phone or graphics card. The route and features are estimates, as Astra notes.
+
+## v108: a faster start
+
+Reported: about 20 seconds on a phone in Wi-Fi until the game can be played. Measured on v107 with software WebGPU and a phone-shaped window: three things took the time, one after the other.
+
+| What | v107 | v108 |
+|---|---|---|
+| Download needed for the start, snow (compressed) | 2.1 MB | 1.6 MB |
+| Download, dirt trails | 5.4 MB | 2.7 MB |
+| Building the snow course (script) | 3.5 s | 1.6 s |
+| Building the dirt trails (script) | 9 s | 4 s |
+| Shaders and first picture, snow | 7 s | 4 to 5 s |
+
+Times are from the test computer, the ratio is what counts. **Settings, Quality** shows how long the last start took on this device, step by step.
+
+- **Shaders side by side.** `warm` used to build every shader one after the other and draw everything once, then waited up to six seconds. Now `sideBySide` hands all shaders of the first picture to the driver at once (`createRenderPipelineAsync`), which works on them on several cores. three.js skips a mesh whose shader is not ready, so `warmNow` calls `draw` once as a rehearsal, waits, puts the one-off flags back and draws for real. Everything hidden, empty or out of sight (`warmRest`) follows while the menu is open, a few meshes at a time. A tour through storm, night, bike, cameras and blast builds the same single shader mid-ride as v107.
+- **Shapes from a file.** Rider, helmet and the melted parts of the bikes were worked out from distance fields at every start. `bake.mjs` stores them in `shapes/<id>-t.js` (phones) and `-d.js` (computers): coordinates in steps of 25 micrometres, largest error 13 micrometres. The id is a hash of the modelling code (`const rV3=` to `})(),BKA=`). If that code changes, the page notices and works the shapes out itself. **Run `bake.mjs <dist>` again for every release that touches rider or bikes.**
+- **Download.** `three.min.js` is the same three.js r187 in one packed file; the readable files stay for older versions and tests. Phones load the ground pictures at 512 points (they were scaled down to that anyway) and the wood at 1024 x 512. A script in the head asks for everything at once, before the page has arrived. `powder-next` remembers whether the last course had dry ground. The font no longer holds up the start.
+- **Ground pictures in a worker.** Slopes and hollows are worked out beside the game (`__groundJob`), on the page itself if there is no worker.
+- **Same world, less work.** Noise by rows (`pnRow`), wood mask only where a trail has wood, trail shapes looked up by place (`hillsAt`), quicker joining of parts. The deep mud is laid out while the menu is open, on the ground as it was at the start (`D0`). `tests/worlds.mjs` compares heights, soil, course, wood mask, mud and all park parts of five courses with v107: identical, bit for bit.
+
+Not tested: a real phone, a real graphics card, Safari.
+
+## v109: the autopilot rides with a controller
+
+Up to v108 the autopilot wrote what he wanted straight into the rider: exact steering without the sensitivity setting, brakes fitted to the tyre, and on the snow course the automatic levelling. In the park he used the same stick values as a player, but not a controller, and he always had traction help, bracing and wheel lock help.
+
+Now there are three steps.
+
+1. **He knows the way.** The pilots (`parkPilot`, `netPilot`, `autopilot`, and `snowSticks` for the bike on snow) know the line, the speed and what each feature asks for. They only write down a wish.
+2. **He uses his hands.** `ROBO` turns the wish into the state of a standard controller: four axes, two triggers, LB and RB, read 60 times a second. A thumb needs about 80 ms from the middle to the edge, a finger 110 ms, so he starts his moves 45 ms earlier.
+3. **The game reads that controller** with `padTo`, the same function as for the player's: dead zones, curves, sensitivity, swapped brake levers. `inp` stays empty while he rides.
+
+`assists()` no longer makes an exception for him. He gets the help of the chosen level:
+
+| Level | What he has to do himself |
+|---|---|
+| Easy | steer, brake, hold RB before ramps, drops and logs; both sticks for the big gaps |
+| Normal | also level the bike in the air and dose the brakes |
+| Hard | also push and pull with both sticks, lean back against the brakes, balance on the back wheel |
+| All by hand | also ease off the pedals when the tyre slips or the front comes up, and hop with both sticks |
+
+What he still has over a person: he knows every feature, he knows his speed and height exactly, and he does not need time to think. Only his thumbs are slow.
+
+**Two mistakes in Easy were found this way.** The steering help was added on top of what the rider steered himself, so somebody who steered right got too much. Now it adds only what is missing. And on Cypress the brake help held everybody at 41 km/h, which is too slow for the Road Gap.
+
+His controller is drawn on the screen while he rides, and in the lessons (`padDraw`). Values that matter are in `ROBO.K`. Test: `rd.sh` and `all.sh` in tools/v109/tests ride every course with every bike on a level and list the falls.
+
+## v110: colour mood per place
+
+First of the picture effects chosen for the levels Mid-range and Gaming PC. The last pass gives the dark and the bright parts a tint each, then sets saturation and contrast, before the tone curve (`TONES`, `setTone`, uniforms `tnS`, `tnH`, `tnK`). There is a look for snow, bike park, dirt trails and mountain, each for golden hour, storm and night, and it blends when the light changes. Settings > Graphics > Colour mood of the place: Off, Soft (default for Mid-range and Gaming PC), Strong. Off on the Smartphone level. Menus, the trail chooser and the bike setup are drawn without it. It needs no extra pass and works with every kind of smooth edges.
+
+Not tested: a real graphics card or phone. Small extra pictures of the side view (`drawShots`) use the same look.
+
+## v111: action camera look
+
+For the cameras on the rider (helmet, top of helmet, chin, chest). `lensPass` bends the finished light picture like a small wide lens, with colour fringes and darker corners (`quadX`, strength `LENS_B`), and the final pass adds grain (`grK`). One pass more, only while such a camera is on. The corners of the picture stay in place, so nothing outside it is needed. Places of sun and lamp flares are moved to where the bent picture shows them, and put back afterwards. Not while the rider falls, not with several cameras at once. Settings > Graphics > Action camera look, on for Mid-range and Gaming PC, off for Smartphone.
+
+Not tested: a real graphics card or phone.
+
+## v112: drops on the lens
+
+For the cameras on the rider. Up to 30 drops (`ldV`, `lensDrop`, `tickDrops`): snowflakes from the snowfall and from loose snow at speed stick for a moment, then melt to water; riding through a puddle throws water, deep mud throws mud. The wind of the ride pushes water outwards, it runs down and dries within seconds; mud stays longest. The middle of the picture gets fewer and smaller drops, so the line stays visible. Drawn in the lens pass of v111 (`quadsX[1]`), which is skipped when no drop is there and the action camera look is off. Uses dice of its own: nothing in the ride depends on it. Settings > Graphics > Snow, water and mud on those cameras.
+
+Not tested: a real graphics card or phone. How many drops feel right while riding is an estimate.
+
+## v113: ambient occlusion, and effects that know distances
+
+`fxPass` runs after the main picture and before the lens, bloom and final passes. `FXQ.Z` turns the depth buffer into metres, `FXQ.A` looks at 12 (Medium, half size) or 16 (High, full size) places within about 1 m around each point and counts how much of the open half above it is taken, `FXQ.C` averages that over 4 x 4 pixels of the same distance and darkens the picture, less in full sun. Later effects gather in targets of their own and join in `FXQ.C`.
+
+A picture with MSAA has four distances per pixel, so these effects (`DFX`) need FXAA or no smoothing. Mid-range and Gaming PC now start with FXAA. In the menu, switching such an effect on changes MSAA to FXAA, and choosing MSAA switches the effects off; both say so. Whoever had chosen MSAA in settings of his own keeps it, with the effects off.
+
+Cost on the software GPU, against the main picture: Medium 7 %, High 10 %. Checked with WebGPU and WebGL, all cameras and several at once. The small pictures of the side view and "several at once" have no ambient occlusion. Not tested: a real graphics card or phone.
+
+## v114: volumetric fog
+
+`FXQ.L` walks from the camera to every point in 20 steps (Mid-range) or 28, at half size, up to 120 m. At each step `mistAt` gives the thickness of the mist from the height above the ground and slow noise that drifts with the wind, and the shadow maps say whether the sun reaches it, so sun and shade show in the mist. The headlight lights it at night. `MISTS` holds thickness and height per place and light: thickest on the mountain and in a storm. Settings > Graphics > Fog in the hollows and between the trees: Off, Light (Mid-range and Gaming PC), Thick. It is only for the eye. It needs FXAA like ambient occlusion.
+
+Cost on the software GPU, against the main picture: 15 %, with ambient occlusion together 20 %. Snowflakes and spray have no distance of their own and are fogged like what is behind them. Not in the small extra pictures. Not tested: a real graphics card or phone.
+
+## v115: volumetric lighting
+
+The walk of the fog (`FXQ.L`) now also gathers light in clear air, up to about tree height: sun where the shadow maps let it through (`beS`), and the headlight with the shadows of trees, posts and hills (`beH`). It adds light and hides nothing. In a storm there are no sunbeams, at night the moon gives faint ones. Fog and beams share one pass. Settings > Graphics > Light beams in the air: Off, Soft (Mid-range and Gaming PC), Strong. The older flat light shafts under "Bloom and light shafts" stay as they are.
+
+Cost on the software GPU, against the main picture: beams alone 14 %, beams, fog and ambient occlusion together 26 %. Not in the small extra pictures. Not tested: a real graphics card or phone.
+
+## 116. Track editor (v116)
+
+Main menu > Track editor. A map from above: bends are dragged, features are put on the straight stretches, every stretch has its own slope, and a test ride starts from any place. After the ride the falls are marked on the map.
+
+**One small list is the track.** Corners (place, radius, berm or wooden wall, slope of the stretch behind it) and features (kind, stretch, metres, size 1 to 5). `tracks/own/track.js` packs it into 75 to 200 letters and digits with a check sum. The code goes wherever a course code goes: the address, the room and invite links, the hello of a multiplayer game, best times. So sharing and racing needed nothing new.
+
+**The same functions draw and build.** `plan` gives line, bends, stretches and warnings in about 2 ms and runs with every move of the finger. `make` builds the real course (10 to 50 ms) as soon as the hand rests, for heights, hills, side view and `check`. The hills on the map follow the rule of the game (every point takes the height of the trail near it).
+
+**Features that can be ridden.** `tests/grid.mjs` puts every size of a feature on slopes of 5, 9, 13 and 17 percent and the autopilot rides them. Gap jumps failed at first: the landing was laid for the exact speed, and who came a little slower hit the front face of it. Now it is laid for 85 percent of the speed (dirt jumps 92 percent). `room` also works out how fast a rider can be at the lip after the bend or feature before it, and warns when the run-up is too short.
+
+**Nothing odd may freeze the game.** Codes come from other people. `decode` checks sum and length, `tidy` limits every number, `plan` refuses lines without room for gate, finish and lift, and `make` returns null then. 700 random shapes were tried, folded ones too.
+
+**Hands.** Finger, mouse, keys and controller end in the same actions. With keys or a controller there is a cross in the middle of the map: move the map under it, A or Enter picks, again grabs, again puts down. LB, RB or Q, E go from one thing to the next. D-pad or Tab goes into the panel.
+
+While the editor is open the 3D world is not drawn. The editor belongs to the world that is loaded and is made again with the next one, what has to outlive a test ride is in session storage (`powder-test`, `powder-try`, `powder-hist`, `powder-falls`). The tracks are in local storage (`powder-own`).
+
+Way back without a lift: `liftTerrain` now leaves it out, so that it does not pull the hills up where it crosses the trail. Cypress has a map of its own and is not affected.
+
+## v117: puddles mirror what stands around them, bands on the ground fixed
+
+Screen space reflections (`cfg.ssr`, `mirror` in the composite pass `FXQ.C`). The ground shader writes into the spare alpha channel, above 1, how much a point mirrors (`u.rfK` on), and then leaves its own painted mirror out, so only one of the two ever draws it. The pass uses the same waves as the ground (wind and wheels), walks the mirrored line of sight in 36 steps spread evenly over the picture, refines a crossing seven times and accepts it only if the point found really lies there. Lines that reach the end freely take the sky from the picture. What is not in the picture (things above or beside it) is mirrored as before: painted sky and forest edge. The small extra pictures and the bike setup have no such pass, `rfK` is 0 there.
+
+Water only. Tried on ice too: hardly visible, but specks along crests, so ice stays as it was. On snow courses the effect does nothing and costs nothing.
+
+Fixed: ambient occlusion drew dark horizontal rows on flat ground since v113. Distances are read from the nearest picture point, but the place was worked out for a spot between points. Now both use the middle of the point (`mid`).
+
+Cost on the software GPU, against the main picture, bike park with a puddle: reflections 3 %, all depth effects together about 47 %. Not tested: a real graphics card or phone.
+
+The loading screen shows the version beside the name. The list of versions (`const VERS=[[117,…`) now stands in a small script right after `#load`, in braces, and the game code reads it from `self.__vers`. Release scripts edit that one line as before, and the loading screen follows. The braces matter: an older version is written into the same window, a second `const VERS` there would stop the page.
+
+## v118: bounced light
+
+Settings > Graphics > Light bounced between near things (`cfg.gi`): Off, Soft (Gaming PC), Strong. Pass `FXQ.G`, half size: each point looks at 20 places within 2.4 m (`GIR`), and what stands in front of it gives some of its colour, weighted by angle and distance. The composite pass multiplies that with the guessed own colour of the surface: its brightness against the light of the sky, which is right in shade, where bounced light matters. Only what is in the picture gives light. Sunlit snow lights the underside of the machine, the tail light reddens the tunnel, a red jacket tints the snow beside it. A quiet effect on purpose.
+
+It needs the distance of every pixel, so it is in `DFX` and does not go with MSAA. Cost: see tests/cost.mjs, about 10 to 15 % of the main picture on the software GPU. Not tested: a real graphics card.
+
+## v119: wind where there is no snow
+
+Falling flakes were drawn on dry ground as soon as the wind passed 18 km/h. They are off there now. Instead `AIR` (air.js, right after the flakes) draws three things, all without memory on the graphics card and none of them part of the ride:
+
+- **Needles, twigs, yellow leaves:** cards in a box of 17 m around the camera that move with the integrated wind (`flow`), like the flakes. A map of how close the trees stand (`td`, 256 x 256) decides where there are any. Six in ten hop along the ground, the others sail. The bike throws up those in its wake.
+- **Dust:** a few large soft cards over dirt, not near trees, not over mud. `AIR.dry` turns it down when the ground gets wet.
+- **Ribbons:** at most 20 (12 on a phone), started ahead of the camera and carried by the gust, a third of them with a loop.
+
+Cost: within the noise of the main picture on the software GPU. Not tested: a real phone or graphics card. Wind still does not push the bike.
+
+## v120: temporal antialiasing as a choice
+
+Settings > Graphics > Smooth edges: Off, FXAA, Temporal, MSAA (`cfg.aa` 3 is Temporal). FXAA stays the default. `tJit` shifts the main picture by a fraction of a pixel (8 places in turn), `quadT` mixes it with the picture before (`TA`, two targets). Scenery is looked up where it stood in the last picture (distance and last view `tOld`), rider and machine stay where they are on the screen: the same mask as for the motion blur. Old colours that do not fit the 3 x 3 pixels around are pulled back to them, so nothing trails. The old picture is read with a sharp curve, and the final pass sharpens a little more.
+
+Works together with all effects that need the distance of every pixel. The small extra views, the bike setup and the trail pictures have no such pass and use FXAA then. Cost on the software GPU about 6 % of the main picture. Not tested: a real graphics card. Tests: tests/mot.sh rides the same stretch once per mode and keeps the last picture.
+
+## v121: rain on the bike tracks
+
+Settings > World > Rain replaces the snowfall slider on dry ground (`cfg.rain`, `rainfall`, 0 to 1). It goes over the network with the other weather.
+
+- **State:** `WX.film` is the water on hard surfaces, 0 to 1. It fills in seconds and dries in one to two minutes, faster with wind. It runs in fixed steps of 1/60 s, because grip depends on it, so it is the same on every device.
+- **Grip:** wood up to 22 % less, roots and stones up to 22 % less, rock up to 18 % less. Dirt keeps its grip for now, changing dirt comes with the next step.
+- **Picture:** `RAIN` (rain.js) draws streaks around the camera and small crowns where drops land, none of it under a roof. Overcast light, no sun disc, soft shadows. Wet ground is darker and shines, puddles get rings (`ringsAt`), less dust.
+- **Lens:** rain lands on the lens of the helmet, chest and chin cameras (`tickDrops`), more of it when fast, about four in ten drops are large. `cfg.drops`: 0 off, 1 rain, snow and mud, 2 rain only (default on the Smartphone level).
+- **Sound:** `powder-sound-3.js` with a recorded loop (`samples/rain-1.mp3`, CC0). Older versions keep loading `-2`.
+
+Tests (tests/): ride.mjs runs the autopilot with the ground held wet. B-1, B-2 and Cypress with all three bikes: one fall in nine runs (bike 1 on a skinny). costr.mjs: the rain is within the noise of the main picture on the software GPU. ui.mjs, snd.mjs, air.mjs (pictures). Not tested: a real phone, a real graphics card, how the rain sounds through speakers.
+
+## v122: the ground changes with the weather
+
+`WX.W` is how wet the soil is on top, `WX.F` how much water stands in it, both 0 to 1 for the whole course. They run in fixed steps of 1/60 s. Rain fills W first and F after it, wind and sun take F away first. In steady rain: slick after about a minute, mud from about the fourth, as wet as it gets after six. Dry again after about ten minutes.
+
+- **`SOIL` (soil.js):** for every point of the trail it knows how level it is, whether speed is needed there (jumps, drops, wood and climbs never turn to mud) and which hollow it belongs to. Each step works out a few hundred points and writes mud and water into `SO.d`, the map the wheels and the shader read. Cost .002 to .005 ms a step.
+- **Hollows:** found by a flood from the edge of the trail inwards. `soilDips` (dips.js) digs shallow dips of 4 to 5 cm where the trail is nearly level, a dry ride hardly notices them. Track codes do not change.
+- **Memory:** only where wheels have been (`SOIL.R`): they knead wet ground to mud. A restart sets it back, a new roll-in keeps it.
+- **Grip:** packed dirt .80, damp up to .88, slick .65, mud .42 as before. Damp sand is firmer. Wood when wet 12 % less (22 % in v121).
+- **To the graphics card:** squares of 64 x 64 points, the nearest first, one every second frame (third on phones).
+- **Settings > World:** Ground at the start (`wets`), Ground changes (`wspd`: slowly, normal, fast). "After rain" is only listed where it is already chosen, it now starts wet and dries.
+- **Best times:** a wet run has a time of its own (`wetRun`).
+- **Network:** the host sends W, F and film every two seconds, and the worked ground to somebody who joins.
+- **Autopilot:** slower in corners and brakes earlier on slick ground.
+
+Tests (tests/): soil.mjs (numbers over time), ride.mjs with HOLD (falls, dry, slick, soaked), netwx.mjs (host and guest), up.mjs (upload to the graphics card), best.mjs. The autopilot had no falls dry and 0 to 2 on a whole run when wet, mostly on the skinny on B-1, because its line is a little off there. Not tested: a real graphics card.
+
+## v123: deep mud with ruts on the trails
+
+When the ground is soaked (`WX.F` over .5, `WX.W` over .6, after about four to five minutes of steady rain or with Ground at the start on "Soaked"), a few hollows give way. The same field of 2 cm columns as in the mud pit lies over the trail there, so the wheels cut ruts, water runs into them and the walls of a rut catch the wheel.
+
+- **Where:** `SOIL.deep`, up to six on the network tracks and three on the others. Only hollows on a straight, level piece, never before jumps, drops, wood or climbs, never near the pit.
+- **`MH` (hollow.js):** one field of 9.2 x 9.2 m that moves to the hollow he comes near (42 m), filled 16 rows a frame. `MP` is the pit, `MU` the one in use, `mudPick` decides. The mud is 7 to 12 cm deep, with the water of the puddle and two shallow old ruts in it.
+- **Ruts stay** until another hollow needs the field or the course is restarted. Rain keeps them soft, without rain they dry (Settings > World > Ruts in the deep mud dry within).
+- **Picture:** the ground mesh is lowered under the field (`mudHole`, `u.mh`, `u.ms`), the puddle there belongs to the field.
+- **The same on all devices**, only the mesh gets coarser. In split view both riders share one field. In a network game each player has a field of their own, so each sees only their own ruts.
+
+Trap: `step()` itself calls `mudTick`. Tests that call it as well hide it when the game does not (it was off on tracks without a pit during the work).
+
+Tests (tests/): holf.mjs (rides through every hollow, four lines, three steering inputs), dryh.mjs (drying, pit and hollow by turns, restart), spl2.mjs (split view), nethol.mjs (network), ride.mjs (whole runs). Not tested: a real graphics card.
+
+## v124: wires across the trail network
+
+Dark wires ran low over the whole map of the trail network. They were not the cables of the lift. They were seven roots of Old Timber. This trail crosses the edge of the map tile, where x jumps from 0 to 512. A root is put on the side of the map where it begins. Its side branch was not, so a branch began at one edge and ended at the other, 512 m away. The branch now follows its root (`mat` in `tracks/dirt-trails/track.js`). The wheels use the same list of roots, so the seven small bumps along these lines are gone too.
+
+Check for anything built from points near the edge of the map: no piece may be longer than half a tile. `tools/v124/tests/rt.mjs` lists such roots and logs, `who.mjs` lists every object of the park that is wider than 45 m. Only the cable of the lift should be left.
+
+## v125: ground pictures without a pattern, and a ridden line
+
+The dirt and grass pictures had big light and dark patches in them and repeated every 2.2 and 2.6 m, so the patches showed as rows.
+
+- **`dirt2`, `grass2` (bake_ground2.py):** the same grounds without the big patches. Older versions keep `dirt` and `grass`. Patches now come from noise in the shader (`pat`, `grassTone`).
+- **`hexGround` (hex.js):** the ground is cut into six-sided patches of about 2 m, each shows the picture turned and moved by chance (hex tiling, Mikkelsen 2022). Two patches at most are mixed at a border instead of three, in a narrow band and by height. Past 34 m nothing is mixed. Used by the ground and by the mesh of the deep mud, for all five grounds. Depth between stones fades out at a border.
+- **Ridden line (`line`):** as wide as the trail allows. Pale, smooth and calm in the middle (`calm` in `L`), darker and looser at the sides. Only a picture, grip is the same.
+- **Cost:** see the numbers in tests/ab.mjs: two pages in one browser, drawn in turn, software WebGPU, phone setting. No new texture binding, the ground is still at 16.
+
+## v126: snowboard
+
+The third ride on snow. It has no motor and no rails: he turns because the board bends on its edge, and on the flat he has to push.
+
+### Model (board-phys.js)
+- **Two bodies.** The board (10 kg with bindings and boots) and the rider (76 kg) on legs. The legs carry springs and dampers and pass on only what a body can: a limited force at the feet, a limited torque at the ankles. About 0.72 ms per small step.
+- **The board** has a sidecut, bends under load and twists between the feet. Its edge is cut into points; each reads the snow below it, so the packed base and the powder on top work as they do for the other rides.
+- **Carving.** With edge angle φ the bent edge draws an arc of about R = R_sidecut · cos φ (Lind and Sanders, arXiv physics/0310086). Speed and lean belong together as in the equation of ideal carving (Komissarov, arXiv 1812.02539). The edge holds as long as the snow does. If the load across is too high it breaks out and the board skids.
+- **Snow.** Pressure decides how deep the edge goes in, shear strength decides how much it holds (Journal of Glaciology, penetration and shear of snow by an edge; F = N · tan ψ, Sports Engineering 2021).
+- **Our estimates:** stiffness in bending and twist, and the strength of the legs. No measured values for one certain board.
+
+### Riding
+| | Controller | Keyboard | Phone |
+|---|---|---|---|
+| Edge, how hard he turns | left stick | A, D | steering thumb |
+| Weight to nose or tail, shoulders | right stick | arrows | thumb up or down |
+| Board across, stop | LT | S | Brake |
+| Jump | hold A, let go | hold Space, let go | hold Crouch, let go |
+| Back foot out or in (a switch, not a hold) | L3 | G | by itself while Push is held |
+| Push along with the foot out | left stick forward or back | arrow up or down | Push |
+
+### One foot
+On a course that is not only downhill he takes the back foot out. The foot goes down beside the board, pushes, and the body follows, one short hop after the other. The push is a real force on the snow with a limit on force and power (560 W), so it gets weaker uphill and with speed. The front foot turns the board, the upper edge digs in on a slope. In the bench he climbs 4° at 2 m/s, 8° at 1.5 m/s, 12° at 1.2 m/s and 17° at 0.9 m/s. No course is forced on anyone.
+
+### Autopilot
+`boardSticks` uses the same simulated controller, presses L3 himself and pushes with the left stick.
+
+### Results
+- Bench: slow rides 0 falls of 336, in deep powder 1 of 336. Slalom 7, brake 1, kicker 0, powder 0 of 300 each. Landings with the board slightly turned 0 of 96. Harsh waves 42 of 144.
+- Round course, autopilot, 3 starts of 150 s: 2, 3 and 5 falls. Downhill courses: 3 falls in 40 s to 8 in 100 s.
+- Two boards in split screen and a board with a snowmobile online ran without errors.
+
+### Known weaknesses
+- With the brake held on steep snow he keeps slipping at 1.2 to 1.5 m/s instead of stopping.
+- The autopilot falls much more than on the snowmobile, most in the row of small bumps, after big drops and between trees.
+- Not tested: real phone, real controller, real graphics card, a picture of another player on the board.
+
+### Code
+`patch.py` puts it all in, `cfg.ride` 2 is the board. Course records have their own key (`-board`). The sound file stops the track noise for `s.board`. bench/ holds the physics alone in node, tests/ the game in the browser.
+
+## Bike setup lab, v127
+
+The setup screen now offers free forks (100 to 200 mm), shocks in many sizes (air, coil, air without a second chamber), wheels 26, 27.5, 29 and 32 front and back, and one-tap tests with replay.
+
+- `build.js`: the parts and what they weigh, `buildBike` (geometry, leverage and travel from the parts), the fit rules. A wheel or shock that does not fit the frame is locked and says by how many mm.
+- `mkBike(W0)` is the former `driveBike` as a factory. The lab runs a second copy of the same ride code with its own bike, ground and springs, so a test shows what the ride would do. There is no second model of the physics.
+- `lab.js` runs the tests (push, drop, bumps, kerb, braking, climb, dip) with a fixed step and records every step. `labui.js` plays the record back: scrubber, travel gauges, hub paths, graph, and the same test with standard parts (or least and most) beside it.
+- `info.js`: one text and one demonstration per setting.
+- Standard parts ride bit for bit as in v126, checked on all three bikes. All new physics acts only away from standard.
+- Found while checking every setting: slow compression at the shock and damping at the end of the travel did next to nothing. Both work now. Anti-squat moves the back by about half a millimetre per step of the slider. The wheel path and one wheel size up or down change little in most tests.
+- Other players see the parts: wheels, fork and shock go over the network as moving parts, as before.
+- The weights, stiffness of the parts and the room for tyres are estimates, not measured on real bikes.
+
+Not tested: real phone, real controller.
+
+## Spike tyres, v128
+
+A choice on the wheels page of the bike setup: never, on snow courses (standard), always; on both wheels or in front only. Each bike keeps its own.
+
+- `spikesOn(front, snow)` says whether a wheel wears them. In `mkBike` the grip on snow is worked out once for rubber and once with spikes, `sg` is the relation, and each wheel uses it (`w.sg`). On dirt courses only bare rock changes.
+- Ice .24 with rubber and .54 with spikes. Measured on smooth ice, bicycle tyres with studs reached up to 2.5 times the friction of tyres without them at a locked wheel (VTI report 862). Packed snow .80 and .88, loose snow the same for both, bare rock 8% less, rolling 10% more: these are estimates.
+- The snow in this game holds more than real snow. A measurement of studded bicycle tyres on packed and loose snow found .34 to .42. The spikes were fitted to the relation, not to these numbers, so everything else stays as it was.
+- In the lab, braking and climbing can be tested on dirt, hard snow and ice. From 30 km/h with 75% of both levers on ice: 10.9 m with rubber, 6.4 m with spikes.
+- The pins are one mesh per wheel, made when first needed (`XTRA.studs`). They cast no shadow and are not sent to other players.
+- With "never" the bike rides on snow bit for bit as in v127, and dirt courses do so with the standard setting.
+- Known: with a full stick and more speed all the time, a bike on ice with spikes slides out after some seconds. Rubber did the same before on ground with that much grip.
+
+Not tested: real phone, real controller.
+
+## v129: quad
+
+A second ride on dirt, in the bike park, on the trail network, on Cypress and on the dry courses. Choose it with the ride button or under Settings > Ride ("On dirt you ride").
+
+### Model (quad-phys.js)
+- **Machine.** Sport quad: 449 cc single, five gears, chain to a stiff rear axle without a differential. Front double wishbones with 9.8 in of travel, rear swingarm with 11.0 in. Wheelbase 50 in, tyres 21x7-10 in front and 20x10-9 at the back, 184 kg ready to ride.
+- **Bodies.** The chassis is a free rigid body. The front wheels move on their own springs, the rear axle as one piece, so both rear tyres always turn at the same speed. That is why a quad wants to go straight on and has to be thrown into a bend, by weight or by gas.
+- **Rider.** 86 kg on legs and arms with limited force. When the machine throws him further than his arms and legs can hold, he is off.
+- **Tyre.** Slip along and across share one friction limit, with a peak and a fall behind it, a side force that builds up over a short way, and stiffness from the load. Ground under each wheel: grip, drag, water, mud and depth, read as for the bikes. The wide soft tyres sink in less than half as far.
+- **Engine.** Torque curve, clutch, automatic gears, engine brake. The spin of the wheels lifts or lowers the nose in the air, so gas and brake work there.
+- **Our estimates:** moments of inertia, tyre stiffness, torque curve and gear ratios. No measured values for one certain machine.
+
+### Riding
+| | Controller | Keyboard | Phone |
+|---|---|---|---|
+| Bars | left stick | A, D | steering thumb |
+| Gas | RT | W | Gas |
+| Both brakes | LT | S | Brake |
+| Back brake alone | LB | K | |
+| Weight | right stick | arrows | |
+| Push off | hold A, let go | hold Space, let go | hold Crouch, let go |
+| Reverse | hold the brake at a standstill | same | same |
+
+### Help
+The switches of the bikes apply: lean into the bend, traction, wheelies, brakes, levelling in the air. All off means that he rolls over in a fast bend unless the player leans.
+
+### Autopilot
+Same simulated controller. In the bike park he goes round narrow planks, since the quad is wider than they are, and in the air he uses gas, brake and weight.
+
+### Sound
+`powder-sound-4.js` adds a big four-stroke single that follows the speed of the quad's own engine and its gear changes. The other player's snowboard no longer sounds like an engine.
+
+### Results
+- Bench with help: no falls in corners; jumps, drops, waves, side slopes and steps 7 of 114 (40 cm waves at speed, 20 to 30 cm steps). Without help in corners: 0 of 144 when the player leans, he rolls over on good grip when he does not.
+- Autopilot: trail network 1 fall in about 7 minutes of separate stretches. Bike park 0 to 2 falls in 80 s, mostly at the roll-offs. Cypress 0 to 1 per minute. Dry courses 0 to 1 in 70 s.
+- Autopilot with all help off still falls often, 6 to 9 times in 70 s.
+- Snowmobile and bike ride exactly as in v128.
+
+Not tested: real phone, real controller, real graphics card.
+
+## v130: every ride on every track, chosen in the menu
+
+Right after Singleplayer or Multiplayer the menu asks what he rides: snowmobile, bike, snowboard or quad. On one screen player 2 is asked too. The ride button in the game goes through all four, on every track. A run does not have to be completable, and nothing is blocked: the card of a track says why a ride probably does not suit it.
+
+- `cfg.ride` and `cfg.ride2` hold the ride for all tracks: 0 snowmobile, 1 bike, 2 snowboard, 3 quad. `cfg.any` and `cfg.any2` say that he has chosen. Until then dirt starts with the bike, as before. Ask `rideNo()` or the flags `onBike`, `onBoard`, `onQuad`, never the kind of track.
+- `misfit(track, ride)` gives the warning, or nothing. A track can say `suits: ['board']` (names: sled, bike, board, quad), then all others get one. It asks `groundFor` for the ground, so a track with snow on it loses the warnings about bare ground.
+- `rideH(x, z)` is the surface that carries every ride: ground, wood, rock, deep mud. `bareAt(x, z)` says whether it is bare and fills `GRD` with the grip of a tyre there.
+- **Snowmobile on bare ground.** The skis drag with .40 of their load on dirt and .22 on wood, against .03 on snow. The track holds as well as a tyre, and runs heavier without snow to cool and wet its slides. He gets along everywhere, with less speed and wide bends.
+- **Snowboard on bare ground.** The sole drags with .25 on dirt and .17 on wood, against .042 on snow. He pushes himself along at about 1 m/s.
+- **Quad on snow.** The tyres hold as on the packed base for the bike (.80), on ice .24, and sink into powder about half as deep as it is. Its print is as wide as its tyres.
+- The numbers for ski and sole on dirt are estimates.
+- After a fall in the bike park the snowmobile and the snowboard start again at the feature, like the bike.
+
+### Results
+Autopilot, 40 s each. Snowmobile: no falls on the round snow course, the dry course, bike park, trail network and Cypress. Snowboard: no falls on the round course, dry course and bike park, about 1 m/s. Quad: none on snow round, one on a downhill course. On snow and dirt the snowmobile and the bike ride exactly as in v129.
+
+Not tested: real phone, real controller.
+
+## v131: the snowpark
+
+Course `S-1`, folder `tracks/snowpark`, made for the snowboard (`suits: ['board']`). 1.7 km downhill, then it goes on at the top of the next run, like the downhill snow courses.
+
+| Metres | What | Size |
+| --- | --- | --- |
+| 40 to 412 | Carving bends | piste 20 m wide |
+| 446, 498, 550 | Three rows of small jumps | left lips .62 to .8 m, right .95 to 1.25 m |
+| 675 to 780 | Five boxes | 8 to 15 m long, .4 to .9 m high |
+| 886 to 1012 | Half-pipe | |
+| 1022 to 1232 | Powder between trees | up to .42 m deep, with pillows |
+| 1339, 1401 | Two rows of big jumps | left about 1.1 m, right 1.8 and 2.3 m |
+| 1439 to 1473 | Side hit, a bank on the left | 2.1 m |
+| 1497 to 1689 | Banked slalom | banks up to 3 m |
+
+- **Level features.** The line crosses the fall of the mountain, which would tilt every jump by about 6 % to the side. The course takes that tilt out, so jumps, boxes, pipe and the start stand level.
+- **Landings.** No landing is steeper than .34, with a soft curve at its end.
+- **Boxes** are a floor for every ride (`boxOn`, `bikeH`): no snow, as smooth as ice. With help on, the stick turns the board there only a quarter as much.
+- **New for course files:** `exact` (the line lies exactly as given), `wide` (half the piste in metres), `shape(s, d)` (height added to the ground), `boxAt`, `decor`, `signs`, `marks` (flags), `way` and `calm` (line and calm hands for the autopilot).
+- **Hole in the snow behind jumps, fixed.** In the air the board reported a print depth of -1. The track shader took the root of it, and the invalid number spread through the track map as a deep hole. It was only in the picture, not in the physics, and happened on every snow course.
+- Versions before 131 read the same track files but cannot build this course, so it is hidden there.
+
+### Results
+Board physics alone, help on, 6 to 16 m/s: no fall on any jump. At 18 m/s the big right lanes land too hard. The autopilot falls about once in 30 to 60 s, mostly on the jumps and boxes. Snowmobile, bike and quad: no fall in 70 s of autopilot. Snowmobile on the snow course, a downhill course and the bike park, and the bike in the bike park: same place as in v130 after 40 s. The bike on snow differs by centimetres from run to run, in v130 as well.
+
+Not tested: real phone, real controller, real graphics card, two players together on this course.
+
+## v132: repair of the start with the quad
+
+Since v130 the first hint is written while the game is still being set up. For the quad that text asks whether a controller is connected, before the controllers exist, and the start stopped with an error. `padIn()` answers that question safely at any time. The same repair is in the stored versions v130 and v131. `tests/st.mjs` starts the game with a saved ride: run it for every ride (`CFG='{"any":1,"ride":3}'`) before a release.
+
+## v133: the weather is chosen with the track
+
+On "How do you want to ride?" there is a strip "Weather" above "Riding help", built the same way: eight kinds, one always chosen (sunny at first), one line that says what it does. On one screen and over the internet it is a page of its own, "What is the weather like?". The host chooses, both ride in the same weather. Bike park, trail network, Cypress and own tracks also ask "On dirt" or "On snow". Snowfall and blizzard pick snow, light rain and downpour pick dirt, and both can be changed: rain on snow and fresh snow on dirt work.
+
+- `SKIES` in sky.js holds the eight kinds: 1 light snow, 2 snowfall, 3 blizzard, 4 sunny, 5 overcast, 6 light rain, 7 downpour, 8 changing. `cfg.sky` is saved for every place, 0 means that the rider set the sliders himself. `skySet(k)` gives the settings that belong to it.
+- **Changing** goes through all kinds in the order of `SKYSEQ`, one every 30 seconds (twice as fast a fade as a real front), and fades between them. `WX.t` is its clock, `WX.o` where it began. A race always begins with the same weather, so that times compare. The ground changes twice as fast in it.
+- **Snow on dirt.** `WX.S` from 0 to 1 is a thin white cover, a picture and a loss of grip, no height. Tyres lose 25 % on dirt and 18 % on wood and roll heavier. From .6 on a sole and skis slide on it. Sun and rain take it away.
+- **Rain on snow.** `WX.W` makes the snow heavy: it packs, sticks and throws less dust (`kdNow`).
+- **Trail network in snow.** Always possible in the settings, now in the menu. The trail map crashed there in a race, fixed.
+- **Editor.** "Weather" under "Ground", with "Up to the rider". Four more bits at the end of the track code; codes made before stay as they were, and a course file can say `sky: 7`.
+- Over the internet the message `wx` carries `S`, `t` and `o`. The very first change of weather after joining was not sent to the guest, fixed.
+- Versions before this one know three lights and stopped at a higher number. `LO` saves `mood` in the old range and the real one as `light`.
+
+### Results
+Autopilot. Trail network in snow and with snow on the dirt: no falls with the three bikes. Bike park with snow on the dirt: 2 falls on narrow wood, about as on soaked wood; dry exactly as before. All four rides 40 s each in several kinds of weather on dirt, in snow, on the round course and in the snowpark: only the quad fell, on the steep mountain in snow (3 times). Two browsers: same weather, clock and ground.
+
+Not tested: real phone, real graphics card.
+
+## v134: motocross bike
+
+Fifth ride (`cfg.ride` 4, flag `onMoto`), on every track. A 450 four-stroke with 56 hp, 109 kg, 310 and 300 mm of travel, 21 and 19 inch wheels and 26.1 degrees of steering head angle, as published for this class. Masses of the parts and pitch inertia come from a doctoral thesis on off-road motorcycles (Southampton 2020). Tyre stiffness, yaw and roll inertia and the damping are estimates.
+
+- **Physics** (`moto-phys.js`, 1000 steps a second): chassis free in all directions, front wheel sliding along the leaning fork, back wheel on the swingarm, rider as a mass of his own on legs and arms. Nothing holds the bike up. It stays up because the front wheel is steered under its weight, so a bend begins with a short turn of the bars the other way. Below about 10 km/h a foot helps, with the force a leg has.
+- **Tyres**: round, one grip curve for slip along and across, and a leaning tyre pushes to the side it leans to. The round tread is laid onto the ground at seven places, so edges push in the right direction. The quad still has the simpler contact.
+- **Engine**: torque curve, clutch, five gears, engine braking with a slipping clutch. In the air gas lifts the nose and the back brake drops it, because the back wheel is a gyroscope. Turning the bars in the air rolls the bike.
+- **Controls** as on the quad, the left stick lays it over. LT brakes mostly in front. Brake held at a standstill: he pushes it back with his feet.
+- **Helps**: traction (also watches the sideways slide), wheelie, brakes (also lets go in front when the back wheel gets light), levelling in the air. All by hand: none of them.
+- **Autopilot** (`moto-drive.js`): looks where he will come down and turns the bike along that slope, with gas, brake and weight through the simulated controller.
+- **Shared code**: `driveQuad(dt,Q)`, `standQuad(Q)`, `quadAir(Q)`, `poseQuadRider(dt,Q,G,bar,feet)`. `QM()` is the engine ride that is out, `onEng()` is true for both. Packet flag 128, `NODES[5]`.
+
+Checked: autopilot about 10 minutes over all courses 5 falls, 3 of them with every help off. The other rides behave exactly as before. Weak spots: full gas in a bend with all help off throws him off at once, a square step of 30 cm at 29 km/h too. Not tested: real phone, controller, graphics card, a picture of another player on it.
+
+## v135: marks on the features of the bike tracks in snow
+
+White on white gives the eye nothing to measure a jump with, least of all on a grey day. The features are now marked the way snow parks do it, with paint on the snow. Only pictures, the ride is the same.
+
+- Blue across every lip and on top of every roller higher than 10 cm, a thin line every metre on the last four metres up, and a line on both sides up to the landing. Orange where the landing begins, with thinner lines one and two metres down it. On wood and rock a blue strip on the edge.
+- A pair of poles with a flag at each lip (blue) and each landing (orange).
+- On all bike tracks in snow, own tracks included, and on dirt once fresh snow covers it (`WX.S` above .3). Fresh powder does not hide the marks.
+- In flat light the shaded side of a slope is darker than it would be (`u.rlf`), in sun it stays as it was.
+- marks.js: `MK` finds the lines from `feats` and `snowH`, `markPaint` draws them. Distance to the next line and to the landing travel in channels 2 and 3 of the course map (`crsData`), where the sideways direction was; the grooming gets that direction from channel 1 now. No new picture for the shader, it is at its limit of 16.
+- Settings > World > Colour marks on jumps in snow (`cfg.marks`), on at first.
+
+Speed: no difference to v134 that could be measured (software graphics). Autopilot on the trail network in snow: no falls. Not tested: real phone, real graphics card.
+
+## v136: a map to jump to any trail
+
+Select on the controller (Open the map under Settings, Gamepad), the M key, the map button or a tap on the small map opens the mountain as a model. It is the model of the race picker (`RELIEF`), now also made for the snow courses.
+
+- Trail network: every trail with its gate, and in front of each of its features. Up and down change the trail, left and right (also LB and RB, Q and E) move along it, A or Enter starts there. The right stick turns the model, the triggers zoom to the marked place.
+- One trail (bike park, Cypress Mountain, own tracks): the start gate and every feature. Snow courses: the start line, and the named places of a track (`TRK.list`) or the three checkpoints.
+- An arrow shows where the rider is and where he looks, a second one the other player.
+- The game stands still while the map is open, but not in a game over the internet. During a race the map only shows the way, nobody can jump.
+- Two players on one screen: whoever presses Select is put down, both can use the map. It takes the whole screen for that time.
+- map.js: `MAP` (`places`, `mark`, `spot`, `go`), `jumpTo(place)` for each of the two games. It uses `goLine` and `goTo`, which were there before. Everything comes from the track, new tracks need no change.
+- `RELIEF.look` is where the zoom goes to, `RELIEF.atP(x, z)` gives the place on the screen. Lines are drawn wider on large maps.
+
+Not tested: real phone, real controller, real graphics card.
+
+## v137: the bike rider moves with his pedal strokes
+
+While pedalling, everything above the knees stood still. Now the body sways a little. Only the picture changed, the ride is the same to the last digit.
+
+- Once per turn of the cranks the hips and shoulders go to the side that pushes, the hips tip towards the lower foot and the trunk turns a little against them. Twice per turn, once per stroke, a slight nod. A slow drift of the size keeps two turns from looking alike. It follows `BKS.crank`, so it always fits the feet.
+- Size: standing, the chest moves about 1.5 cm to each side. The sizes are chosen by eye, they are not measured on a real rider.
+- `BRI.sw` (0 to 1) says how much of it is shown. It fades in over about a third of a second and out faster, and is gone when the body has other work: weight shifted with the stick, legs bent or stretched, brakes, a deep lean, a foot out, no ground under the wheels.
+- It is added in `poseBiker` after the pose is finished and nothing of it is kept. The physics, `BKS.r`, `S.tl`, `S.ts` and `rp` never see it. Hands stay on the grips and feet on the pedals.
+- Cameras on the rider take it out again (`BRI.sd` in `helmetCam`), so the view does not rock.
+
+Tests (tools/v137/tests): id.mjs rides 15 runs on three bikes with autopilot, straight pedalling, sticks, hops and brakes, and prints a sum over position, speed, angles, cranks and weight: the old and the new version are equal. Snow runs can differ once in a while with the same version too (seen once in 18 runs), repeat them. film.mjs makes the pictures for a film. Not tested: real phone, real graphics card.
+
+## v138: the snowmobile rider moves his weight
+
+Left stick turns the skis, right stick is the rider's weight, as on the bike and the quad. Keyboard: A and D steer, W and S gas and brake, arrows move the weight (they used to drive). Touch: slide the steering thumb up or down for forward and back. The right stick no longer turns the camera on the snowmobile.
+
+- **How much**: 90 of the 320 kg, so the common centre of mass moves 15 cm to each side, 13 cm forward, 15 cm back (`SLW`). `S.wx`, `S.wz` are the stick, `S.bx`, `S.bz` where the body is.
+- **Bends**: weight to the inside keeps the sled flat. With all help off a full turn of the bars without leaning tips it over at 30 km/h.
+- **Skis**: grip of a ski now grows with the load on it (`bt`). Weight forward turned 50 degrees in 2 s where weight back turned 43 (hard snow, 36 km/h, full bars). This also acts without the stick.
+- **Deep snow**: a tipped sled stands on the edge of its track and runs along an arc (`k`, about 1 / 4.5 m at full tilt). Leaning alone turns it, and leaning with the bars the other way carves on one side. The size of `k` and `bt` is chosen by feel, not measured.
+- **Air**: he throws his body one way and the sled turns the other, about 18 degrees to the side. It comes back when he does. Before, steering in the air span the sled as far as you liked, out of nothing. Gas and brake still lift and drop the nose. The body only swings over after 0.15 s without contact, so short bumps do not upset it.
+- **Help**: "Moves his body" (on in Easy and Normal) leans by itself as before, the stick takes over as far as it is pushed. Off in Hard and All by hand.
+- **Autopilot**: leans with the stick when that help is off, and levels in the air with it.
+- **Old sled physics**: the same weight as simple torques.
+- **Pose**: hips slide off the seat to the side, stand up over the bars, or go back with straight arms.
+
+Checked on simulated input: controller, keys, touch, and the autopilot over all courses. In Normal it rides like the version before, on the same random route. With all help off it falls 0 to 2 times a minute on the test strip and in the bike park, and about once every one to two laps on the round course. Not tested: real phone, real controller, two players.
+
+## v139: the D-pad sets the cameras
+
+- While riding, the D-pad belongs to the camera that is on. Left and right: closer or further away, on the rider's cameras a narrower or wider picture. Up and down: higher or lower, on the rider's cameras look up or down, from above the angle. A tap is one step, holding goes on. The value shows for a moment at the bottom.
+- Every camera keeps its own setting for every ride, for each player (`EYES` in eyes.js, storage `powder-eyes`, `powder-eyes2`, both numbers -10 to 10, 0 is normal). The same two values are sliders under Settings > Controls, with a button that puts the camera back to normal.
+- The chase camera is 1 m higher on the bike and the motocross bike and 0.5 m higher on the quad, and aims a little further ahead, so that a jump shows over the helmet. Snowmobile and snowboard as before.
+- The D-pad no longer steers, only on a controller without sticks. In menus, on the map and in the editor it works as before. All four directions can be put on other controls (`camL`, `camR`, `camU`, `camD`).
+- The snow blast has no button, key (X) or place on the controller any more. The function stays for the benchmark.
+- Chest camera (chest.js): when he bends down, the place on the breastbone lay above his back. The camera now moves forward past the neck, never closer to the handlebar than 10 cm in front of the middle, and has a lowest height for bike, quad and motocross bike. In the cameras on the rider the inside of his clothes is not drawn (`u.inr`), nor the trunk right in front of the lens. Turned with the stick, the chest camera stops at 40 degrees.
+
+Tests (tools/v139/tests): chest.mjs ten poses seen from the cameras on the rider, pad.mjs D-pad on a pretend controller for each camera, feat.mjs old and new before a feature, ui.mjs settings, misc.mjs menus, map, old bindings and saving, two.mjs two players. The ride is the same to the last digit as in the version before (tools/v137/tests/id.mjs, autopilot and sticks, three bikes). Not tested: real phone, real controller, real graphics card.
+
+## v140: loose gravel
+
+- Gravel on the dirt tracks is a layer of stones with a depth, no longer only a picture. Every ride presses ruts into it and pushes stones up beside them. Too steep heaps slide down (35 degrees). Ruts stay for the next laps (up to 1500 tiles of 1.6 m).
+- `GV` (gravel.js): 1024 x 1024 columns of 2.5 cm in a window of 25.6 m around the rider, `d` depth, `f` hard ground below, `k` how pressed. Depth at the start comes from channel 3 of `SO.d`: 1 to 2 cm in the ridden line of a trail, up to 15 cm at the sides and in heaps. At most 2 cm where a jump, drop or wood is near (`GVF`). None on wood.
+- Sideways grip (`mu`): 0.64 on a thin layer, 0.50 at about 5 cm, 0.36 to 0.40 when deep; firm dirt has 0.80. He does not slide by himself: as long as the bend asks for less than the grip, he holds. Past the limit he slides, and the stones pushed up in front of the tyre slow the slide. A published table has 0.60 for gravel and 0.55 sliding; the value for deep gravel under a bicycle tyre is an estimate, no measurements were found.
+- Measured with 12 bends each at 5 and 8 m/s: no slide at 30 and 60 percent steering on any depth. At full steering 0 of 24 without gravel and at 5 cm, 14 of 24 at 10 cm, one of them a fall.
+- The physics are the same on every device. Only the grids, the shadows of the stones and the number of flying stones depend on the setting for snow quality. Pictures: gravmesh.js, a fine and a coarse grid, the depth goes to the graphics card in tiles of 64 x 64.
+- Switch: Settings > World > Loose gravel (`cfg.grv`). Off is the gravel of v139. Also off under real snow.
+- Cost on the test machine: 0.3 to 0.6 ms per physics step while in gravel. Picture 15 to 20 percent more on software rendering when gravel fills it.
+- In split screen and in a network game every player sees only their own ruts.
+- Tests: tests/run.mjs runs the others. auto.mjs (autopilot over all gravel, RIDE, BIKE, G), wash2.mjs (bends, DEP), split.mjs, own.mjs (makes a track with gravel), vid.mjs (frames for a video), zones.mjs (where gravel lies).
+- Not tested: real phone, graphics card, controller, network game.
+
+## v141: a parked bike stays where it stands
+
+- Found: after about a minute standing on the trails the rider sank down and his foot slid far out to the side.
+- Cause: the tyres of the bikes only had friction while sliding, so a bike with a foot down crept sideways by 1 to 6 mm a second, faster on snow cover and on slopes. Part of it was the side push of a leaning tyre, which acted without the wheel rolling. The foot stayed planted, so the leg got longer and longer and pulled his hips down.
+- Now: standing still with a foot down (below .12 m/s fully, gone at .35 m/s), the tyre holds like bent rubber (`STICK`, 8 mm, `w.ax`, `w.az` in `driveBike`), up to the grip of the ground. The side push from leaning is off there. Pedalling, walking backwards and rolling do not use it.
+- If the foot still ends up more than 16 cm nearer or further than he put it, he lifts it and takes a step.
+- Measured (e-bike, 30 s on a slope of 14 degrees): 173 cm of creep before, .1 cm now. On flat ground 0. Rides are the same to the last digit until the bike first comes close to a stop.
+- Only the e-bikes and the hardtail use this. The quad and the motocross bike have their own tyres.
+- Built on the v140 with loose gravel (the one that is live), not on the snowboard build that also got the number 140.
+- Tests: tools/v141/tests: still.mjs (long standing), slope.mjs (slopes, steering, shove, back, start), div.mjs (where two rides part), shot.mjs (pictures).
+
+## v142: the snowboard does what the stick says, and a lesson
+
+A player rode it and could not make sense of the controls. Tested with plain input, the way a new player holds a key, the old board was at fault: slow, holding left turned it to the right for four seconds, faster there was a second of delay, and a held stick ended in a fall. The autopilot hid this, because it always countered in time.
+
+- **Holding is enough.** Steering says how far he leans, and he only leans as far as a carved turn can carry at the speed he has now and will have in a moment (`vq`, `vk`, `lc`). Before, he leaned further than the edge could hold, and nothing brings a rider back from that.
+- **Quicker and firmer.** He plans the lean faster (`wp`, `ra`, `pvm`) and holds it more firmly (`wl` 5 to 9). While braking the old values count, faster ones made the brake worse.
+- **Slow, he steers with his feet** (`w2`, below about 5 m/s): he twists the board under himself, like riders on a flat piste. The more speed, the more it is the edge alone. If the board slides sideways the other way, he first lets the nose swing round (`ub`), it used to stay across and slide on.
+- **He catches himself.** When he tips into the turn and the edge cannot catch him, he twists shoulders and hips and puts weight on the nose (`res`, `ry`, `rz`). All of it is torque from his body, limited to what a body can do (`ty`), no help from outside.
+- The camera follows the way of his body, not of the board, which swings out below him.
+- **Board school** (`BSC`, `BSCH`, `boardSchool`, coach.js): seven exercises, starts by itself on the first snowboard ride, later under Settings > Ride. Each looks at what the board really does (edge angle, slip, speed). The dial shows the board from behind: Flat, Carving, Sliding, Braking. "Show me" is the autopilot with its usual controller.
+
+Falls, before and now: plain keys from the start line, 18 rhythms on the round course and in the snowpark, 14 s each: 33 of 36 and 0 of 36. Bench, keys on planes and rolling ground: 118 of 216 and 6. Stick held: 41 of 72 and 0. Autopilot, 100 s: 2 and 1 in the snowpark, 1 and 1 on the round course.
+
+Still weak: started in the middle of the round course facing up or across the hill, the same player still falls in about half of the rides, mostly in the loose snow beside the piste. Waves of half a metre at 9 m/s throw him (53 of 144, was 42), and so do hops of 0.8 m in the middle of a turn (4 of 72, was 0). Braking on a 26 degree slope: 3 of 108 falls, was 1.
+
+Tests (tools/v142): bench/ hu, pl, sl, lo, rl, br, rs and tests/kp.mjs (plain keys on a course), kt.mjs (one of them with all values), cs.mjs (rides through the school), lp.mjs (pictures with everything on the screen). **Test rides with plain human input, not only with the autopilot.** Not tested: real phone, real controller.
+
+## v143: one ground, real snow on dirt
+
+There used to be two worlds, one of dirt and one of snow, and weather only painted the dirt white. Now there is one world of dirt (`DIRT`), and snow is a layer on top of it. Only the snowpark and the test strip, which are made of snow alone, keep the old snow world.
+
+- **What lies there.** The drift grid `D` holds fallen and blown snow in metres above the dirt (never below 0). `WX.A` is the powder beside the trail when a ride starts snowed in, `WX.B` the packed layer (0 to 1, comes and goes in patches, `bnAt` says where first), `WX.Q` how wet the snow is, `WX.M` how fast it melts. `snowOn(x,z)` gives metres of snow, `snCov(x,z)` how much a spot rides like snow, `SN.on` whether there is any, `SN.full` whether the ride started snowed in.
+- **Weather.** Snowfall piles up, the wind moves it, the rides pack it. Rain melts it, sun and mild air too, but slower. The powder goes first, then the packed layer in patches. The water soaks the ground (`WX.W`), so the trail ends up muddy. A course that starts snowed in stays frozen until it rains or the weather is on Changing.
+- **Start.** `cfg.cov`: 0 as it fits, 1 full snow, 2 dirt (Settings > World > The ride starts, and beside the weather in the menu). `fullAt` is the rule for "as it fits": snow courses, snowmobile, snowboard, and snowy weather. Weather chosen while riding changes the ground slowly, another ride or start setting makes it anew.
+- **Snow courses** (round course and the random ones) are in the same world. Their powder is laid into the grid at the start (`D0`, sharpened) and the dirt below is that much lower, so the surface is where it was: 2 mm difference on average. Test laps of 100 s with snowmobile, bike and snowboard are within 1.5 percent of v142, seconds on ice the same.
+- **Riding.** A wheel mixes the grip of ground and snow by `w.cv`. Ruts in sand and mud do not give way under packed snow, deep mud is frozen, loose gravel is off. Names at the top left: Thin snow, Powder, Packed snow, Slush, Damp dirt, Wet dirt.
+- **Picture.** A second skin over the ground mesh (`skinMat`, the snow shader). On phones it is drawn first with a grainy edge, so no spot is worked out twice, elsewhere with a soft edge over the dirt. Without snow it is not drawn, under full snow the dirt is not.
+- **Ground choice** is gone from the settings and the track editor. Mixed is the only one, with sand, mud, gravel and stone on every course (`soilMore` adds what a course lacks). Tracks made in the editor keep the ground in their code, `Rides start` writes 0 or 1 there.
+- **Network.** The host sends A, B, Q, the mean depth and the grid, both see the same snow.
+- Speed, software graphics: dirt alone and full snow cost the same as before. While both show, up to 50 percent more; most of that is the second pass over the mesh, which a real graphics card does quickly.
+- Not tested: real phone, real graphics card, controller.
+
+## v144: fewer drawing jobs, draw distance, softer trees
+
+Reported: 28 fps with strong swings on the phone at the start of the trail network, and trees that pop on the gaming PC, worst with ambient occlusion in Old Timber.
+
+- **What the numbers were.** Every "draw:" line is processor time for handing over the work, not time of the graphics chip. The start gate had 178 drawing jobs in the main picture, 139 of them trail wood and signs, 74 of those behind the camera. Trees were 6. The live numbers now say "processor", the number of drawing jobs and "graphics chip done after".
+- **Trail wood and signs.** Pieces within 48 m and of one material are joined (`parkDraw`), `parkObj` keeps the single ones for the map and the trail pictures, but they are no longer in the scene. `parkSee` picks what is drawn: the camera's cone, the reach of the lamp, or what can fall into the shadow map ahead. Anything new that calls `renderer.render(scene, ...)` for another view must call `parkSee(cp)` first.
+- **Jobs, simulated phone:** start gate 178 to 59, Old Timber 190 to 54. A frame that draws the shadow map ahead again (every 7 m): 138 more jobs before, 17 now.
+- **Changing weather** drew all shadows again about seven times a second while one weather turned into the next. Now only when the sun has moved a third of a degree (`SUNMOVE`).
+- **Draw distance** (`cfg.view`, 120 to 440 m, 440 is "Far" and the same as before). 260 on phones, Far on Mid-range and Gaming PC. Haze closes in from 42 to 95 percent of it (`u.vd`, `u.vdK` in `fogged` and in the ground's own haze), trees, wood, flags and ground rings beyond it are left out. Pictures only, the ride is the same.
+- **Trees.** With one sample per pixel (FXAA, Temporal, Off) the stages switched at once. Now two stages share the pixels of a tree: what one gives up the other takes (`cover`, `hardF`), over 0.42 to 0.62 and 0.80 to 1.20 of the tree distance. If there is no room for a full model, the light one shows alone (`iB.y` below zero). MSAA blends as before.
+- **Ambient occlusion and bounced light** fade out between 0.35 and 0.72 of the tree distance (`aoF`), before the flat trees begin, because those have no depth of their own. The ground loses it there too.
+- **Phones** change to the light model from 6 to 9 m instead of 11 to 14 m. The flat trees are drawn from near to far.
+- Choosing trees and choosing their shadows no longer fall into the same picture.
+
+Checked in software WebGPU: a frozen moment with the tree distances changed 1 percent a step (`tests/pop2.mjs`), two places in Old Timber, High trees, High ambient occlusion: 18 places of the picture jumped by more than 5 of 255 before, none now. Not tested: a real phone, a real graphics card.

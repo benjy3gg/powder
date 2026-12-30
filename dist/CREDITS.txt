@@ -13,6 +13,7 @@ land-1, 2      "Jump, landing in snow01" and "snow02" by mallement, https://free
 bike-4         "Bike Chain Peddling" by datasoundsample, https://freesound.org/s/638651/
 
 No credit required (CC0):
+rain-1         "rain in the forest atmo field recording" by Garuda1982, https://freesound.org/s/536843/
 snow-1, 2      "sled inuit drag across snow" by kyles, https://freesound.org/s/450847/
 step-1 to 5    "footsteps rubber boots walk crunchy packed snow" by kyles, https://freesound.org/s/450167/
 wind-1         "air tone arctic wind blowing, Quaqtaq, Nunavik" by kyles, https://freesound.org/s/450143/
