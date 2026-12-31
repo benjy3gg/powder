@@ -6,7 +6,7 @@ Every course of the game is a folder here with a file `track.js`. `list.js` name
 | --- | --- | --- |
 | `snow` | The snow course, and the random courses that grow from a number | `D-...`, `R-...` |
 | `snowpark` | The park for the snowboard. Jumps, boxes and pipe are shapes in its own file | `S-1` |
-| `dirt-trails` | The trail network | `B-2` |
+| `dirt-trails` | The trail network, in `network.js`. Its `track.js` is the smaller network of the versions up to v147 | `B-2` |
 | `bike-park` | The bike park | `B-1` |
 | `cypress` | Cypress Mountain, real terrain | `C-1` |
 | `own` | Tracks made in the track editor of the game, all of them | `M-` and the whole track as letters |

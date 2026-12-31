@@ -1688,3 +1688,220 @@ Reported: 28 fps with strong swings on the phone at the start of the trail netwo
 - Choosing trees and choosing their shadows no longer fall into the same picture.
 
 Checked in software WebGPU: a frozen moment with the tree distances changed 1 percent a step (`tests/pop2.mjs`), two places in Old Timber, High trees, High ambient occlusion: 18 places of the picture jumped by more than 5 of 255 before, none now. Not tested: a real phone, a real graphics card.
+
+## v145: ruts for both players
+
+- Until v144 only tracks in snow and the shallow treads on wet soil were shared. Ruts in deep mud and gravel were not sent, each game drew stand-in wheels for the other bike when it was close. These are gone.
+- Now each game sends what its own wheels have changed, 8 times a second, on the reliable channel (`RUT` packs it, ruts.js). Message 5 is gravel, 6 is mud: kind, round (`N.epoch`), 1 if everything follows from the start, then the pieces. About 10 kB a second while riding in gravel, nothing elsewhere.
+- Gravel (`GV.diff`, `GV.apply`, `GV.whole`): changes of height in tiles of 1.6 m, added on the other side, so both can work in the same rut at once. Tiles outside the window go straight into the store.
+- Mud (`MUDS`, mudsync.js): the columns a wheel has touched as they stand now, and once more a second later when they have slumped. The last one to touch a column is right. Hollows that are not laid out keep a record. The same record keeps the player's own ruts when he rides on, so they are still there on the next lap.
+- The host sends all ruts to a guest who joins. A restart or a race starts with fresh ground on both sides, the host sends the state of the weather right after it. `cfg.grv` (loose gravel on or off) and `cfg.mudDry` (how fast mud dries) now belong to the settings of the host (`WK`).
+- Split screen: gravel goes from window to window with the same functions, mud was one field already.
+- Measured with two connected games (tests/sync.mjs, share of changed points that differ by less than 3 mm): gravel 24 percent before, 97 to 100 now, mud 100 live and 96 for somebody who joins later.
+- Tests: sync.mjs (WHAT=mud, FAR, SWAP, LATE, AGAIN, RACE, BOTH), split2.mjs, mudlaps.mjs (the same hollows again and again).
+- Not sent: flying stones, clods and the water in the puddles, every game makes its own. Not tested: two real devices, a slow line.
+
+## v146: rock that looks like rock
+
+- Boulders, rock gardens, slabs, stone stairs and rock drops have new shapes and a new material (`ROCK`, rock.js). The ride is the same to the last digit: the wheels still feel only `T.deck` and `stoneY`.
+- Material `ROCK.mat()`: one picture of bare rock, 2.4 m wide, made by bake_rock.py (hollow scars with sharp ridges, cracks, grains of mineral). It is laid on from the two sides a face looks to most. It shows no pattern because every rock takes another piece of it, because the same picture three and a half times as large and turned lies over it, and because everything big (pale and dark areas, iron stains, lines of running water, lichen, moss) comes from noise in the shader. Earth sits at the foot and where wheels go, lichen and moss only where nobody rides. Wet rock is dark and shines, snow stays on what looks up.
+- Stones `ROCK.stone`: the six flat faces of `stoneY` as they are, and instead of the dome five to seven steep broken sides that follow it. Spokes and rings of the net lie on the edges. On stones of the riding line 98 of 100 points are within 2 cm of what the wheels feel.
+- Outcrops `ROCK.outcrop` for every deck of kind 'rock': the top follows `h(x,d)` to within 2 cm, layers of rock break off around it in steps at common joints, and where earth leans against the rock (the bank in front of a drop) the layers reach out through it to the ground.
+- For new trails nothing is needed but the deck or the stone in the track file. `h` may use its second value d, metres from the middle.
+- The small loose stones beside the trail are no longer blue in the shade.
+- Cost with software graphics on the phone setting, in two views full of rock: 6 to 9 percent more for the main picture. Start time the same.
+- Not tested: a real phone, a real graphics card.
+
+## The rider is quiet while riding (v147)
+
+The rider is only heard when he crashes: a fall, a tree, or a hard hit with another rider. Breathing (which was loudest while pedalling), the grunts on hops and hard landings, the shout at a breaking slab or a blast, and the cheer at a new best are gone, for all five rides and both players. The sounds of the machine, the ground and the landing itself are unchanged.
+
+`grunt()` in index.html is only called for crashes. `powder-sound-5.js` is `powder-sound-4.js` without the breathing; the older sound files stay, because older versions load them.
+
+## The bigger trail network with Stonefall, two ways to the finish, and rocks that belong to the hill (v148)
+
+**Bigger mountain.** The trail network goes on below its old finish. The old finish is now a fork, and all trails lead to it. From there two trails go down to the new finish: Homestretch (390 m, flowing) and Grand Finale (280 m, two big gap jumps from wooden ramps, about 1.3 s in the air at the last one). All older trails lie exactly where they were, with the same heights, bends and features.
+
+The world repeats every 512 m. The new part lies at x above 512, over ground which was free on the same tile. The lift runs from the new finish to the start in a straight line above the hill.
+
+**Stonefall** (310 m, hard) starts at the fork after Morning Glide and ends at the fork before Last Light, Fall Line and Moss Creek. Its features are Doorstep, Whaleback, The slot, Rock bowl, Big face (2.3 m), Stone ladder, Crooked face and Boulder gap.
+
+**Rocks that belong to the hill.** This applies to every deck of kind 'rock' in the network, old and new. `bedrock()` in network.js lets the ground climb to the edge of the rock, on the uphill side all the way, on the other side as a slope of rubble. It puts more bedrock, boulders and broken pieces around it, and makes the bare ground wider with gravel in it. The way over the rock is not changed.
+
+**Files.** The network is now in `tracks/dirt-trails/network.js`. The old `track.js` in the same folder stays as it is, because the versions up to v147 read it.
+
+**Autopilot.** It keeps a little more to its own side where trails part, and no longer falls in the first bend of Morning Glide. The big gap jumps have their own kind 'gap'.
+
+**Checked** with software graphics: the three bikes on the new trails and on the rock trails, races over chosen trails, restarts at each new feature, snow, heavy rain, the map and the trail chooser. The picture at full detail has about 17 % more triangles than before. Not checked: a real phone, a real graphics card, a network game. The autopilot of the motocross bike still falls once at a roller on Homestretch, and the one of the snowboard falls on several trails, as it did before.
+
+## v149: roots that grow, logs that hold the trail
+
+**Roots.** Until now a root was a bent stick that lay across the trail like the rung of a ladder. On Root Cellar, Moss Creek and Old Timber they now grow. A root starts at an old tree or in the bank, changes its direction a little with every step, gets thinner, branches, dives under the earth and comes up again. At the named features stand old pines whose roots fan out over the trail. On *Staircase* and *Root ladder* earth has gathered above thick roots, so the trail goes down in steps of about 8 cm.
+Every point of a root has its thickness and its height above the ground. The wheels feel exactly this height (`T.hard`), and the drawing uses the same numbers, so what is seen is what is felt, on every device. In the riding line a root stands up to 8 cm high. Hair roots thinner than 11 mm are only drawn, and only on computers.
+
+**Log edges.** Where a trail crosses the hill, logs lie along its lower side, held by stakes, and behind them the ground drops 15 to 35 cm. They are solid: a wheel has to climb over them. They lie on some stretches of Morning Glide, Moss Creek, Boardwalk, Grand Tour and Root Cellar, never beside jumps, in bowls or on the side to which a fast rider drifts out of a bend.
+
+**Code.** `tracks/dirt-trails/network.js`: the blocks "What grows and what people built" and "Log edges". They only run when the game asks with `build({natural:true})`, so older versions keep their old trails, and they have random numbers of their own, so no stone moves. `NAT` in the page draws them with one material, pictures `ground/bark` and `ground/log` (tools/v149/bake_bark.py, own work).
+
+**Cost.** Triangles in view stay about the same (roots used to be closed cylinders piece by piece), 4 to 11 more drawing jobs. Time for the main picture in the root sections, software graphics: phone setting 0 to 5 % more, computer setting the same.
+
+## v150: wooden drops
+
+**What is new.** Seven drops of sawn timber are spread over six trails of the network.
+
+| Trail | Drop | What it is |
+| --- | --- | --- |
+| Morning Glide | Pick your step | Three decks side by side, 0.6, 1.05 and 1.65 m high, the smallest in the middle |
+| Boardwalk | Wooden stairs | Three grey decks, one below the other |
+| Skyline | Skyline steps | 0.8 m in the middle, 1.5 m on the left |
+| Moss Creek | Creek step | One old, low deck |
+| Fall Line | Curb | 1.15 m in the middle, 2.1 m on the right (the old Curb was a single deck) |
+| Fall Line | Timber tower | A deck 3 m high. On the left a lower deck with a ramp down, on the right straight to the dirt. It takes the place of Plunge |
+| Cliffhanger | Timber edge | 2.6 m, steep landing. Or ride past it on the side |
+
+The line in the middle is the one of the autopilot. Creek step takes the place of a loose mat of roots, Wooden stairs that of Ledge.
+
+**Landings.** Every deck has a landing of its own. It begins a little before the place where a rider comes down at the speed of the feature, and falls for a few metres more, so that slow and fast riders both land on the slope.
+
+**In the hill.** `stand()` in network.js lets the ground climb to the beginning of each deck and slide against it on the uphill side. On the other side it stands free. The ground around the feet is bare, with stones in it.
+
+**Timber.** `timber()` in index.html builds what a carpenter would: planks on bearers, bearers on frames of posts with a cross in them, braces along the sides. `age` goes from 0 (fresh larch) to 1 (grey). Phones get wider planks and no steel shoes. The wheels feel only `T.deck`, which is the same on every device.
+
+**Code.** `drops.js`, `stand.js` and `timber.js` in tools/v150, put in by `patch.py`. In the track file `steps()`, `flight()` and `tower()` place them. Decks may now stand beside the middle (`c`, metres to the left) and mounds may differ across the trail (`f(x,d)`). The drops are only built when the page asks with `build({timber:true})`. Versions up to v149 get exactly the network they had.
+
+**Checked** with software graphics: every drop with the three bikes on the middle line and on the decks at the side, the middle lines also with the quad and the motocross bike, snow, rain. No falls with the three bikes, on any deck, and none on the six trails from gate to end (18 rides). Motocross bike: no falls either. The quad is wider than the side decks of Pick your step and Skyline steps and falls off them, its middle lines are fine. The same tests with the coming bunny hop physics: no falls.
+Not checked: a real phone, a real graphics card, a controller.
+
+**Trap.** `gr(a,b,g)` adds to the slope of the trail, it does not set it. Too much of it near a drop makes the whole trail faster, and bikes then fell at features far below. Ride the whole trail after every change (`tests/tl.sh`).
+
+## Gravel that keeps its colour, and straight take-offs (v151)
+
+**Loose gravel.** Gravel is drawn twice: in the ground (`dirtColor`), and within about 10 m of the rider as loose gravel with ruts (`gvMesh`). The two had different rules for rain: the loose gravel had no reflection of the sky, no damp patches and no mud between the stones, and its stones were half as big. So a patch turned darker and browner when the rider came close. Now both use the same rules and the same stone size, and at the rim of the loose gravel its own look fades out over 6 m. Change the wet part in both places together. Mean colour of the same patch on Stonefall, far / near before / near now: rain 72 / 63 / 71, sun 124 / 114 / 122 (red, 0 to 255). The PC setting gives the same picture. Looks only.
+
+**Take-off.** When the axle is past the edge of a ramp and the tyre still stands on it, the ground is asked left, right, before and behind on the grid. On a line askew to the grid the edge looked like a slope to the side and turned the bike by up to 130 degrees a second, for example at Finish gap. Now the ramp itself says how it leans to the side (`under()`). The part along the line is as before.
+
+Checked with software graphics: three bikes on Grand Finale, Stonefall, Cliffhanger and Grand Tour. The bike with the hard tail still falls at Warning shot on Cliffhanger, as in v150. Not checked: a real phone.
+
+## v152: hop with forward speed, right stick in the air
+
+- Rule: nothing is scripted. Help may only move the two sticks for the player, the movement has to come out of the physics.
+- Reference: a film study of a skilled rider (4.6 m/s, https://ojs.ub.uni-konstanz.de/cpa/article/view/2920/2761). All points of the bike keep their forward speed, 0.48 s in the air, front wheel first, level landing.
+- Hop until v145: the rider threw his hips forward so late and hard that the light bike was pushed back. On flat ground only 5 to 31 percent of speed times air time was covered in the air. Now about 70 percent at 4.6 m/s, front wheel first by 0.15 to 0.2 s, nose about 20 degrees. New values in `WH` (found by a search on flat ground), and three new ones: `fw` and `bk` how far the weight goes in a hop, `vz` how fast the hips can move, `hu` hips to the bars as the nose rises.
+- Hop or manual: letting the left stick go after the crouch is a manual, pushing it up is a hop. The game decided 0.08 s after the crouch, but a thumb needs about 0.12 s to come up, so in the park many hops were cut off as a manual. Now it waits while the stick is still moving (`L.sm`). The test on flat ground did not show this, because it skips the controller curve: always check hops in the park with h3.mjs.
+- In the park with controller sticks (Normal, e-bike): 7 km/h 67 cm forward in the air (v145: 16 cm back), 18 km/h 151 cm (v145: 35 cm).
+- Hop button: the timed movement and its direct torque are gone. RB now only moves the two sticks (`PR.wy`, `PR.wt`) with the times in `SKILL.K.hop`. In front of a ramp or hump (`rampAhead`) it bends the legs with the weight in the middle, and on release it stretches and pulls like Prepare (`SKILL.K.pre`). The player's own stick always wins.
+- Right stick in the air: his hips jerked to the other side so hard that the push cancelled the turn, the bike did nothing for 0.1 s. `WH.hr` makes the hips move calmly in the air, `WH.ae` lets him turn his trunk faster. The strength (`mn`) is unchanged.
+- Air help (Easy): was a torque with its own formula. Now it is a value for the right stick, through the same formula as by hand, and it steps back when the player moves the stick. Sideways the same with the lean. Only the slow turn of the bike into the direction of flight is still a direct help in Easy.
+- Standing still with both sticks fully back the bike still lands behind where it started, because the weight goes back. The hop button uses less weight back when slow.
+- Tests: rb.mjs (hop button on flat ground), tab.mjs (stick hop, timing grid), air.mjs and airE.mjs (right stick), jmp.mjs (table, kicker, doubles with a person's delay and thumb speed), full.sh (autopilot on every trail, all bikes).
+
+## v153: the track editor stands beside the game, test rides start at once
+
+- Wish: once the editor is loaded, a test ride must start immediately, without a loading screen after a change.
+- `EDITOR`, `MINE` and `OWN` are now module-level blocks above `game()`. The editor has its own picture loop and reads controllers itself, so it stays usable while a world is taken down and built. Inside `game()` only the small adapter `EDIT` is left (`under`, `over`, `ride`, `tick`).
+- `G.ahead(code)` builds the world of a track behind the open editor. The long steps of `game()` have `await air()` between them: work in slices of 9 ms, longer when somebody waits for it, none while a finger or mouse button is on the map. A change of the track stops the work (`G.stop`) and it begins again when the hand has rested for 0.35 s (0.7 s on touch).
+- New code in `game()` that takes longer than about 30 ms and runs at the start should get an `await air()` before it.
+- If Test ride is pressed before the world is there, the button fills up and the ride starts by itself. There is no loading screen in the editor any more.
+- Measured on the test machine without a graphics card, pictures switched off: world ready 2.4 s after a change (v152: loading screen every time), 10 ms from the button to the ride when it is ready. The world built this way is number for number the same as one loaded from a link.
+- For tests: `__ED` is the editor, `__MINE` the list of tracks. Scripts in tools/v153/tests.
+
+## v154: track editor with ground, surroundings, 34 features and random trails
+
+- Wishes: choose the ground and the surroundings for each section, place all newer features, any length from the shortest sensible one up to the whole section, and a button for a random but good trail.
+- `tracks/own/build.js` is new. It builds codes of format 2 (first five bits hold 2). Codes of format 1 go through the old `tracks/own/track.js`, so every track made or shared before is the same, number for number. That file belongs to versions up to v153, do not change it.
+- A section is the piece of trail from one bend to the next. It has a ground (dirt, stony dirt, loose gravel, sand, deep mud, wet dirt, meadow, snow), surroundings (open hill, meadow, light woods, deep woods, rocky ground, rocky woods, canyon), a width and a slope.
+- Features have a kind, a section, metres on it, a length (jumps: a size) and a level. `most()` gives the longest that fits, `where()` the nearest free place, `room()` the rules. The run-up rule was measured with all three bikes: full push up to about 8 m/s, above 10 m/s only the slope helps.
+- What fills a whole section goes on filling it when a bend is moved.
+- Snow sections use the normal snow grid: `TRK.nat.snow(D, n)` writes metres of snow at every start, and it melts at 12 % of the normal speed there.
+- `T.nat` hands stones, roots, logs, edges, woods to the page in the same way as `T.net` of the trail network. In the page `NT` is one of the two.
+- `random(seed)` makes a trail: one of seven themes, a line that swings down the hill, sections with a character, harder things late, a jump at the end. Everything passes the same checks as work by hand. The same seed gives the same trail.
+- Falling right after a feature with little room behind it: on editor tracks he starts again with the speed the feature needs.
+- The list of own tracks has a new key, `powder-own-2`. The first time it takes over the old list. Older versions keep `powder-own`, they cannot read the new codes. An old track keeps its code until something is changed on it.
+- Tests in tools/v154: grid.mjs and ride.mjs (every kind, short, normal and long, three bikes), rnd.mjs (random trails), pn.mjs (panel), ra.mjs (random button), eq.mjs (old tracks unchanged), ov.mjs (old versions with new codes stored), st.mjs (pictures).
+
+## v155: course "Ground test" (G-1), to compare how tyre tracks last
+
+- Wish: one track with all grounds side by side, ride through all of them, come back and see what is left, alone and with two players. Nothing about the grounds themselves was changed in this version.
+- `tracks/lanes/track.js`: six level lanes of 36 m, 14 m apart: packed dirt, sand, mud, deep mud, gravel, snow. One lap goes through all of them, about 150 seconds, and leads far enough away that the tracks have to come back from memory.
+- In the page: a track can have `lanes` (the name is said when the rider comes in), `dips:false` (no shallow dips of its own), and snow (`T.nat.snow`) without stones and roots (`NT` is only set when the lists are there). The side camera works on tracks without features.
+- `tracks/list.js` leaves the course out for versions before v155, which read the same list and cannot run it.
+- Tests in tools/v155/tests: `lanes.mjs` rides, waits with some weather and compares (go1.sh, all.sh), `net.mjs` the same with two connected games on one common clock (net.sh), `sum.py` numbers, `sheet.py` pictures side by side.
+
+## v156: the track editor in 3D
+
+- `SLAB(canvas)` in front of `EDITOR` draws the track as a model: a piece of the hill with woods, rocks, snow, trail, features, lift. It has its own small WebGL2 picture, because the world of the game behind the editor may be in the middle of being built. Without WebGL2 the flat map of v155 is used.
+- Everything is baked into two lists of triangles, the hill and the trail (about 80 ms for both here). Turning and zooming only changes numbers, and it only draws when something changed. While the hand moves something, only the trail is made anew.
+- No perspective, so `to` (hill to screen) and `at` (screen to hill, along the line of sight) are exact opposites. Points, outlines and labels are drawn on a second canvas on top.
+- Heights in the model: the hill 1.45 times, bumps of the trail 2.1 times higher than in the game, trail a little wider, so that they can be seen. The ride itself is not touched.
+- View `V={x,z,k,yaw,tilt}`. Mouse: right button turns. Fingers: two turn, move and zoom. Controller: right stick turns and tilts, triggers zoom, pressing the right stick looks from above, the left one shows the whole track. Keys Z and X turn.
+- With a controller on a screen of 1600 x 880 or more, writing and buttons are 1.4 times bigger.
+- `EDITOR.photo(code,w,h,f)` makes the small pictures in the menu, one after the other, only while the editor is closed.
+- The three starting tracks have grounds and surroundings now. Track codes are unchanged.
+
+## v157: one memory for tyre tracks (step 1)
+
+- Wish: all grounds on one model, tracks that come back as sharp as they were. Before, sand, mud, packed dirt and snow only had the maps on the graphics card: sharp for 12 m around the rider, then 8 cm squares, then one note every 80 cm.
+- `PRT` (tools/v157/prints.js): tiles of 1.6 m with columns of 1.7 cm. Every wheel (bike, quad, motocross bike) presses its print into them on the processor with the formulas of the maps (`tyre`, `press`, `berm`: change both together). Far tiles are packed, about 7 MB for a kilometre. At most 6000 tiles, then the oldest goes.
+- `PRT.draw` pastes tiles into the fine and the coarse map: when they come into the window, when the other player changed them, and a moment after the rider has left them. The maps still do everything that moves: snowfall, wind, slumping.
+- Fresh snow since the last print covers it (`f`), as in the maps. Rain and drying do nothing to it. A restart clears everything.
+- Network: message 7 carries the contacts of the wheels (about 6 KB/s), message 8 all tiles for somebody who joins. Split screen: gvTick hands the contacts over.
+- The log (`tlog`) still draws the tracks of snowmobile and snowboard and still drives the physics of ruts in snow. Physics are unchanged. Open: step 2 snowmobile and snowboard, step 3 gravel and deep mud.
+- White patches beside tracks in sand and mud: the rim counted as snow on courses where snow lies somewhere. It now counts only where snow lies.
+- The fresh print of the quad was too narrow, the tiles have the right width.
+- Tests in tools/v157/tests: as v155, plus cost2.mjs (cost, memory), rst.mjs (restart, GPU=1 for WebGPU), split.mjs, q.mjs. net.mjs now lets the second player ride up to the place: earlier it looked from too far away.
+
+## v158: the lab look of the snow stays on snow
+
+Reported: every start covered in snow, also on dirt in the rain. The saved setting `cfg.look` (Settings > Snow lab > Ride with the lab look) swapped the material of the whole ground for the lab snow. Since v143 all courses have a dirt ground with snow as a second skin, so the swap hid the dirt. Physics and the ground name were right.
+
+- `snowColor(lab,skin)`: the lab look can now also be the skin (soft edge, thin snow, grooming that fades with the cover). `labSkin` is made from `skinMat` when it is first needed.
+- `labApply`: riding on dirt with the look on changes only the skins (`skinLab`). The open lab screen still covers everything with snow (`labOn`), because its comparison needs it. Snowpark and test strip as before.
+- Pictures only, physics unchanged.
+- Tests in tools/v158/tests: look.mjs (pictures, list QS), lab.mjs (open and close the lab screen), two.mjs (split screen).
+
+## One brake, and a brake assist that leaves jumps alone, v159
+
+- **One brake (`aOne`, on in Easy and Normal).** `oneBrake` pulls both levers of the bike: each wheel as hard as its tyre can hold at that moment (`w.gf` times its load), less in a bend, less in front when the back wheel gets light. It only sets the levers, the physics are the same. Either trigger, S, J, K or the one button on the screen brake. Constants in `ONE`.
+- Level lanes, 25 to 6 km/h, full pull: 3.3 m on dirt, 2.9 m on gravel, 3.7 m in mud, 3.0 m in sand, 3.2 m in snow, no wheel locks. With full steering and strong brakes 2 falls in 96 tries, without braking 22.
+- **Brake assist (`aSlow`, Easy) on bike tracks.** It used to trust 8.5 m/s2 in every bend, so it hardly ever braked, and it held everything below 41 km/h, so Grand finale (needs 53) was reached at 39. Now `SLOW` holds what it trusts a flat and a banked bend with, and the cap goes up when a jump ahead needs more speed. It never brakes on a ramp.
+- 12 tight corners of B-2, Easy, player does not brake: 70 of 96 made (v158: 31). Pedaling all the time: Grand finale at 50 km/h, landed.
+- **No hidden easing.** The back brake let go in bends to hold a drift, also in Hard and All by hand. That is gone, so it locks. On packed dirt at 30 km/h in a hard bend that ends in a slide.
+- Simulated only. Not tried: real controller, phone, graphics card.
+
+## Six riding assists instead of 13, v160
+
+- **What you see (Settings, Assists).** Brakes on the bike (two, one), Brake assist, Steering help, Prepare button, Body help (off, braking and corners, everything), One-wheel help (off, motor only, motor and balance).
+- **What is underneath.** The rider still has the single helpers (`aOne`, `aBrace`, `self` and so on), because older versions in the version list read the same settings. `MIX` says which of them each merged row sets. `tidy()` turns an older mix of your own into the nearest of these rows when the game starts.
+- **The levels are the same as in v159.** One-wheel help has a middle step because Hard keeps the motor help and drops the balance.
+- Gone: "A little" for steering and for levelling the bike in the air. A saved "A little" steering turns into On.
+- **Hop button** is in Settings, Gamepad. Choosing a level still sets it (off in All by hand), but changing it no longer turns the level into My own.
+
+## Fewer screens before the ride, v161
+
+- **Start again after a crash** (at the feature, or at the gate) is now a choice below the riding help on "How do you want to ride?". Its own screen is gone, so Freeride goes straight to the ride.
+- With two players the same choice is on the weather screen, below the weather. `crash()` in section 14 draws it, courses on snow leave it out.
+- It is still the setting `back` (Settings, Ride). In a race he goes back to the last checkpoint, whatever is chosen here.
+
+## Calmer deep mud on the trails, v162
+
+Picture only, the ride is unchanged. The deep mud hollows (`MH`, drawn by `muMesh`) had their own rules for wet ground and stood out from the trail.
+
+- **Mirror:** wet mud mirrors the sky alone, as wet ground in `dirtColor` does. Before, it mirrored the dark painted edge of the forest. Strength follows `u.wxF`, so it dulls after the rain.
+- **Colour and rim:** same tint as the mud of the trail, and at the edge as wet as the ground beside it (`u.wet0`). `O.w` is 1 for a hollow, 0 for the mud pit.
+- **Water:** colour and clearness of the puddles, with the rings of the rain. Over steep rut walls the slope of the water is left out: water has half the points of the mud, so the sum had teeth that mirrored as black and white stripes.
+- **Edge:** ragged (`mudEdge`), it follows the outline of `mudHole`.
+- **Fading in:** `u.mh.w` goes from 0 to 1 within two seconds. The mud shows grain by grain while the ground under it sinks away. Within 12 m of the rider it is there at once.
+- The rules for wet ground are in three places: `dirtColor`, `gvMesh`, `muMesh`. Change them together.
+
+Ideas for later are in Powder-Realism-Ideas.md. Tests (tests/): spot.mjs (still picture before a hollow), same.mjs (a ride through all six hollows ends exactly as in v161, also in split screen without errors), pit.mjs. Not tested: a real phone, a real graphics card.
+
+## Gravel no longer pops up ahead of the rider, v163
+
+Picture only, the ride is unchanged. Gravel is drawn twice: loose stones (`gvMesh`) within about 10 m of the rider and stones painted on the ground (`dirtColor`, layer 3) beyond. The loose ones follow the depth of the stones, the painted ones followed how much gravel the plan asks for, with a threshold. On thin gravel (0.3 to 0.4) almost nothing was painted, so dense stones appeared at the 10 m circle.
+
+- **One rule:** `soTex` channel 4 now carries the starting depth of the stones (`GP`, 255 = `GPM` = 4 cm), and a painted stone shows by the same rule as a loose one. `SO.d`, which the physics read, is unchanged; the picture uses the copy `GPS`.
+- **Handover:** `u.gvP` = rider x, z and state (0 old rule, 1 all painted, 2 painted only outside the loose stones). Painted gravel fades out between 8 and 6.4 m, below the loose stones.
+- Change the rule for a stone in `gvMesh` and in `dirtColor` together.
+- Measured with the camera standing still while the loose stones move on by 3 m: the strongest change of the ground (smoothed over 3 pixels) falls from 7 to 8 steps of brightness to 3 to 4.
+
+Tests (tests/): pop.mjs and pop.py (stills and the measurement), popt.mjs (time per picture), same.mjs and auto.mjs (rides exactly as in v162), also split screen without errors. Not tested: a real phone, a real graphics card.
